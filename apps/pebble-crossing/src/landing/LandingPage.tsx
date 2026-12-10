@@ -2,27 +2,40 @@ import { Link } from 'react-router-dom'
 
 import { usePageMeta } from '../lib/usePageMeta'
 import {
-  APART_BULLETS,
-  APART_HEADING,
+  FAQ_ITEMS,
   FOOTER_LINE,
   HERO_SUBHEAD,
   LANDING_META_DESCRIPTION,
   LANDING_TITLE,
-  MISSION_BODY,
-  MISSION_HEADING,
   PRIMARY_CTA_LABEL,
-  PRODUCT_LINE,
-  PRODUCT_NAME,
-  SECONDARY_NOTE,
 } from './landingCopy'
+import { LandingFaq } from './LandingFaq'
 import { OpenHeadHero } from './OpenHeadHero'
 import './LandingPage.css'
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQ_ITEMS.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: item.answer.replace(/\n\n/g, ' '),
+    },
+  })),
+}
 
 export function LandingPage() {
   usePageMeta({ title: LANDING_TITLE, description: LANDING_META_DESCRIPTION })
 
   return (
     <main className="landing">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
+
       <header className="landing-nav" aria-label="Site">
         <span className="landing-nav__mark" aria-hidden="true">
           ◫
@@ -47,28 +60,8 @@ export function LandingPage() {
         <OpenHeadHero />
       </section>
 
-      <section className="landing-below" aria-labelledby="product-title">
-        <h2 id="product-title" className="landing-below__title">
-          {PRODUCT_NAME}
-        </h2>
-        <p className="landing-below__line">{PRODUCT_LINE}</p>
-        <p className="landing-below__note">{SECONDARY_NOTE}</p>
-
-        <details className="landing-fold">
-          <summary>{MISSION_HEADING}</summary>
-          <p>{MISSION_BODY}</p>
-        </details>
-
-        <details className="landing-fold">
-          <summary>{APART_HEADING}</summary>
-          <ol className="landing-bullets landing-bullets--numbered">
-            {APART_BULLETS.map((item, index) => (
-              <li key={item} value={index + 1}>
-                {item}
-              </li>
-            ))}
-          </ol>
-        </details>
+      <section className="landing-below">
+        <LandingFaq />
       </section>
 
       <footer className="landing-foot">
