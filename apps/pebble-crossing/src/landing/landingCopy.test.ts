@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
 import {
-  APART_BULLETS,
+  FAQ_INTRO,
+  FAQ_ITEMS,
   FOOTER_LINE,
   HERO_SUBHEAD,
   LANDING_CANONICAL,
@@ -21,7 +22,8 @@ const USER_FACING = [
   PRIMARY_CTA_LABEL,
   LANDING_META_DESCRIPTION,
   FOOTER_LINE,
-  ...APART_BULLETS,
+  FAQ_INTRO,
+  ...FAQ_ITEMS.flatMap((item) => [item.question, item.answer]),
 ]
 
 describe('landing copy v2', () => {
@@ -50,5 +52,11 @@ describe('landing copy v2', () => {
     expect(PLAY_CANONICAL).toBe(
       'https://marvelus-tech.github.io/project-ideas/revedu/pebble-crossing/',
     )
+  })
+
+  it('defines six FAQ items with one featured play row', () => {
+    expect(FAQ_ITEMS).toHaveLength(6)
+    expect(FAQ_ITEMS.filter((item) => item.featured)).toHaveLength(1)
+    expect(FAQ_ITEMS.find((item) => item.featured)?.id).toBe('play')
   })
 })
