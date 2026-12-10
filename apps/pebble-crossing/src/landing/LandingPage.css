@@ -1,8 +1,9 @@
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Instrument+Sans:wght@400;500;600&display=swap');
 
 .landing {
+  --landing-surface: #fff;
   min-height: 100dvh;
-  background: #fff;
+  background: var(--landing-surface);
   color: #141414;
   font-family: 'Instrument Sans', system-ui, sans-serif;
 }
@@ -133,7 +134,7 @@
 .landing-below {
   width: 100%;
   margin: 0;
-  background: #f4f4f2;
+  background: var(--landing-surface);
   border-top: 1px solid #e8e8e6;
 }
 
