@@ -19,17 +19,18 @@ export type PlaybackSnapshot = {
   isPlaying: boolean;
 };
 
-function requireSpotifyConfig() {
+function requireSpotifyConfig(redirectUriOverride?: string) {
   const clientId = process.env.SPOTIFY_CLIENT_ID;
-  const redirectUri = process.env.SPOTIFY_REDIRECT_URI;
+  const redirectUri =
+    redirectUriOverride ?? process.env.SPOTIFY_REDIRECT_URI ?? "";
   if (!clientId || !redirectUri) {
     throw new Error("Spotify OAuth is not configured");
   }
   return { clientId, redirectUri };
 }
 
-export function spotifyAuthorizeUrl(state: string) {
-  const { clientId, redirectUri } = requireSpotifyConfig();
+export function spotifyAuthorizeUrl(state: string, redirectUriOverride?: string) {
+  const { clientId, redirectUri } = requireSpotifyConfig(redirectUriOverride);
   const params = new URLSearchParams({
     response_type: "code",
     client_id: clientId,
@@ -40,10 +41,14 @@ export function spotifyAuthorizeUrl(state: string) {
   return `${SPOTIFY_AUTH}?${params.toString()}`;
 }
 
-export async function exchangeCodeForTokens(code: string): Promise<SpotifyTokens> {
+export async function exchangeCodeForTokens(
+  code: string,
+  redirectUriOverride?: string,
+): Promise<SpotifyTokens> {
   const clientId = process.env.SPOTIFY_CLIENT_ID;
   const clientSecret = process.env.SPOTIFY_CLIENT_SECRET;
-  const redirectUri = process.env.SPOTIFY_REDIRECT_URI;
+  const redirectUri =
+    redirectUriOverride ?? process.env.SPOTIFY_REDIRECT_URI ?? "";
   if (!clientId || !clientSecret || !redirectUri) {
     throw new Error("Spotify OAuth is not configured");
   }

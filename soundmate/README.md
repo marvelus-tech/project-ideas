@@ -47,7 +47,7 @@ Also set for **Preview** and **Production**:
 - `SUPABASE_SERVICE_ROLE_KEY`
 - `SPOTIFY_CLIENT_ID`
 - `SPOTIFY_CLIENT_SECRET`
-- `SPOTIFY_REDIRECT_URI` — must match the origin you open + `/api/auth/spotify/callback` (see table above)
+- `SPOTIFY_REDIRECT_URI` — fallback redirect for preview/local; production **samesies.wtf** and **syncdify.net** use the request host when multi-host OAuth is deployed
 - `NEXT_PUBLIC_APP_URL` — same origin, no trailing slash
 - `SESSION_SECRET` — random 32+ bytes
 - `CRON_SECRET` — optional (Vercel Cron for background polling)

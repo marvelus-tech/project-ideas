@@ -1,0 +1,20 @@
+/** Production hosts that serve the same Fam.FM deployment. */
+export const PRODUCTION_APP_ORIGINS = [
+  "https://samesies.wtf",
+  "https://syncdify.net",
+] as const;
+
+export function resolveAppOrigin(request: Request): string {
+  const origin = new URL(request.url).origin;
+  const envOrigin = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "");
+  const allowed = new Set<string>([
+    ...PRODUCTION_APP_ORIGINS,
+    ...(envOrigin ? [envOrigin] : []),
+  ]);
+  if (allowed.has(origin)) return origin;
+  return envOrigin ?? origin;
+}
+
+export function spotifyCallbackUrl(appOrigin: string): string {
+  return `${appOrigin}/api/auth/spotify/callback`;
+}
