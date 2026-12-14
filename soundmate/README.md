@@ -2,52 +2,68 @@
 
 Real-time Spotify listening matches for the [Listen-Fam](https://github.com/marvelus-tech/project-ideas) project. Same track within a short window, mutual opt-in chat, no feed and no in-app playback.
 
+## Test in the wild (recommended)
+
+Fam.FM is meant to run on **Vercel**, not on your laptop.
+
+1. Use the hosted checklist: **`docs/fam-fm-deploy.md`** in the Listen-Fam project store (or the deploy section below).
+2. Open the **preview URL** for PR branch deployments, or the project URL after merge to `main`.
+3. Configure **Supabase**, **Spotify**, and **Vercel env vars** once, then use **Connect Spotify** on the live site.
+
+### Vercel project
+
+| Setting | Value |
+|---------|--------|
+| Git repo | `marvelus-tech/project-ideas` |
+| Root Directory | `soundmate` |
+| Vercel project name | `fam-fm` |
+
+**Preview (PR #31 branch):**  
+https://fam-fm-git-cursor-soundmate-mvp-2fb7-marvelus-projects-436fa53a.vercel.app
+
+**Project URL:**  
+https://fam-fm-marvelus-projects-436fa53a.vercel.app
+
+Pushes to `cursor/soundmate-mvp-2fb7` trigger preview builds; merging to `main` updates production deployments from the same root directory.
+
+### One-time secrets (Vercel → Settings → Environment Variables)
+
+Set for **Preview** and **Production**:
+
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY`
+- `SPOTIFY_CLIENT_ID`
+- `SPOTIFY_CLIENT_SECRET`
+- `SPOTIFY_REDIRECT_URI` — must match your live origin + `/api/auth/spotify/callback`
+- `NEXT_PUBLIC_APP_URL` — live origin, no trailing slash (same host you open in the browser)
+- `SESSION_SECRET` — random 32+ bytes
+- `CRON_SECRET` — optional (Vercel Cron for background polling)
+
+Redeploy after adding or changing variables.
+
+### Supabase
+
+1. Create a project at [supabase.com](https://supabase.com).
+2. Run `supabase/migrations/20251214000000_initial_schema.sql` in the SQL Editor.
+3. Copy API keys into Vercel as above.
+
+### Spotify redirect URIs
+
+In the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard), add the exact callback for the URL you test, for example:
+
+```text
+https://fam-fm-git-cursor-soundmate-mvp-2fb7-marvelus-projects-436fa53a.vercel.app/api/auth/spotify/callback
+```
+
+When you switch to the production hostname, add that callback too and update `SPOTIFY_REDIRECT_URI` and `NEXT_PUBLIC_APP_URL` to match.
+
 ## Stack
 
 - Next.js 15 (App Router), TypeScript, Tailwind CSS, shadcn/ui, Framer Motion
 - Supabase Postgres (+ RLS)
 - Spotify Authorization Code flow with server-side refresh
 - Deploy on Vercel
-
-## Quick start
-
-1. **Clone** this repository and install dependencies:
-
-   ```bash
-   npm install
-   ```
-
-2. **Copy environment variables:**
-
-   ```bash
-   cp .env.example .env.local
-   ```
-
-3. **Supabase**
-
-   - Create a project at [supabase.com](https://supabase.com).
-   - Run the migration in `supabase/migrations/20251214000000_initial_schema.sql` (SQL editor or CLI).
-   - Copy **Project URL**, **anon key**, and **service role key** into `.env.local`.
-
-4. **Spotify app**
-
-   - Create an app in the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard).
-   - Add **Redirect URIs** (must match exactly):
-     - Local: `http://localhost:3000/api/auth/spotify/callback`
-     - Production: `https://<your-domain>/api/auth/spotify/callback`
-   - Set `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, and `SPOTIFY_REDIRECT_URI` in `.env.local`.
-
-5. **Session**
-
-   - Generate `SESSION_SECRET` (32+ random bytes).
-
-6. **Run**
-
-   ```bash
-   npm run dev
-   ```
-
-   Open [http://localhost:3000](http://localhost:3000).
 
 ## Matching behavior
 
@@ -58,7 +74,7 @@ Real-time Spotify listening matches for the [Listen-Fam](https://github.com/marv
 
 ### Production polling (optional)
 
-`vercel.json` includes a cron entry for `POST /api/cron/poll-playback` every 5 minutes. Set `CRON_SECRET` in Vercel and send `Authorization: Bearer <CRON_SECRET>` (Vercel cron does this when configured). Use this if you want background polling when users are not on the web tab.
+`vercel.json` includes a cron entry for `POST /api/cron/poll-playback` every 5 minutes. Set `CRON_SECRET` in Vercel when using it.
 
 ## API overview
 
@@ -73,17 +89,21 @@ Real-time Spotify listening matches for the [Listen-Fam](https://github.com/marv
 | `PATCH /api/profile` | Display name, matching toggle |
 | `POST /api/auth/disconnect` | Revoke tokens + clear listening data |
 
-## Deploy to Vercel
+## Optional local development
 
-1. Import the Git repository into Vercel.
-2. Set all variables from `.env.example`.
-3. Set `NEXT_PUBLIC_APP_URL` to your production URL.
-4. Update Spotify redirect URIs for production.
-5. Apply the Supabase migration to your production database.
+Only for UI work when you cannot use Vercel preview:
+
+```bash
+cd soundmate
+cp .env.example .env.local
+# fill secrets; use http://localhost:3000 for APP_URL and Spotify redirect
+npm install
+npm run dev
+```
 
 ## PWA
 
-`public/manifest.webmanifest` is wired in the root layout. Add PNG icons under `public/icons/` for full install support (SVG placeholder included).
+`public/manifest.webmanifest` is wired in the root layout.
 
 ## License
 
