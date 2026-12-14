@@ -4,6 +4,9 @@ import {
   expireStaleMatchSuggestions,
   refreshUserMatches,
 } from "@/lib/matching";
+import { resolvePremiumAccess, stripeCheckoutConfigured } from "@/lib/premium";
+import { readSession } from "@/lib/session";
+import { writeSessionCookie } from "@/lib/session-cookie";
 
 export async function GET() {
   const auth = await requireUser();
@@ -18,6 +21,13 @@ export async function GET() {
     await expireStaleMatchSuggestions(supabase);
   }
 
+  const session = await readSession();
+  const { premium } = await resolvePremiumAccess(
+    supabase,
+    profile,
+    session?.accountEmail,
+  );
+
   return NextResponse.json({
     profile: {
       id: profile.id,
@@ -25,6 +35,9 @@ export async function GET() {
       avatarUrl: profile.avatar_url,
       matchingEnabled: profile.matching_enabled,
       hasSpotify: Boolean(profile.spotify_refresh_token),
+      accountEmail: profile.account_email ?? session?.accountEmail ?? null,
+      premium,
+      checkoutAvailable: stripeCheckoutConfigured(),
     },
   });
 }
@@ -46,6 +59,10 @@ export async function PATCH(request: NextRequest) {
   if (typeof body.bio === "string") {
     updates.bio = body.bio.slice(0, 280);
   }
+  if (typeof body.accountEmail === "string") {
+    const trimmed = body.accountEmail.trim();
+    updates.account_email = trimmed.length > 0 ? trimmed.slice(0, 320) : null;
+  }
   if (typeof body.matchingEnabled === "boolean") {
     updates.matching_enabled = body.matchingEnabled;
     if (!body.matchingEnabled) {
@@ -63,6 +80,16 @@ export async function PATCH(request: NextRequest) {
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+
+  const session = await readSession();
+  if (session && typeof body.accountEmail === "string") {
+    const trimmed = body.accountEmail.trim();
+    await writeSessionCookie({
+      sub: session.sub,
+      spotifyUserId: session.spotifyUserId,
+      accountEmail: trimmed.length > 0 ? trimmed : null,
+    });
   }
 
   return NextResponse.json({ ok: true });

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronLeft, MoreVertical } from "lucide-react";
+import { ChevronLeft, MoreVertical, Video } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { EndConnectionDialog } from "@/components/chat/end-connection-dialog";
@@ -21,10 +21,12 @@ export type ChatThreadMeta = {
 
 export function ChatThreadHeader({
   meta,
+  connectionId,
   ending,
   onEndConnection,
 }: {
   meta: ChatThreadMeta | null;
+  connectionId: string;
   ending?: boolean;
   onEndConnection: () => Promise<boolean>;
 }) {
@@ -60,6 +62,17 @@ export function ChatThreadHeader({
             Chats
           </Link>
           <div className="min-w-0 flex-1" />
+          {canEnd ? (
+            <Link
+              href={`/chat/${connectionId}/video`}
+              className={cn(
+                "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-[var(--brand)] px-3 text-xs font-semibold text-black",
+              )}
+            >
+              <Video className="size-3.5" aria-hidden />
+              Start video
+            </Link>
+          ) : null}
           {canEnd ? (
             <div className="relative" ref={menuRef}>
               <Button

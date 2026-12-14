@@ -18,6 +18,10 @@ export function BottomNav() {
   const pathname = usePathname();
   const { pendingMatchCount } = useAppSession();
 
+  if (/\/chat\/[^/]+\/video\/?$/.test(pathname)) {
+    return null;
+  }
+
   return (
     <nav
       aria-label="Main"
