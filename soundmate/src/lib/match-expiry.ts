@@ -15,6 +15,29 @@ export function expiresAtFromOverlap(overlapAt: Date): Date {
   return new Date(overlapAt.getTime() + MATCH_WINDOW_MS);
 }
 
+/** Connect window for a new or backfilled suggestion (overlap = later listen). */
+export function establishmentExpiryFields(
+  playedAtA: Date | string,
+  playedAtB: Date | string,
+) {
+  const overlapAt = computeOverlapAt(playedAtA, playedAtB);
+  const expiresAt = expiresAtFromOverlap(overlapAt);
+  return {
+    overlap_at: overlapAt.toISOString(),
+    expires_at: expiresAt.toISOString(),
+  };
+}
+
+export function effectiveExpiresAt(
+  expiresAt: string | null | undefined,
+  overlapAt: string | null | undefined,
+  createdAt: string,
+): string {
+  if (expiresAt) return expiresAt;
+  if (overlapAt) return expiresAtFromOverlap(new Date(overlapAt)).toISOString();
+  return new Date(new Date(createdAt).getTime() + MATCH_WINDOW_MS).toISOString();
+}
+
 export function isExpired(expiresAt: Date | string | null | undefined, now = Date.now()): boolean {
   if (!expiresAt) return false;
   const t = typeof expiresAt === "string" ? new Date(expiresAt).getTime() : expiresAt.getTime();

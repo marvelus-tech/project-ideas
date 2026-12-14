@@ -1,19 +1,10 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/lib/api-auth";
-import { MATCH_WINDOW_MS } from "@/lib/constants";
 import {
   expireStaleMatchSuggestions,
   refreshUserMatches,
 } from "@/lib/matching";
-import { isExpired } from "@/lib/match-expiry";
-
-function effectiveExpiresAt(
-  expiresAt: string | null,
-  createdAt: string,
-): string | null {
-  if (expiresAt) return expiresAt;
-  return new Date(new Date(createdAt).getTime() + MATCH_WINDOW_MS).toISOString();
-}
+import { effectiveExpiresAt, isExpired } from "@/lib/match-expiry";
 
 export async function GET() {
   const auth = await requireUser();
@@ -77,6 +68,7 @@ export async function GET() {
     if (row.status !== "pending") return false;
     const exp = effectiveExpiresAt(
       row.expires_at as string | null,
+      row.overlap_at as string | null,
       row.created_at as string,
     );
     return !isExpired(exp);
@@ -105,6 +97,7 @@ export async function GET() {
       connectionId: connectionByMatch.get(row.id) ?? null,
       expiresAt: effectiveExpiresAt(
         row.expires_at as string | null,
+        row.overlap_at as string | null,
         row.created_at as string,
       ),
       overlapAt: row.overlap_at as string | null,

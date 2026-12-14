@@ -1,29 +1,12 @@
 import { MAX_MATCH_SUGGESTIONS, MATCH_WINDOW_MS } from "@/lib/constants";
 import {
-  computeOverlapAt,
-  expiresAtFromOverlap,
+  effectiveExpiresAt,
+  establishmentExpiryFields,
   isExpired,
 } from "@/lib/match-expiry";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { normalizeSpotifyTrackId } from "@/lib/track-id";
 import type { SupabaseClient } from "@supabase/supabase-js";
-
-function suggestionExpiryFields(myPlayedAt: Date, peerPlayedAt: string) {
-  const overlapAt = computeOverlapAt(myPlayedAt, peerPlayedAt);
-  const expiresAt = expiresAtFromOverlap(overlapAt);
-  return {
-    overlap_at: overlapAt.toISOString(),
-    expires_at: expiresAt.toISOString(),
-  };
-}
-
-function effectiveExpiresAt(
-  expiresAt: string | null | undefined,
-  createdAt: string,
-): string {
-  if (expiresAt) return expiresAt;
-  return new Date(new Date(createdAt).getTime() + MATCH_WINDOW_MS).toISOString();
-}
 
 export async function expireStaleMatchSuggestions(supabase: SupabaseClient) {
   const now = new Date().toISOString();
@@ -40,7 +23,11 @@ export async function expireStaleMatchSuggestions(supabase: SupabaseClient) {
     .is("expires_at", null);
 
   for (const row of legacy ?? []) {
-    if (isExpired(effectiveExpiresAt(null, row.created_at as string))) {
+    if (
+      isExpired(
+        effectiveExpiresAt(null, null, row.created_at as string),
+      )
+    ) {
       await supabase
         .from("match_suggestions")
         .update({ status: "expired" })
@@ -185,7 +172,7 @@ export async function findAndCreateMatches(
     const peerPlayedAt = latestPlayByUser.get(peerId);
     if (!peerPlayedAt) continue;
 
-    const expiry = suggestionExpiryFields(myPlayedAt, peerPlayedAt);
+    const expiry = establishmentExpiryFields(myPlayedAt, peerPlayedAt);
 
     const { data: existing } = await supabase
       .from("match_suggestions")
@@ -200,11 +187,8 @@ export async function findAndCreateMatches(
     }
 
     if (existing?.status === "pending") {
-      const shouldExtend =
-        !existing.overlap_at ||
-        new Date(expiry.overlap_at).getTime() >
-          new Date(existing.overlap_at).getTime();
-      if (shouldExtend) {
+      // Timer is fixed at establishment; do not extend on later app visits or ingests.
+      if (!existing.overlap_at || !existing.expires_at) {
         await supabase
           .from("match_suggestions")
           .update({
@@ -352,6 +336,7 @@ export async function respondToMatch(
 
   const expiresAt = effectiveExpiresAt(
     match.expires_at as string | null,
+    match.overlap_at as string | null,
     match.created_at as string,
   );
   if (match.status === "expired" || isExpired(expiresAt)) {
