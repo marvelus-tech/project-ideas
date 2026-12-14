@@ -49,8 +49,9 @@ export default function HomePage() {
               Matching
             </Label>
             <p className="text-xs text-muted-foreground">
-              Polls Spotify every 20s. Matches same track within 24 hours; you
-              have 24 hours from that shared listen to accept and connect.
+              Optional: polls Spotify every 20s to refresh your listen. Matches
+              also update on the Matches tab; you do not need Home open to see
+              inbound suggestions.
             </p>
           </div>
           <Switch id="matching" checked={matching} onCheckedChange={onToggle} />

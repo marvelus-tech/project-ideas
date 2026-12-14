@@ -267,6 +267,62 @@ export async function findAndCreateMatches(
   };
 }
 
+/**
+ * Re-run matching from this user's stored listening_events (no new Spotify poll).
+ * Lets user A see suggestions on Matches without Home open after user B ingested.
+ */
+export async function ensureMatchesForUser(
+  supabase: SupabaseClient,
+  userId: string,
+) {
+  const profile = await getProfileById(supabase, userId);
+  if (!profile?.matching_enabled) {
+    return { tracksProcessed: 0 };
+  }
+
+  const windowStart = new Date(Date.now() - MATCH_WINDOW_MS).toISOString();
+  const { data: myEvents, error } = await supabase
+    .from("listening_events")
+    .select(
+      "track_id, track_name, artist_name, album_art_url, played_at",
+    )
+    .eq("user_id", userId)
+    .gte("played_at", windowStart)
+    .order("played_at", { ascending: false })
+    .limit(50);
+
+  if (error) throw error;
+
+  const latestByTrack = new Map<
+    string,
+    {
+      trackId: string;
+      trackName: string | null;
+      artistName: string | null;
+      albumArtUrl: string | null;
+      playedAt: Date;
+    }
+  >();
+
+  for (const row of myEvents ?? []) {
+    const trackId = normalizeSpotifyTrackId(row.track_id as string);
+    if (!trackId || latestByTrack.has(trackId)) continue;
+    latestByTrack.set(trackId, {
+      trackId,
+      trackName: row.track_name as string | null,
+      artistName: row.artist_name as string | null,
+      albumArtUrl: row.album_art_url as string | null,
+      playedAt: new Date(row.played_at as string),
+    });
+  }
+
+  for (const snap of latestByTrack.values()) {
+    await findAndCreateMatches(supabase, userId, snap);
+  }
+
+  return { tracksProcessed: latestByTrack.size };
+}
+
 export async function respondToMatch(
   supabase: SupabaseClient,
   userId: string,
