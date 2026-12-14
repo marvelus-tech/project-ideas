@@ -67,7 +67,7 @@ When you switch to the production hostname, add that callback too and update `SP
 
 ## Matching behavior
 
-- With **Matching** enabled on Home, the client calls `POST /api/playback/ingest` about every 20 seconds.
+- With **Matching** enabled, the client calls `POST /api/playback/ingest` about every 20 seconds while **Home** is open. **Matches** also runs a lightweight match pass on each list poll, so only one listener needs Home open to create a suggestion; the other can open **Matches** only.
 - The server stores ephemeral `listening_events` and creates `match_suggestions` when another listener shares the same `track_id` within the match window (default **24 hours** via `MATCH_WINDOW_HOURS=24`). Suggestions favor the most recent plays first; cap via `MAX_MATCH_SUGGESTIONS` (default 5).
 - Both users **accept** to create a `connection` and chat thread.
 - Events expire after 7 days; disconnecting or turning matching off deletes your listening rows.
