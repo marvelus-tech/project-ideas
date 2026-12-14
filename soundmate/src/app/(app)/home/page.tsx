@@ -1,39 +1,24 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { AppShellWithNav } from "@/components/app-shell";
+import { useAppSession } from "@/components/app-session-provider";
 import { NowPlayingCard } from "@/components/now-playing-card";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { usePlaybackPoll } from "@/hooks/use-playback-poll";
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export default function HomePage() {
-  const [matching, setMatching] = useState(true);
-  const { track, playing, loading, refresh } = usePlaybackPoll(matching);
-
-  useEffect(() => {
-    fetch("/api/profile")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (data?.profile) setMatching(data.profile.matchingEnabled);
-      })
-      .catch(() => undefined);
-  }, []);
-
-  async function onToggle(checked: boolean) {
-    setMatching(checked);
-    await fetch("/api/profile", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ matchingEnabled: checked }),
-    });
-    if (checked) refresh();
-  }
+  const {
+    matchingEnabled,
+    setMatchingEnabled,
+    track,
+    playing,
+    playbackLoading,
+  } = useAppSession();
 
   return (
     <AppShellWithNav title="Now playing">
@@ -49,15 +34,19 @@ export default function HomePage() {
               Matching
             </Label>
             <p className="text-xs text-muted-foreground">
-              Optional: polls Spotify every 20s to refresh your listen. Matches
-              also update on the Matches tab; you do not need Home open to see
-              inbound suggestions.
+              We sync playback while you use any tab. Pending matches appear on
+              Matches when you come back; connect within 24h of your shared
+              listen (countdown from overlap).
             </p>
           </div>
-          <Switch id="matching" checked={matching} onCheckedChange={onToggle} />
+          <Switch
+            id="matching"
+            checked={matchingEnabled}
+            onCheckedChange={(checked) => void setMatchingEnabled(checked)}
+          />
         </motion.div>
 
-        {loading ? (
+        {playbackLoading ? (
           <Badge variant="secondary" className="bg-white/5">
             Syncing playback
           </Badge>

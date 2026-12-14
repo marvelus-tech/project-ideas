@@ -144,14 +144,14 @@ export async function findAndCreateMatches(
     .select("user_id, played_at, track_id")
     .gte("played_at", windowStart)
     .neq("user_id", userId)
+    .eq("track_id", trackId)
     .order("played_at", { ascending: false })
-    .limit(400);
+    .limit(500);
 
   if (error) throw error;
 
   const latestPlayByUser = new Map<string, string>();
   for (const row of events ?? []) {
-    if (normalizeSpotifyTrackId(row.track_id as string) !== trackId) continue;
     const uid = row.user_id as string;
     if (!latestPlayByUser.has(uid)) {
       latestPlayByUser.set(uid, row.played_at as string);
@@ -267,9 +267,17 @@ export async function findAndCreateMatches(
   };
 }
 
+/** Expire stale rows, then scan this user's listening_events in the 24h window. */
+export async function refreshUserMatches(
+  supabase: SupabaseClient,
+  userId: string,
+) {
+  await expireStaleMatchSuggestions(supabase);
+  return ensureMatchesForUser(supabase, userId);
+}
+
 /**
  * Re-run matching from this user's stored listening_events (no new Spotify poll).
- * Lets user A see suggestions on Matches without Home open after user B ingested.
  */
 export async function ensureMatchesForUser(
   supabase: SupabaseClient,

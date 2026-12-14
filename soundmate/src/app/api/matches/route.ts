@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/lib/api-auth";
 import { MATCH_WINDOW_MS } from "@/lib/constants";
-import { ensureMatchesForUser, expireStaleMatchSuggestions } from "@/lib/matching";
+import {
+  expireStaleMatchSuggestions,
+  refreshUserMatches,
+} from "@/lib/matching";
 import { isExpired } from "@/lib/match-expiry";
 
 function effectiveExpiresAt(
@@ -20,9 +23,10 @@ export async function GET() {
 
   const { profile, supabase } = auth;
 
-  await expireStaleMatchSuggestions(supabase);
   if (profile.matching_enabled) {
-    await ensureMatchesForUser(supabase, profile.id);
+    await refreshUserMatches(supabase, profile.id);
+  } else {
+    await expireStaleMatchSuggestions(supabase);
   }
 
   const { data, error } = await supabase

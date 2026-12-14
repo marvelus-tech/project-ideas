@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireUser } from "@/lib/api-auth";
+import {
+  expireStaleMatchSuggestions,
+  refreshUserMatches,
+} from "@/lib/matching";
 
 export async function GET() {
   const auth = await requireUser();
@@ -7,7 +11,13 @@ export async function GET() {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
 
-  const { profile } = auth;
+  const { profile, supabase } = auth;
+  if (profile.matching_enabled) {
+    await refreshUserMatches(supabase, profile.id);
+  } else {
+    await expireStaleMatchSuggestions(supabase);
+  }
+
   return NextResponse.json({
     profile: {
       id: profile.id,

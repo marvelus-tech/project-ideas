@@ -68,8 +68,9 @@ export default function MatchesPage() {
       ) : matches.length === 0 ? (
         <Card className="glass-panel border-white/10 bg-transparent">
           <CardContent className="py-10 text-center text-sm text-muted-foreground">
-            No active suggestions. When someone played the same track in the last
-            24 hours, you have 24 hours from that shared listen to connect.
+            No active suggestions yet. If you both listened within 24 hours,
+            open Matches again later; the countdown starts from when your listens
+            overlapped.
           </CardContent>
         </Card>
       ) : (
