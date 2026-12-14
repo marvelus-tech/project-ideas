@@ -1,6 +1,6 @@
 # Fam.FM
 
-Real-time Spotify listening matches for the [Listen-Fam](https://github.com/marvelus-tech/project-ideas) project. Same track within a short window, mutual opt-in chat, no feed and no in-app playback.
+Real-time Spotify listening matches for the [Listen-Fam](https://github.com/marvelus-tech/project-ideas) project. Same track within the last **24 hours**, mutual opt-in chat, no feed and no in-app playback.
 
 ## Test in the wild (recommended)
 
@@ -68,7 +68,7 @@ When you switch to the production hostname, add that callback too and update `SP
 ## Matching behavior
 
 - With **Matching** enabled on Home, the client calls `POST /api/playback/ingest` about every 20 seconds.
-- The server stores ephemeral `listening_events` and creates `match_suggestions` when another listener shares the same `track_id` within `MATCH_WINDOW_MINUTES` (default 45).
+- The server stores ephemeral `listening_events` and creates `match_suggestions` when another listener shares the same `track_id` within the match window (default **24 hours** via `MATCH_WINDOW_HOURS=24`). Suggestions favor the most recent plays first; cap via `MAX_MATCH_SUGGESTIONS` (default 5).
 - Both users **accept** to create a `connection` and chat thread.
 - Events expire after 7 days; disconnecting or turning matching off deletes your listening rows.
 

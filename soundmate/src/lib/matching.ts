@@ -1,7 +1,4 @@
-import {
-  MAX_MATCH_SUGGESTIONS,
-  MATCH_WINDOW_MINUTES,
-} from "@/lib/constants";
+import { MAX_MATCH_SUGGESTIONS, MATCH_WINDOW_MS } from "@/lib/constants";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
@@ -74,32 +71,46 @@ export async function findAndCreateMatches(
     albumArtUrl: string | null;
   },
 ) {
-  const windowStart = new Date(
-    Date.now() - MATCH_WINDOW_MINUTES * 60 * 1000,
-  ).toISOString();
+  const windowStart = new Date(Date.now() - MATCH_WINDOW_MS).toISOString();
 
   const { data: events, error } = await supabase
     .from("listening_events")
-    .select("user_id")
+    .select("user_id, played_at")
     .eq("track_id", snapshot.trackId)
     .gte("played_at", windowStart)
     .neq("user_id", userId)
-    .limit(50);
+    .order("played_at", { ascending: false })
+    .limit(200);
 
   if (error) throw error;
 
-  const peerIds = [...new Set((events ?? []).map((r) => r.user_id as string))];
-  if (peerIds.length === 0) return { matchCount: 0 };
+  const latestPlayByUser = new Map<string, string>();
+  for (const row of events ?? []) {
+    const uid = row.user_id as string;
+    if (!latestPlayByUser.has(uid)) {
+      latestPlayByUser.set(uid, row.played_at as string);
+    }
+  }
+
+  const peersByRecency = [...latestPlayByUser.entries()]
+    .sort(
+      (a, b) =>
+        new Date(b[1]).getTime() - new Date(a[1]).getTime(),
+    )
+    .map(([id]) => id);
+
+  if (peersByRecency.length === 0) return { matchCount: 0 };
 
   const { data: profiles, error: profErr } = await supabase
     .from("profiles")
     .select("id")
-    .in("id", peerIds)
+    .in("id", peersByRecency)
     .eq("matching_enabled", true);
   if (profErr) throw profErr;
 
-  const uniquePeerIds = (profiles ?? [])
-    .map((p) => p.id as string)
+  const enabled = new Set((profiles ?? []).map((p) => p.id as string));
+  const uniquePeerIds = peersByRecency
+    .filter((id) => enabled.has(id))
     .slice(0, MAX_MATCH_SUGGESTIONS);
 
   const created = [];

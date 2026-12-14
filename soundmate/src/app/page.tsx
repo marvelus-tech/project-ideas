@@ -24,8 +24,9 @@ export default function LandingPage() {
           Same moment.
         </h1>
         <p className="mt-4 max-w-sm text-base leading-relaxed text-muted-foreground">
-          Fam.FM finds others on Spotify hearing your track right now. You both
-          opt in before chat opens. No feed, no dating, no playback in-app.
+          Fam.FM connects you with others who played the same track in the last
+          24 hours. You both opt in before chat opens. No feed, no dating, no
+          playback in-app.
         </p>
 
         <motion.div

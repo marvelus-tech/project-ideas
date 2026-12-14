@@ -13,9 +13,10 @@ export default function PrivacyPage() {
       <h1 className="mt-6 text-3xl font-semibold text-foreground">Privacy</h1>
       <div className="prose prose-invert mt-6 space-y-4 text-sm">
         <p>
-          Fam.FM matches you with listeners on the same Spotify track within a
-          short time window. We collect your Spotify display name, profile image,
-          track identifiers, and timestamps needed for matching.
+          Fam.FM matches you with listeners who played the same Spotify track
+          within the last 24 hours (a shared mood in your day). We collect your
+          Spotify display name, profile image, track identifiers, and timestamps
+          used only for that matching window.
         </p>
         <p>
           Listening events expire automatically after seven days. Turning matching

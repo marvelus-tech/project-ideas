@@ -49,7 +49,8 @@ export default function HomePage() {
               Matching
             </Label>
             <p className="text-xs text-muted-foreground">
-              Polls Spotify every 20s while this tab is open.
+              Polls Spotify every 20s. Matches same track within 24 hours,
+              favoring listeners who played it most recently.
             </p>
           </div>
           <Switch id="matching" checked={matching} onCheckedChange={onToggle} />

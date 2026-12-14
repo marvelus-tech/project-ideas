@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     template: "%s · Fam.FM",
   },
   description:
-    "Find people listening to the same song on Spotify right now. Mutual opt-in, no feed, no dating.",
+    "Find people who played the same song on Spotify in the last 24 hours. Mutual opt-in, no feed, no dating.",
   applicationName: "Fam.FM",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
