@@ -24,19 +24,31 @@ https://fam-fm-git-cursor-soundmate-mvp-2fb7-marvelus-projects-436fa53a.vercel.a
 **Project URL:**  
 https://fam-fm-marvelus-projects-436fa53a.vercel.app
 
-Pushes to `cursor/soundmate-mvp-2fb7` trigger preview builds; merging to `main` updates production deployments from the same root directory.
+**Production custom domain (after DNS at Namecheap):**  
+https://samesies.wtf (`www` → apex redirect on Vercel)
+
+Pushes to `cursor/soundmate-mvp-2fb7` trigger preview builds; merging to `main` updates production deployments from the same root directory. The branch preview URL stays usable for PR testing.
 
 ### One-time secrets (Vercel → Settings → Environment Variables)
 
-Set for **Preview** and **Production**:
+Shared keys (Preview + Production): Supabase, Spotify client id/secret, `SESSION_SECRET`.
+
+Environment-specific URLs:
+
+| Variable | Preview | Production |
+|----------|---------|------------|
+| `NEXT_PUBLIC_APP_URL` | `https://fam-fm-git-cursor-soundmate-mvp-2fb7-marvelus-projects-436fa53a.vercel.app` | `https://samesies.wtf` |
+| `SPOTIFY_REDIRECT_URI` | `…vercel.app/api/auth/spotify/callback` | `https://samesies.wtf/api/auth/spotify/callback` |
+
+Also set for **Preview** and **Production**:
 
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 - `SUPABASE_SERVICE_ROLE_KEY`
 - `SPOTIFY_CLIENT_ID`
 - `SPOTIFY_CLIENT_SECRET`
-- `SPOTIFY_REDIRECT_URI` — must match your live origin + `/api/auth/spotify/callback`
-- `NEXT_PUBLIC_APP_URL` — live origin, no trailing slash (same host you open in the browser)
+- `SPOTIFY_REDIRECT_URI` — must match the origin you open + `/api/auth/spotify/callback` (see table above)
+- `NEXT_PUBLIC_APP_URL` — same origin, no trailing slash
 - `SESSION_SECRET` — random 32+ bytes
 - `CRON_SECRET` — optional (Vercel Cron for background polling)
 
@@ -56,7 +68,13 @@ In the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard), a
 https://fam-fm-git-cursor-soundmate-mvp-2fb7-marvelus-projects-436fa53a.vercel.app/api/auth/spotify/callback
 ```
 
-When you switch to the production hostname, add that callback too and update `SPOTIFY_REDIRECT_URI` and `NEXT_PUBLIC_APP_URL` to match.
+For **samesies.wtf**, also add:
+
+```text
+https://samesies.wtf/api/auth/spotify/callback
+```
+
+Production env vars on Vercel use the custom domain; preview keeps the `fam-fm-git-cursor-…` URL.
 
 ## Stack
 
