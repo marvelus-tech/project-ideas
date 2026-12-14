@@ -1,0 +1,202 @@
+import {
+  MAX_MATCH_SUGGESTIONS,
+  MATCH_WINDOW_MINUTES,
+} from "@/lib/constants";
+import { createAdminClient } from "@/lib/supabase/admin";
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+export type ProfileRow = {
+  id: string;
+  spotify_user_id: string;
+  display_name: string;
+  avatar_url: string | null;
+  matching_enabled: boolean;
+  spotify_refresh_token: string | null;
+  spotify_access_token: string | null;
+  spotify_token_expires_at: string | null;
+};
+
+export function orderedPair(a: string, b: string): [string, string] {
+  return a < b ? [a, b] : [b, a];
+}
+
+export async function getProfileById(
+  supabase: SupabaseClient,
+  id: string,
+): Promise<ProfileRow | null> {
+  const { data, error } = await supabase
+    .from("profiles")
+    .select(
+      "id, spotify_user_id, display_name, avatar_url, matching_enabled, spotify_refresh_token, spotify_access_token, spotify_token_expires_at",
+    )
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw error;
+  return data;
+}
+
+export async function ingestListeningEvent(
+  supabase: SupabaseClient,
+  userId: string,
+  snapshot: {
+    trackId: string;
+    trackName: string | null;
+    artistName: string | null;
+    albumArtUrl: string | null;
+    playedAt: Date;
+  },
+) {
+  const { error: insertError } = await supabase.from("listening_events").insert({
+    user_id: userId,
+    track_id: snapshot.trackId,
+    track_name: snapshot.trackName,
+    artist_name: snapshot.artistName,
+    album_art_url: snapshot.albumArtUrl,
+    played_at: snapshot.playedAt.toISOString(),
+  });
+  if (insertError) throw insertError;
+
+  await supabase
+    .from("listening_events")
+    .delete()
+    .lt("expires_at", new Date().toISOString());
+
+  return findAndCreateMatches(supabase, userId, snapshot);
+}
+
+export async function findAndCreateMatches(
+  supabase: SupabaseClient,
+  userId: string,
+  snapshot: {
+    trackId: string;
+    trackName: string | null;
+    artistName: string | null;
+    albumArtUrl: string | null;
+  },
+) {
+  const windowStart = new Date(
+    Date.now() - MATCH_WINDOW_MINUTES * 60 * 1000,
+  ).toISOString();
+
+  const { data: events, error } = await supabase
+    .from("listening_events")
+    .select("user_id")
+    .eq("track_id", snapshot.trackId)
+    .gte("played_at", windowStart)
+    .neq("user_id", userId)
+    .limit(50);
+
+  if (error) throw error;
+
+  const peerIds = [...new Set((events ?? []).map((r) => r.user_id as string))];
+  if (peerIds.length === 0) return { matchCount: 0 };
+
+  const { data: profiles, error: profErr } = await supabase
+    .from("profiles")
+    .select("id")
+    .in("id", peerIds)
+    .eq("matching_enabled", true);
+  if (profErr) throw profErr;
+
+  const uniquePeerIds = (profiles ?? [])
+    .map((p) => p.id as string)
+    .slice(0, MAX_MATCH_SUGGESTIONS);
+
+  const created = [];
+  for (const peerId of uniquePeerIds) {
+    const [userA, userB] = orderedPair(userId, peerId);
+    const { data: existing } = await supabase
+      .from("match_suggestions")
+      .select("id, status")
+      .eq("user_a_id", userA)
+      .eq("user_b_id", userB)
+      .eq("track_id", snapshot.trackId)
+      .maybeSingle();
+
+    if (existing && existing.status !== "expired") continue;
+
+    const { data: inserted, error: insertErr } = await supabase
+      .from("match_suggestions")
+      .insert({
+        user_a_id: userA,
+        user_b_id: userB,
+        track_id: snapshot.trackId,
+        track_name: snapshot.trackName,
+        artist_name: snapshot.artistName,
+        album_art_url: snapshot.albumArtUrl,
+      })
+      .select("id")
+      .single();
+
+    if (!insertErr && inserted) created.push(inserted);
+  }
+
+  return { matchCount: created.length };
+}
+
+export async function respondToMatch(
+  supabase: SupabaseClient,
+  userId: string,
+  matchId: string,
+  action: "accept" | "decline",
+) {
+  const { data: match, error } = await supabase
+    .from("match_suggestions")
+    .select("*")
+    .eq("id", matchId)
+    .single();
+  if (error || !match) throw new Error("Match not found");
+
+  const isA = match.user_a_id === userId;
+  const isB = match.user_b_id === userId;
+  if (!isA && !isB) throw new Error("Not a participant");
+
+  const statusField = isA ? "user_a_status" : "user_b_status";
+  const newStatus = action === "accept" ? "accepted" : "declined";
+  const updates: Record<string, string> = {
+    [statusField]: newStatus,
+  };
+
+  const otherStatus = isA ? match.user_b_status : match.user_a_status;
+  if (action === "decline") {
+    updates.status = "declined";
+  } else if (otherStatus === "accepted") {
+    updates.status = "connected";
+  }
+
+  const { data: updated, error: upErr } = await supabase
+    .from("match_suggestions")
+    .update(updates)
+    .eq("id", matchId)
+    .select("*")
+    .single();
+  if (upErr) throw upErr;
+
+  let connectionId: string | null = null;
+  if (updated.status === "connected") {
+    const [userA, userB] = orderedPair(
+      updated.user_a_id,
+      updated.user_b_id,
+    );
+    const { data: conn, error: connErr } = await supabase
+      .from("connections")
+      .insert({
+        user_a_id: userA,
+        user_b_id: userB,
+        match_suggestion_id: matchId,
+      })
+      .select("id")
+      .single();
+    if (!connErr && conn) connectionId = conn.id;
+  }
+
+  return { match: updated, connectionId };
+}
+
+export function requireAdmin() {
+  const supabase = createAdminClient();
+  if (!supabase) {
+    throw new Error("Supabase is not configured");
+  }
+  return supabase;
+}

@@ -1,0 +1,45 @@
+import { NextResponse } from "next/server";
+import { requireUser } from "@/lib/api-auth";
+
+export async function GET() {
+  const auth = await requireUser();
+  if ("error" in auth) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
+  }
+
+  const { profile, supabase } = auth;
+
+  const { data, error } = await supabase
+    .from("connections")
+    .select("id, user_a_id, user_b_id, active, created_at")
+    .or(`user_a_id.eq.${profile.id},user_b_id.eq.${profile.id}`)
+    .eq("active", true)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+
+  const peerIds = (data ?? []).map((c) =>
+    c.user_a_id === profile.id ? c.user_b_id : c.user_a_id,
+  );
+
+  const { data: peers } = await supabase
+    .from("profiles")
+    .select("id, display_name, avatar_url")
+    .in("id", peerIds.length ? peerIds : ["00000000-0000-0000-0000-000000000000"]);
+
+  const peerMap = new Map((peers ?? []).map((p) => [p.id, p]));
+
+  return NextResponse.json({
+    connections: (data ?? []).map((c) => {
+      const peerId =
+        c.user_a_id === profile.id ? c.user_b_id : c.user_a_id;
+      return {
+        id: c.id,
+        peer: peerMap.get(peerId),
+        createdAt: c.created_at,
+      };
+    }),
+  });
+}

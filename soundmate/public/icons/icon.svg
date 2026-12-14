@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Soundmate">
+  <rect width="512" height="512" rx="96" fill="#0a0a0a"/>
+  <rect x="64" y="64" width="384" height="384" rx="72" fill="#1ed760"/>
+  <circle cx="256" cy="256" r="72" fill="#0a0a0a"/>
+</svg>
