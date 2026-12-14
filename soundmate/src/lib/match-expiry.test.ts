@@ -28,8 +28,11 @@ describe("match expiry", () => {
     assert.equal(isExpired(new Date(Date.now() - 1).toISOString()), true);
   });
 
-  it("formats countdown", () => {
-    assert.match(formatConnectCountdown(4 * 3600_000 + 12 * 60_000), /4h 12m/);
+  it("formats countdown with seconds", () => {
+    assert.equal(
+      formatConnectCountdown(4 * 3600_000 + 12 * 60_000 + 32_000),
+      "Connect within 4h 12m 32s",
+    );
     assert.equal(formatConnectCountdown(0), "Expired");
   });
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
@@ -38,6 +38,10 @@ export function MatchCard({
   onRespond: (id: string, action: "accept" | "decline") => void;
 }) {
   const [expanded, setExpanded] = useState(false);
+  const [timerExpired, setTimerExpired] = useState(
+    match.expiresAt ? isExpired(match.expiresAt) : false,
+  );
+  const onTimerExpire = useCallback(() => setTimerExpired(true), []);
   const trackId = normalizeSpotifyTrackId(match.track.id);
   const peerName = peerDisplayLabel(match.peer.display_name);
   const embedSrc = trackId
@@ -96,8 +100,16 @@ export function MatchCard({
           <span className="text-sm font-medium">{peerName}</span>
         </div>
 
-        {match.status === "pending" && match.expiresAt ? (
-          <MatchCountdown expiresAt={match.expiresAt} />
+        {match.status === "pending" && match.expiresAt && !timerExpired ? (
+          <MatchCountdown
+            expiresAt={match.expiresAt}
+            onExpire={onTimerExpire}
+          />
+        ) : null}
+        {match.status === "pending" && timerExpired ? (
+          <p className="text-xs font-medium text-muted-foreground">
+            Connect window expired
+          </p>
         ) : null}
 
         <AnimatePresence initial={false}>
@@ -159,7 +171,7 @@ export function MatchCard({
           <p className="rounded-full border border-white/10 bg-white/5 px-3 py-2 text-center text-xs text-muted-foreground">
             You connected. Waiting for {peerName} to tap Connect.
           </p>
-        ) : match.myStatus === "pending" ? (
+        ) : match.myStatus === "pending" && !timerExpired ? (
           <div className="space-y-2">
             {match.theirStatus === "accepted" ? (
               <p className="text-center text-xs font-medium text-[var(--brand)]">

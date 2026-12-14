@@ -4,10 +4,12 @@ import { useCallback, useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
 import { AppShellWithNav } from "@/components/app-shell";
+import { useAppSession } from "@/components/app-session-provider";
 import { MatchCard, type MatchCardData } from "@/components/match-card";
 import { Card, CardContent } from "@/components/ui/card";
 
 export default function MatchesPage() {
+  const { refreshPendingMatches } = useAppSession();
   const [matches, setMatches] = useState<MatchCardData[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -19,7 +21,8 @@ export default function MatchesPage() {
       setMatches(data.matches ?? []);
     }
     setLoading(false);
-  }, []);
+    await refreshPendingMatches();
+  }, [refreshPendingMatches]);
 
   useEffect(() => {
     load();
