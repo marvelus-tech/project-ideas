@@ -15,12 +15,12 @@ const dmSans = DM_Sans({
 
 export const metadata: Metadata = {
   title: {
-    default: "Fam.FM",
-    template: "%s · Fam.FM",
+    default: "Samesies — Match on music from the last 24 hours",
+    template: "%s · Samesies",
   },
   description:
-    "Find people who played the same song on Spotify in the last 24 hours. Mutual opt-in, no feed, no dating.",
-  applicationName: "Fam.FM",
+    "Connect Spotify and find people worldwide who shared your listening mood in the last 24 hours. Async matches, no live rooms. By Fam.FM.",
+  applicationName: "Samesies",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
