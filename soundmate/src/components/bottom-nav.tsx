@@ -17,34 +17,42 @@ export function BottomNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-black/70 backdrop-blur-xl pb-[env(safe-area-inset-bottom)]">
-      <ul className="mx-auto flex max-w-lg items-stretch justify-around px-2 py-2">
+    <nav
+      aria-label="Main"
+      className="fixed inset-x-0 bottom-0 z-[100] border-t border-white/10 bg-background/95 shadow-[0_-8px_32px_rgba(0,0,0,0.35)] backdrop-blur-xl supports-[backdrop-filter]:bg-background/85"
+    >
+      <div
+        className="mx-auto flex max-w-lg items-stretch justify-around px-2 pt-1.5"
+        style={{
+          minHeight: "var(--bottom-nav-bar)",
+          paddingBottom: "max(0.5rem, env(safe-area-inset-bottom, 0px))",
+        }}
+      >
         {links.map(({ href, label, icon: Icon }) => {
           const active =
             pathname === href || (href !== "/home" && pathname.startsWith(href));
           return (
-            <li key={href} className="flex-1">
-              <Link
-                href={href}
-                className={cn(
-                  "relative flex flex-col items-center gap-0.5 rounded-xl px-2 py-2 text-[11px] font-medium transition-colors",
-                  active ? "text-[var(--brand)]" : "text-muted-foreground",
-                )}
-              >
-                {active ? (
-                  <motion.span
-                    layoutId="nav-pill"
-                    className="absolute inset-0 rounded-xl bg-white/5"
-                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                  />
-                ) : null}
-                <Icon className="relative z-10 size-5" strokeWidth={1.75} />
-                <span className="relative z-10">{label}</span>
-              </Link>
-            </li>
+            <Link
+              key={href}
+              href={href}
+              className={cn(
+                "relative flex flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-1.5 text-[11px] font-medium transition-colors",
+                active ? "text-[var(--brand)]" : "text-muted-foreground",
+              )}
+            >
+              {active ? (
+                <motion.span
+                  layoutId="nav-pill"
+                  className="absolute inset-0 rounded-xl bg-white/5"
+                  transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                />
+              ) : null}
+              <Icon className="relative z-10 size-5" strokeWidth={1.75} />
+              <span className="relative z-10">{label}</span>
+            </Link>
           );
         })}
-      </ul>
+      </div>
     </nav>
   );
 }

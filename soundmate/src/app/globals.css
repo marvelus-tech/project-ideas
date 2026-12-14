@@ -49,6 +49,7 @@
 }
 
 :root {
+  --bottom-nav-bar: 3.25rem;
   --brand: oklch(0.72 0.19 145);
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
@@ -145,4 +146,12 @@
 
 .glass-panel {
   @apply border border-white/10 bg-white/[0.04] backdrop-blur-xl;
+}
+
+@layer utilities {
+  .pb-bottom-nav {
+    padding-bottom: calc(
+      var(--bottom-nav-bar) + env(safe-area-inset-bottom, 0px) + 0.75rem
+    );
+  }
 }

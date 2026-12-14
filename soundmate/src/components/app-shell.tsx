@@ -1,5 +1,3 @@
-import { BottomNav } from "@/components/bottom-nav";
-
 export function AppShell({
   children,
   title,
@@ -8,7 +6,7 @@ export function AppShell({
   title?: string;
 }) {
   return (
-    <div className="mx-auto min-h-dvh max-w-lg px-4 pb-28 pt-6">
+    <div className="mx-auto min-h-dvh max-w-lg px-4 pb-bottom-nav pt-6">
       {title ? (
         <header className="mb-6">
           <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
@@ -26,10 +24,5 @@ export function AppShellWithNav({
   children: React.ReactNode;
   title?: string;
 }) {
-  return (
-    <>
-      <AppShell title={title}>{children}</AppShell>
-      <BottomNav />
-    </>
-  );
+  return <AppShell title={title}>{children}</AppShell>;
 }
