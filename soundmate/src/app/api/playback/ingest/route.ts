@@ -55,5 +55,6 @@ export async function POST() {
       art: snapshot.albumArtUrl,
     },
     matchesCreated: result.matchCount,
+    peersEligible: result.peersEligible ?? 0,
   });
 }

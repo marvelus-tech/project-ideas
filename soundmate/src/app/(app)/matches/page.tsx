@@ -37,6 +37,8 @@ export default function MatchesPage() {
 
   useEffect(() => {
     load();
+    const interval = setInterval(load, 15_000);
+    return () => clearInterval(interval);
   }, [load]);
 
   async function respond(id: string, action: "accept" | "decline") {

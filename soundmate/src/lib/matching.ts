@@ -1,5 +1,6 @@
 import { MAX_MATCH_SUGGESTIONS, MATCH_WINDOW_MS } from "@/lib/constants";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { normalizeSpotifyTrackId } from "@/lib/track-id";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export type ProfileRow = {
@@ -13,8 +14,11 @@ export type ProfileRow = {
   spotify_token_expires_at: string | null;
 };
 
+/** Must match Postgres `uuid < uuid` / match_suggestions_user_order check. */
 export function orderedPair(a: string, b: string): [string, string] {
-  return a < b ? [a, b] : [b, a];
+  const ah = a.toLowerCase().replace(/-/g, "");
+  const bh = b.toLowerCase().replace(/-/g, "");
+  return ah < bh ? [a, b] : [b, a];
 }
 
 export async function getProfileById(
@@ -43,9 +47,14 @@ export async function ingestListeningEvent(
     playedAt: Date;
   },
 ) {
+  const trackId = normalizeSpotifyTrackId(snapshot.trackId);
+  if (!trackId) {
+    return { matchCount: 0, peersEligible: 0 };
+  }
+
   const { error: insertError } = await supabase.from("listening_events").insert({
     user_id: userId,
-    track_id: snapshot.trackId,
+    track_id: trackId,
     track_name: snapshot.trackName,
     artist_name: snapshot.artistName,
     album_art_url: snapshot.albumArtUrl,
@@ -58,7 +67,10 @@ export async function ingestListeningEvent(
     .delete()
     .lt("expires_at", new Date().toISOString());
 
-  return findAndCreateMatches(supabase, userId, snapshot);
+  return findAndCreateMatches(supabase, userId, {
+    ...snapshot,
+    trackId,
+  });
 }
 
 export async function findAndCreateMatches(
@@ -71,21 +83,24 @@ export async function findAndCreateMatches(
     albumArtUrl: string | null;
   },
 ) {
+  const trackId = normalizeSpotifyTrackId(snapshot.trackId);
+  if (!trackId) return { matchCount: 0, peersEligible: 0 };
+
   const windowStart = new Date(Date.now() - MATCH_WINDOW_MS).toISOString();
 
   const { data: events, error } = await supabase
     .from("listening_events")
-    .select("user_id, played_at")
-    .eq("track_id", snapshot.trackId)
+    .select("user_id, played_at, track_id")
     .gte("played_at", windowStart)
     .neq("user_id", userId)
     .order("played_at", { ascending: false })
-    .limit(200);
+    .limit(400);
 
   if (error) throw error;
 
   const latestPlayByUser = new Map<string, string>();
   for (const row of events ?? []) {
+    if (normalizeSpotifyTrackId(row.track_id as string) !== trackId) continue;
     const uid = row.user_id as string;
     if (!latestPlayByUser.has(uid)) {
       latestPlayByUser.set(uid, row.played_at as string);
@@ -99,7 +114,7 @@ export async function findAndCreateMatches(
     )
     .map(([id]) => id);
 
-  if (peersByRecency.length === 0) return { matchCount: 0 };
+  if (peersByRecency.length === 0) return { matchCount: 0, peersEligible: 0 };
 
   const { data: profiles, error: profErr } = await supabase
     .from("profiles")
@@ -121,17 +136,40 @@ export async function findAndCreateMatches(
       .select("id, status")
       .eq("user_a_id", userA)
       .eq("user_b_id", userB)
-      .eq("track_id", snapshot.trackId)
+      .eq("track_id", trackId)
       .maybeSingle();
 
-    if (existing && existing.status !== "expired") continue;
+    if (existing?.status === "pending" || existing?.status === "connected") {
+      continue;
+    }
+
+    if (existing?.status === "declined" || existing?.status === "expired") {
+      const { data: revived, error: reviveErr } = await supabase
+        .from("match_suggestions")
+        .update({
+          status: "pending",
+          user_a_status: "pending",
+          user_b_status: "pending",
+          track_name: snapshot.trackName,
+          artist_name: snapshot.artistName,
+          album_art_url: snapshot.albumArtUrl,
+        })
+        .eq("id", existing.id)
+        .select("id")
+        .single();
+      if (!reviveErr && revived) created.push(revived);
+      else if (reviveErr) {
+        console.error("[match] revive failed", reviveErr.code);
+      }
+      continue;
+    }
 
     const { data: inserted, error: insertErr } = await supabase
       .from("match_suggestions")
       .insert({
         user_a_id: userA,
         user_b_id: userB,
-        track_id: snapshot.trackId,
+        track_id: trackId,
         track_name: snapshot.trackName,
         artist_name: snapshot.artistName,
         album_art_url: snapshot.albumArtUrl,
@@ -139,10 +177,17 @@ export async function findAndCreateMatches(
       .select("id")
       .single();
 
-    if (!insertErr && inserted) created.push(inserted);
+    if (!insertErr && inserted) {
+      created.push(inserted);
+    } else if (insertErr) {
+      console.error("[match] insert failed", insertErr.code);
+    }
   }
 
-  return { matchCount: created.length };
+  return {
+    matchCount: created.length,
+    peersEligible: uniquePeerIds.length,
+  };
 }
 
 export async function respondToMatch(
