@@ -7,7 +7,7 @@
     "build": "next build --turbopack",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx --test src/lib/matching.test.ts src/lib/match-expiry.test.ts"
+    "test": "tsx --test src/lib/matching.test.ts src/lib/match-expiry.test.ts src/lib/matches-client.test.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

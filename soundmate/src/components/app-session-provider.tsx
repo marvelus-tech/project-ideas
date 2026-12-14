@@ -18,7 +18,7 @@ type AppSessionContextValue = {
   profileReady: boolean;
   pendingMatchCount: number;
   setMatchingEnabled: (enabled: boolean) => Promise<void>;
-  refreshPendingMatches: () => Promise<void>;
+  refreshPendingMatches: (prefetched?: MatchBadgeRow[]) => Promise<void>;
   track: TrackView | null;
   playing: boolean;
   playbackLoading: boolean;
@@ -44,20 +44,29 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
   const pollEnabled = profileReady && matchingEnabled && hasSpotify;
   const { track, playing, loading, refresh } = usePlaybackPoll(pollEnabled);
 
-  const refreshPendingMatches = useCallback(async () => {
-    try {
-      const res = await fetch("/api/matches");
-      if (!res.ok) {
-        setPendingMatchCount(0);
-        return;
-      }
-      const data = await res.json();
-      const rows = (data.matches ?? []) as MatchBadgeRow[];
-      setPendingMatchCount(countPendingMatches(rows));
-    } catch {
-      setPendingMatchCount(0);
-    }
+  const applyPendingCount = useCallback((rows: MatchBadgeRow[]) => {
+    const next = countPendingMatches(rows);
+    setPendingMatchCount((prev) => (prev === next ? prev : next));
   }, []);
+
+  const refreshPendingMatches = useCallback(
+    async (prefetched?: MatchBadgeRow[]) => {
+      try {
+        if (prefetched) {
+          applyPendingCount(prefetched);
+          return;
+        }
+        const res = await fetch("/api/matches");
+        if (!res.ok) return;
+        const data = await res.json();
+        const rows = (data.matches ?? []) as MatchBadgeRow[];
+        applyPendingCount(rows);
+      } catch {
+        /* keep last badge count on background poll failure */
+      }
+    },
+    [applyPendingCount],
+  );
 
   const loadProfile = useCallback(async () => {
     try {
