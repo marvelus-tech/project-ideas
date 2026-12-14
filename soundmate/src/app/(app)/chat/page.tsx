@@ -20,7 +20,7 @@ export default function ChatListPage() {
   }, []);
 
   return (
-    <AppShellWithNav title="Chat">
+    <AppShellWithNav title="Chats">
       {loading ? (
         <p className="text-xs text-muted-foreground">Loading…</p>
       ) : connections.length === 0 ? (

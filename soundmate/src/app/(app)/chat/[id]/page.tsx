@@ -22,6 +22,7 @@ export default function ChatThreadPage() {
   const [meta, setMeta] = useState<ChatThreadMeta | null>(null);
   const [selfId, setSelfId] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
+  const [ending, setEnding] = useState(false);
 
   const appendMessage = useCallback((m: ChatMessage) => {
     setMessages((prev) =>
@@ -102,16 +103,21 @@ export default function ChatThreadPage() {
     [appendMessage, connectionId, selfId],
   );
 
-  const endConnection = useCallback(async () => {
-    if (!confirm("End this connection? You can match again later.")) return;
-    const res = await fetch(`/api/connections/${connectionId}`, {
-      method: "DELETE",
-    });
-    if (res.ok) {
-      toast.success("Connection ended");
-      router.push("/chat");
-    } else {
+  const endConnection = useCallback(async (): Promise<boolean> => {
+    setEnding(true);
+    try {
+      const res = await fetch(`/api/connections/${connectionId}`, {
+        method: "DELETE",
+      });
+      if (res.ok) {
+        toast.success("Connection ended");
+        router.push("/chat");
+        return true;
+      }
       toast.error("Could not end connection");
+      return false;
+    } finally {
+      setEnding(false);
     }
   }, [connectionId, router]);
 
@@ -119,7 +125,11 @@ export default function ChatThreadPage() {
 
   return (
     <div className="mx-auto flex h-dvh max-w-lg flex-col bg-transparent">
-      <ChatThreadHeader meta={meta} onEndConnection={() => void endConnection()} />
+      <ChatThreadHeader
+        meta={meta}
+        ending={ending}
+        onEndConnection={endConnection}
+      />
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3">
         {ready ? (
           <ChatMessageList messages={messages} selfId={selfId} />

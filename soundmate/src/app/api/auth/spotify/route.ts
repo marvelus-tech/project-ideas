@@ -1,9 +1,10 @@
 import { randomBytes } from "crypto";
 import { cookies } from "next/headers";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { resolveAppOrigin, spotifyCallbackUrl } from "@/lib/app-origin";
 import { spotifyAuthorizeUrl } from "@/lib/spotify";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
     const state = randomBytes(16).toString("hex");
     const jar = await cookies();
@@ -14,7 +15,8 @@ export async function GET() {
       maxAge: 600,
       path: "/",
     });
-    const url = spotifyAuthorizeUrl(state);
+    const origin = resolveAppOrigin(request);
+    const url = spotifyAuthorizeUrl(state, spotifyCallbackUrl(origin));
     return NextResponse.redirect(url);
   } catch {
     return NextResponse.json(

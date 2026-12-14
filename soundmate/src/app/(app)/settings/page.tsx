@@ -9,10 +9,12 @@ import { cn } from "@/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ProfileAvatarUpload } from "@/components/profile-avatar-upload";
 
 export default function SettingsPage() {
   const router = useRouter();
   const [displayName, setDisplayName] = useState("");
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [hasSpotify, setHasSpotify] = useState(false);
 
   useEffect(() => {
@@ -21,6 +23,7 @@ export default function SettingsPage() {
       .then((data) => {
         if (data?.profile) {
           setDisplayName(data.profile.displayName ?? "");
+          setAvatarUrl(data.profile.avatarUrl ?? null);
           setHasSpotify(data.profile.hasSpotify);
         }
       });
@@ -51,7 +54,12 @@ export default function SettingsPage() {
           <CardHeader>
             <CardTitle className="text-base">Profile</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-3">
+          <CardContent className="space-y-4">
+            <ProfileAvatarUpload
+              displayName={displayName}
+              avatarUrl={avatarUrl}
+              onUploaded={setAvatarUrl}
+            />
             <ProfileField label="Display name" value={displayName} onChange={setDisplayName} />
             <Button className="w-full rounded-full" onClick={saveProfile}>
               Save

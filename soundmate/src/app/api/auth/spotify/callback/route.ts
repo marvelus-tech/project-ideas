@@ -4,6 +4,7 @@ import { SESSION_COOKIE } from "@/lib/constants";
 import { requireAdmin } from "@/lib/matching";
 import { ensureSupabaseAuthUser } from "@/lib/supabase/auth-user";
 import { createSessionToken } from "@/lib/session";
+import { resolveAppOrigin, spotifyCallbackUrl } from "@/lib/app-origin";
 import {
   exchangeCodeForTokens,
   fetchSpotifyProfile,
@@ -16,23 +17,22 @@ export async function GET(request: NextRequest) {
   const savedState = jar.get("spotify_oauth_state")?.value;
   jar.delete("spotify_oauth_state");
 
+  const appOrigin = resolveAppOrigin(request);
+  const callbackUri = spotifyCallbackUrl(appOrigin);
+
   if (!code || !state || !savedState || state !== savedState) {
-    return NextResponse.redirect(
-      new URL("/?error=oauth", process.env.NEXT_PUBLIC_APP_URL ?? request.url),
-    );
+    return NextResponse.redirect(new URL("/?error=oauth", appOrigin));
   }
 
   let supabase;
   try {
     supabase = requireAdmin();
   } catch {
-    return NextResponse.redirect(
-      new URL("/?error=supabase", process.env.NEXT_PUBLIC_APP_URL ?? request.url),
-    );
+    return NextResponse.redirect(new URL("/?error=supabase", appOrigin));
   }
 
   try {
-    const tokens = await exchangeCodeForTokens(code);
+    const tokens = await exchangeCodeForTokens(code, callbackUri);
     const spotifyUser = await fetchSpotifyProfile(tokens.access_token);
     const expires = new Date(
       Date.now() + tokens.expires_in * 1000,
@@ -74,8 +74,7 @@ export async function GET(request: NextRequest) {
       spotifyUserId: profile.spotify_user_id,
     });
 
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? new URL(request.url).origin;
-    const response = NextResponse.redirect(new URL("/home", appUrl));
+    const response = NextResponse.redirect(new URL("/home", appOrigin));
     response.cookies.set(SESSION_COOKIE, sessionToken, {
       httpOnly: true,
       sameSite: "lax",
@@ -85,8 +84,6 @@ export async function GET(request: NextRequest) {
     });
     return response;
   } catch {
-    return NextResponse.redirect(
-      new URL("/?error=token", process.env.NEXT_PUBLIC_APP_URL ?? request.url),
-    );
+    return NextResponse.redirect(new URL("/?error=token", appOrigin));
   }
 }
