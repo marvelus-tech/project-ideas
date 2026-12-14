@@ -45,6 +45,30 @@ export async function GET() {
 
   const peerMap = new Map((peers ?? []).map((p) => [p.id, p]));
 
+  const connectionIds = (data ?? []).map((c) => c.id);
+  const lastMessageByConnection = new Map<
+    string,
+    { body: string; created_at: string }
+  >();
+
+  if (connectionIds.length > 0) {
+    const { data: recentMessages } = await supabase
+      .from("messages")
+      .select("connection_id, body, created_at")
+      .in("connection_id", connectionIds)
+      .order("created_at", { ascending: false })
+      .limit(Math.min(connectionIds.length * 3, 100));
+
+    for (const row of recentMessages ?? []) {
+      if (!lastMessageByConnection.has(row.connection_id)) {
+        lastMessageByConnection.set(row.connection_id, {
+          body: row.body,
+          created_at: row.created_at,
+        });
+      }
+    }
+  }
+
   return NextResponse.json({
     connections: (data ?? []).map((c) => {
       const peerId =
@@ -79,6 +103,7 @@ export async function GET() {
             }
           : null,
         createdAt: c.created_at,
+        lastMessage: lastMessageByConnection.get(c.id) ?? null,
       };
     }),
   });
