@@ -53,7 +53,7 @@ export default function MatchesPage() {
       return;
     }
     if (data.connectionId) {
-      toast.success("Connected. Open Chat to say hi.");
+      toast.success("Connected. Open Chats to say hi.");
     } else if (action === "accept") {
       toast.message("Waiting for them to connect too.");
     }

@@ -67,7 +67,7 @@ export function ChatThreadHeader({
                 variant="ghost"
                 size="icon"
                 className="size-9 shrink-0 rounded-full"
-                aria-label="Chat options"
+                aria-label="Chats options"
                 aria-haspopup="menu"
                 aria-expanded={menuOpen}
                 onClick={() => setMenuOpen((o) => !o)}

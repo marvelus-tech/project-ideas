@@ -10,7 +10,7 @@ import { useAppSession } from "@/components/app-session-provider";
 const links = [
   { href: "/home", label: "Now", icon: Home, badge: false },
   { href: "/matches", label: "Matches", icon: Radio, badge: true },
-  { href: "/chat", label: "Chat", icon: MessageCircle, badge: false },
+  { href: "/chat", label: "Chats", icon: MessageCircle, badge: false },
   { href: "/settings", label: "Settings", icon: Settings, badge: false },
 ] as const;
 
