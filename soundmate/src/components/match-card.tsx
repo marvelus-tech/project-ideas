@@ -11,7 +11,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { MatchCountdown } from "@/components/match-countdown";
 import { isExpired } from "@/lib/match-expiry";
 import { normalizeSpotifyTrackId } from "@/lib/track-id";
-import { peerDisplayLabel } from "@/lib/peer-label";
+import { peerDisplayLabel, peerShortLabel } from "@/lib/peer-label";
 import { cn } from "@/lib/utils";
 
 export type MatchCardData = {
@@ -44,6 +44,12 @@ export function MatchCard({
   const onTimerExpire = useCallback(() => setTimerExpired(true), []);
   const trackId = normalizeSpotifyTrackId(match.track.id);
   const peerName = peerDisplayLabel(match.peer.display_name);
+  const peerShort = peerShortLabel(match.peer.display_name);
+  const incomingConnectRequest =
+    match.status !== "connected" &&
+    match.myStatus === "pending" &&
+    match.theirStatus === "accepted" &&
+    !timerExpired;
   const embedSrc = trackId
     ? `https://open.spotify.com/embed/track/${trackId}?utm_source=generator&theme=0`
     : null;
@@ -52,7 +58,31 @@ export function MatchCard({
     : null;
 
   return (
-    <Card className="glass-panel overflow-hidden border-white/10 bg-transparent">
+    <div
+      className={cn(
+        "overflow-hidden rounded-xl",
+        incomingConnectRequest &&
+          "ring-1 ring-[var(--brand)]/35 shadow-[0_0_24px_-8px_color-mix(in_oklch,var(--brand)_35%,transparent)]",
+      )}
+    >
+      {incomingConnectRequest ? (
+        <motion.div
+          role="status"
+          aria-live="polite"
+          className="border-b border-[var(--brand)]/20 bg-[color-mix(in_oklch,var(--brand)_14%,transparent)] px-4 py-2.5 text-center text-sm font-medium text-[var(--brand)]"
+          initial={{ opacity: 0.88 }}
+          animate={{ opacity: [0.88, 1, 0.94, 1] }}
+          transition={{ duration: 1.4, ease: "easeOut", times: [0, 0.35, 0.7, 1] }}
+        >
+          {peerShort} wants to connect
+        </motion.div>
+      ) : null}
+      <Card
+        className={cn(
+          "glass-panel overflow-hidden border-white/10 bg-transparent",
+          incomingConnectRequest && "rounded-none border-0 shadow-none",
+        )}
+      >
       <CardContent className="space-y-4 p-4">
         <button
           type="button"
@@ -169,15 +199,10 @@ export function MatchCard({
           )
         ) : match.myStatus === "accepted" && match.theirStatus !== "accepted" ? (
           <p className="rounded-full border border-white/10 bg-white/5 px-3 py-2 text-center text-xs text-muted-foreground">
-            You connected. Waiting for {peerName} to tap Connect.
+            Waiting for {peerName} to tap Connect.
           </p>
         ) : match.myStatus === "pending" && !timerExpired ? (
           <div className="space-y-2">
-            {match.theirStatus === "accepted" ? (
-              <p className="text-center text-xs font-medium text-[var(--brand)]">
-                {peerName} wants to connect
-              </p>
-            ) : null}
             <div className="flex gap-2">
               <Button
                 className="flex-1 rounded-full"
@@ -204,5 +229,6 @@ export function MatchCard({
         )}
       </CardContent>
     </Card>
+    </div>
   );
 }
