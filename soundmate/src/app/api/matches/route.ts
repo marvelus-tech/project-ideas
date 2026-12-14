@@ -1,5 +1,16 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/lib/api-auth";
+import { MATCH_WINDOW_MS } from "@/lib/constants";
+import { expireStaleMatchSuggestions } from "@/lib/matching";
+import { isExpired } from "@/lib/match-expiry";
+
+function effectiveExpiresAt(
+  expiresAt: string | null,
+  createdAt: string,
+): string | null {
+  if (expiresAt) return expiresAt;
+  return new Date(new Date(createdAt).getTime() + MATCH_WINDOW_MS).toISOString();
+}
 
 export async function GET() {
   const auth = await requireUser();
@@ -9,10 +20,12 @@ export async function GET() {
 
   const { profile, supabase } = auth;
 
+  await expireStaleMatchSuggestions(supabase);
+
   const { data, error } = await supabase
     .from("match_suggestions")
     .select(
-      "id, track_id, track_name, artist_name, album_art_url, user_a_id, user_b_id, user_a_status, user_b_status, status, created_at",
+      "id, track_id, track_name, artist_name, album_art_url, user_a_id, user_b_id, user_a_status, user_b_status, status, created_at, overlap_at, expires_at",
     )
     .or(`user_a_id.eq.${profile.id},user_b_id.eq.${profile.id}`)
     .in("status", ["pending", "connected"])
@@ -52,7 +65,17 @@ export async function GET() {
     }
   }
 
-  const matches = (data ?? []).map((row) => {
+  const rows = (data ?? []).filter((row) => {
+    if (row.status === "connected") return true;
+    if (row.status !== "pending") return false;
+    const exp = effectiveExpiresAt(
+      row.expires_at as string | null,
+      row.created_at as string,
+    );
+    return !isExpired(exp);
+  });
+
+  const matches = rows.map((row) => {
     const peerId =
       row.user_a_id === profile.id ? row.user_b_id : row.user_a_id;
     const myStatus =
@@ -73,6 +96,11 @@ export async function GET() {
       peer: peerMap.get(peerId) ?? { id: peerId, display_name: "Listener" },
       createdAt: row.created_at,
       connectionId: connectionByMatch.get(row.id) ?? null,
+      expiresAt: effectiveExpiresAt(
+        row.expires_at as string | null,
+        row.created_at as string,
+      ),
+      overlapAt: row.overlap_at as string | null,
     };
   });
 

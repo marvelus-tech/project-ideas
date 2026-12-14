@@ -1,0 +1,33 @@
+import { MATCH_WINDOW_MS } from "@/lib/constants";
+
+/** Latest shared-listen moment for a pair on one track. */
+export function computeOverlapAt(
+  myPlayedAt: Date | string,
+  peerPlayedAt: Date | string,
+): Date {
+  const my = typeof myPlayedAt === "string" ? new Date(myPlayedAt) : myPlayedAt;
+  const peer =
+    typeof peerPlayedAt === "string" ? new Date(peerPlayedAt) : peerPlayedAt;
+  return new Date(Math.max(my.getTime(), peer.getTime()));
+}
+
+export function expiresAtFromOverlap(overlapAt: Date): Date {
+  return new Date(overlapAt.getTime() + MATCH_WINDOW_MS);
+}
+
+export function isExpired(expiresAt: Date | string | null | undefined, now = Date.now()): boolean {
+  if (!expiresAt) return false;
+  const t = typeof expiresAt === "string" ? new Date(expiresAt).getTime() : expiresAt.getTime();
+  return t <= now;
+}
+
+export function formatConnectCountdown(msRemaining: number): string {
+  if (msRemaining <= 0) return "Expired";
+  const totalSec = Math.floor(msRemaining / 1000);
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  if (h > 0) return `Connect within ${h}h ${m}m`;
+  if (m > 0) return `Connect within ${m}m ${s}s`;
+  return `Connect within ${s}s`;
+}

@@ -10,6 +10,8 @@ import { cn } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import Link from "next/link";
+import { MatchCountdown } from "@/components/match-countdown";
+import { isExpired } from "@/lib/match-expiry";
 
 type MatchRow = {
   id: string;
@@ -19,6 +21,7 @@ type MatchRow = {
   status: string;
   connectionId?: string | null;
   peer: { display_name: string; avatar_url?: string | null };
+  expiresAt?: string | null;
 };
 
 export default function MatchesPage() {
@@ -65,8 +68,8 @@ export default function MatchesPage() {
       ) : matches.length === 0 ? (
         <Card className="glass-panel border-white/10 bg-transparent">
           <CardContent className="py-10 text-center text-sm text-muted-foreground">
-            No suggestions yet. Keep matching on while you listen and check back
-            after a few tracks.
+            No active suggestions. When someone played the same track in the last
+            24 hours, you have 24 hours from that shared listen to connect.
           </CardContent>
         </Card>
       ) : (
@@ -108,6 +111,9 @@ export default function MatchesPage() {
                     </Avatar>
                     <span className="text-sm">{match.peer.display_name}</span>
                   </div>
+                  {match.status === "pending" && match.expiresAt ? (
+                    <MatchCountdown expiresAt={match.expiresAt} />
+                  ) : null}
                   {match.status === "connected" ? (
                     match.connectionId ? (
                       <Link
@@ -128,6 +134,11 @@ export default function MatchesPage() {
                     <div className="flex gap-2">
                       <Button
                         className="flex-1 rounded-full"
+                        disabled={
+                          match.expiresAt
+                            ? isExpired(match.expiresAt)
+                            : false
+                        }
                         onClick={() => respond(match.id, "accept")}
                       >
                         Accept

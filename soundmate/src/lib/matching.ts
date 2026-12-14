@@ -1,7 +1,53 @@
 import { MAX_MATCH_SUGGESTIONS, MATCH_WINDOW_MS } from "@/lib/constants";
+import {
+  computeOverlapAt,
+  expiresAtFromOverlap,
+  isExpired,
+} from "@/lib/match-expiry";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { normalizeSpotifyTrackId } from "@/lib/track-id";
 import type { SupabaseClient } from "@supabase/supabase-js";
+
+function suggestionExpiryFields(myPlayedAt: Date, peerPlayedAt: string) {
+  const overlapAt = computeOverlapAt(myPlayedAt, peerPlayedAt);
+  const expiresAt = expiresAtFromOverlap(overlapAt);
+  return {
+    overlap_at: overlapAt.toISOString(),
+    expires_at: expiresAt.toISOString(),
+  };
+}
+
+function effectiveExpiresAt(
+  expiresAt: string | null | undefined,
+  createdAt: string,
+): string {
+  if (expiresAt) return expiresAt;
+  return new Date(new Date(createdAt).getTime() + MATCH_WINDOW_MS).toISOString();
+}
+
+export async function expireStaleMatchSuggestions(supabase: SupabaseClient) {
+  const now = new Date().toISOString();
+  await supabase
+    .from("match_suggestions")
+    .update({ status: "expired" })
+    .eq("status", "pending")
+    .lt("expires_at", now);
+
+  const { data: legacy } = await supabase
+    .from("match_suggestions")
+    .select("id, created_at")
+    .eq("status", "pending")
+    .is("expires_at", null);
+
+  for (const row of legacy ?? []) {
+    if (isExpired(effectiveExpiresAt(null, row.created_at as string))) {
+      await supabase
+        .from("match_suggestions")
+        .update({ status: "expired" })
+        .eq("id", row.id);
+    }
+  }
+}
 
 export type ProfileRow = {
   id: string;
@@ -70,6 +116,7 @@ export async function ingestListeningEvent(
   return findAndCreateMatches(supabase, userId, {
     ...snapshot,
     trackId,
+    playedAt: snapshot.playedAt,
   });
 }
 
@@ -81,8 +128,12 @@ export async function findAndCreateMatches(
     trackName: string | null;
     artistName: string | null;
     albumArtUrl: string | null;
+    playedAt: Date;
   },
 ) {
+  await expireStaleMatchSuggestions(supabase);
+
+  const myPlayedAt = snapshot.playedAt;
   const trackId = normalizeSpotifyTrackId(snapshot.trackId);
   if (!trackId) return { matchCount: 0, peersEligible: 0 };
 
@@ -131,15 +182,39 @@ export async function findAndCreateMatches(
   const created = [];
   for (const peerId of uniquePeerIds) {
     const [userA, userB] = orderedPair(userId, peerId);
+    const peerPlayedAt = latestPlayByUser.get(peerId);
+    if (!peerPlayedAt) continue;
+
+    const expiry = suggestionExpiryFields(myPlayedAt, peerPlayedAt);
+
     const { data: existing } = await supabase
       .from("match_suggestions")
-      .select("id, status")
+      .select("id, status, overlap_at, expires_at")
       .eq("user_a_id", userA)
       .eq("user_b_id", userB)
       .eq("track_id", trackId)
       .maybeSingle();
 
-    if (existing?.status === "pending" || existing?.status === "connected") {
+    if (existing?.status === "connected") {
+      continue;
+    }
+
+    if (existing?.status === "pending") {
+      const shouldExtend =
+        !existing.overlap_at ||
+        new Date(expiry.overlap_at).getTime() >
+          new Date(existing.overlap_at).getTime();
+      if (shouldExtend) {
+        await supabase
+          .from("match_suggestions")
+          .update({
+            ...expiry,
+            track_name: snapshot.trackName,
+            artist_name: snapshot.artistName,
+            album_art_url: snapshot.albumArtUrl,
+          })
+          .eq("id", existing.id);
+      }
       continue;
     }
 
@@ -153,6 +228,7 @@ export async function findAndCreateMatches(
           track_name: snapshot.trackName,
           artist_name: snapshot.artistName,
           album_art_url: snapshot.albumArtUrl,
+          ...expiry,
         })
         .eq("id", existing.id)
         .select("id")
@@ -173,6 +249,7 @@ export async function findAndCreateMatches(
         track_name: snapshot.trackName,
         artist_name: snapshot.artistName,
         album_art_url: snapshot.albumArtUrl,
+        ...expiry,
       })
       .select("id")
       .single();
@@ -196,6 +273,8 @@ export async function respondToMatch(
   matchId: string,
   action: "accept" | "decline",
 ) {
+  await expireStaleMatchSuggestions(supabase);
+
   const { data: match, error } = await supabase
     .from("match_suggestions")
     .select("*")
@@ -206,6 +285,20 @@ export async function respondToMatch(
   const isA = match.user_a_id === userId;
   const isB = match.user_b_id === userId;
   if (!isA && !isB) throw new Error("Not a participant");
+
+  const expiresAt = effectiveExpiresAt(
+    match.expires_at as string | null,
+    match.created_at as string,
+  );
+  if (match.status === "expired" || isExpired(expiresAt)) {
+    if (match.status === "pending") {
+      await supabase
+        .from("match_suggestions")
+        .update({ status: "expired" })
+        .eq("id", matchId);
+    }
+    throw new Error("This match has expired. Connect within 24h of your shared listen.");
+  }
 
   const statusField = isA ? "user_a_status" : "user_b_status";
   const newStatus = action === "accept" ? "accepted" : "declined";

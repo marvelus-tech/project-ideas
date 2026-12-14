@@ -25,8 +25,8 @@ export default function LandingPage() {
         </h1>
         <p className="mt-4 max-w-sm text-base leading-relaxed text-muted-foreground">
           Fam.FM connects you with others who played the same track in the last
-          24 hours. You both opt in before chat opens. No feed, no dating, no
-          playback in-app.
+          24 hours. You have 24 hours from that shared listen to accept and
+          chat. No feed, no dating, no playback in-app.
         </p>
 
         <motion.div
