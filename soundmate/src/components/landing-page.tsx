@@ -141,7 +141,7 @@ export function LandingPage() {
       <main className="relative z-10 mx-auto max-w-lg px-5 pb-16 pt-4">
         <section className="text-center">
           <motion.div
-            className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground backdrop-blur-md"
+            className="mb-6 inline-flex items-center gap-2 rounded-none border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground backdrop-blur-md"
             initial={reduceMotion ? false : { opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
           >
@@ -168,7 +168,7 @@ export function LandingPage() {
           </motion.p>
 
           <motion.div
-            className="relative mx-auto mt-10 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] p-5 ring-1 ring-white/5"
+            className="relative mx-auto mt-10 overflow-hidden rounded-none border border-white/10 bg-white/[0.03] p-5 ring-1 ring-white/5"
             initial={reduceMotion ? false : { opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ delay: 0.18 }}
@@ -187,7 +187,7 @@ export function LandingPage() {
               {Array.from({ length: 24 }).map((_, i) => (
                 <motion.span
                   key={i}
-                  className="h-8 flex-1 rounded-sm bg-[var(--brand)]/40"
+                  className="h-8 flex-1 rounded-none bg-[var(--brand)]/40"
                   animate={
                     reduceMotion
                       ? undefined
@@ -226,7 +226,7 @@ export function LandingPage() {
             {steps.map((step, i) => (
               <motion.li
                 key={step.title}
-                className="glass-panel rounded-2xl p-5"
+                className="glass-panel rounded-none p-5"
                 initial={reduceMotion ? false : { opacity: 0, x: -8 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true, margin: "-40px" }}
@@ -252,7 +252,7 @@ export function LandingPage() {
             {matchFeels.map((item) => (
               <li
                 key={item.title}
-                className="rounded-2xl border border-white/10 bg-white/[0.02] px-4 py-4"
+                className="rounded-none border border-white/10 bg-white/[0.02] px-4 py-4"
               >
                 <p className="font-medium">{item.title}</p>
                 <p className="mt-1 text-sm text-muted-foreground">
@@ -295,7 +295,7 @@ export function LandingPage() {
             {audiences.map((label) => (
               <span
                 key={label}
-                className="rounded-full border border-white/10 bg-white/5 px-3 py-2 text-center text-xs text-muted-foreground"
+                className="rounded-none border border-white/10 bg-white/5 px-3 py-2 text-center text-xs text-muted-foreground"
               >
                 {label}
               </span>
