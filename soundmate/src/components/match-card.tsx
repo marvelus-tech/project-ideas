@@ -155,28 +155,39 @@ export function MatchCard({
               Open chat
             </Button>
           )
+        ) : match.myStatus === "accepted" && match.theirStatus !== "accepted" ? (
+          <p className="rounded-full border border-white/10 bg-white/5 px-3 py-2 text-center text-xs text-muted-foreground">
+            You connected. Waiting for {peerName} to tap Connect.
+          </p>
         ) : match.myStatus === "pending" ? (
-          <div className="flex gap-2">
-            <Button
-              className="flex-1 rounded-full"
-              disabled={
-                match.expiresAt ? isExpired(match.expiresAt) : false
-              }
-              onClick={() => onRespond(match.id, "accept")}
-            >
-              Connect
-            </Button>
-            <Button
-              variant="secondary"
-              className="flex-1 rounded-full"
-              onClick={() => onRespond(match.id, "decline")}
-            >
-              Not now
-            </Button>
+          <div className="space-y-2">
+            {match.theirStatus === "accepted" ? (
+              <p className="text-center text-xs font-medium text-[var(--brand)]">
+                {peerName} wants to connect
+              </p>
+            ) : null}
+            <div className="flex gap-2">
+              <Button
+                className="flex-1 rounded-full"
+                disabled={
+                  match.expiresAt ? isExpired(match.expiresAt) : false
+                }
+                onClick={() => onRespond(match.id, "accept")}
+              >
+                Connect
+              </Button>
+              <Button
+                variant="secondary"
+                className="flex-1 rounded-full"
+                onClick={() => onRespond(match.id, "decline")}
+              >
+                Not now
+              </Button>
+            </div>
           </div>
         ) : (
           <p className="text-xs text-muted-foreground">
-            Waiting for {peerName} ({match.theirStatus})…
+            Waiting for {peerName} to respond…
           </p>
         )}
       </CardContent>

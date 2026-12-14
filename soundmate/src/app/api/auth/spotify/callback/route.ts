@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 import { SESSION_COOKIE } from "@/lib/constants";
 import { requireAdmin } from "@/lib/matching";
+import { ensureSupabaseAuthUser } from "@/lib/supabase/auth-user";
 import { createSessionToken } from "@/lib/session";
 import {
   exchangeCodeForTokens,
@@ -56,6 +57,16 @@ export async function GET(request: NextRequest) {
 
     if (error || !profile) {
       throw error ?? new Error("Profile upsert failed");
+    }
+
+    try {
+      await ensureSupabaseAuthUser(
+        supabase,
+        profile.id,
+        spotifyUser.display_name ?? "Listener",
+      );
+    } catch {
+      // Realtime auth is optional until chat is used
     }
 
     const sessionToken = await createSessionToken({

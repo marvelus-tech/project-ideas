@@ -376,16 +376,38 @@ export async function respondToMatch(
       updated.user_a_id,
       updated.user_b_id,
     );
-    const { data: conn, error: connErr } = await supabase
+    const { data: existingConn } = await supabase
       .from("connections")
-      .insert({
-        user_a_id: userA,
-        user_b_id: userB,
-        match_suggestion_id: matchId,
-      })
       .select("id")
-      .single();
-    if (!connErr && conn) connectionId = conn.id;
+      .eq("user_a_id", userA)
+      .eq("user_b_id", userB)
+      .eq("active", true)
+      .maybeSingle();
+
+    if (existingConn) {
+      connectionId = existingConn.id;
+    } else {
+      const { data: conn, error: connErr } = await supabase
+        .from("connections")
+        .insert({
+          user_a_id: userA,
+          user_b_id: userB,
+          match_suggestion_id: matchId,
+        })
+        .select("id")
+        .single();
+      if (!connErr && conn) connectionId = conn.id;
+      else if (connErr) {
+        const { data: revived } = await supabase
+          .from("connections")
+          .select("id")
+          .eq("user_a_id", userA)
+          .eq("user_b_id", userB)
+          .eq("active", true)
+          .maybeSingle();
+        connectionId = revived?.id ?? null;
+      }
+    }
   }
 
   return { match: updated, connectionId };

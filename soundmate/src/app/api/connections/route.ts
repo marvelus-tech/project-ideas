@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/lib/api-auth";
+import { peerDisplayLabel } from "@/lib/peer-label";
 
 export async function GET() {
   const auth = await requireUser();
@@ -11,7 +12,20 @@ export async function GET() {
 
   const { data, error } = await supabase
     .from("connections")
-    .select("id, user_a_id, user_b_id, active, created_at")
+    .select(
+      `
+      id,
+      user_a_id,
+      user_b_id,
+      active,
+      created_at,
+      match_suggestions (
+        track_name,
+        artist_name,
+        album_art_url
+      )
+    `,
+    )
     .or(`user_a_id.eq.${profile.id},user_b_id.eq.${profile.id}`)
     .eq("active", true)
     .order("created_at", { ascending: false });
@@ -35,9 +49,35 @@ export async function GET() {
     connections: (data ?? []).map((c) => {
       const peerId =
         c.user_a_id === profile.id ? c.user_b_id : c.user_a_id;
+      const suggestion = c.match_suggestions as
+        | {
+            track_name: string | null;
+            artist_name: string | null;
+            album_art_url: string | null;
+          }
+        | {
+            track_name: string | null;
+            artist_name: string | null;
+            album_art_url: string | null;
+          }[]
+        | null;
+      const trackRow = Array.isArray(suggestion) ? suggestion[0] : suggestion;
+      const peer = peerMap.get(peerId);
       return {
         id: c.id,
-        peer: peerMap.get(peerId),
+        peer: peer
+          ? {
+              display_name: peerDisplayLabel(peer.display_name),
+              avatar_url: peer.avatar_url,
+            }
+          : { display_name: "A fellow listener", avatar_url: null },
+        track: trackRow
+          ? {
+              name: trackRow.track_name,
+              artist: trackRow.artist_name,
+              art: trackRow.album_art_url,
+            }
+          : null,
         createdAt: c.created_at,
       };
     }),
