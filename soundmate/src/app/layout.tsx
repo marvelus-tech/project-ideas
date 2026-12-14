@@ -17,16 +17,16 @@ const dmSans = DM_Sans({
 
 export const metadata: Metadata = {
   title: {
-    default: "Soundmate",
-    template: "%s · Soundmate",
+    default: "Fam.FM",
+    template: "%s · Fam.FM",
   },
   description:
     "Find people listening to the same song on Spotify right now. Mutual opt-in, no feed, no dating.",
-  applicationName: "Soundmate",
+  applicationName: "Fam.FM",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
-    title: "Soundmate",
+    title: "Fam.FM",
     statusBarStyle: "black-translucent",
   },
 };

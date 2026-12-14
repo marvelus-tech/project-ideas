@@ -1,4 +1,4 @@
--- Soundmate MVP schema
+-- Fam.FM MVP schema
 
 create extension if not exists "pgcrypto";
 

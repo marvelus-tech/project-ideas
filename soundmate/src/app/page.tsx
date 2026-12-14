@@ -16,7 +16,7 @@ export default function LandingPage() {
         className="flex-1"
       >
         <p className="text-xs font-medium uppercase tracking-[0.2em] text-[var(--brand)]">
-          Listen-Fam
+          Fam.FM
         </p>
         <h1 className="mt-3 text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl">
           Same song.
@@ -24,7 +24,7 @@ export default function LandingPage() {
           Same moment.
         </h1>
         <p className="mt-4 max-w-sm text-base leading-relaxed text-muted-foreground">
-          Soundmate finds others on Spotify hearing your track right now. You both
+          Fam.FM finds others on Spotify hearing your track right now. You both
           opt in before chat opens. No feed, no dating, no playback in-app.
         </p>
 

@@ -1,4 +1,4 @@
-# Soundmate
+# Fam.FM
 
 Real-time Spotify listening matches for the [Listen-Fam](https://github.com/marvelus-tech/project-ideas) project. Same track within a short window, mutual opt-in chat, no feed and no in-app playback.
 
@@ -87,4 +87,4 @@ Real-time Spotify listening matches for the [Listen-Fam](https://github.com/marv
 
 ## License
 
-Private MVP scaffold for Listen-Fam; license TBD by project owners.
+Private Fam.FM MVP scaffold for Listen-Fam; license TBD by project owners.

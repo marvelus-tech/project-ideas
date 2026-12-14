@@ -1,6 +1,6 @@
 {
-  "name": "Soundmate",
-  "short_name": "Soundmate",
+  "name": "Fam.FM",
+  "short_name": "Fam.FM",
   "description": "Same song, same moment. Connect when you both opt in.",
   "start_url": "/home",
   "display": "standalone",

@@ -13,7 +13,7 @@ export default function PrivacyPage() {
       <h1 className="mt-6 text-3xl font-semibold text-foreground">Privacy</h1>
       <div className="prose prose-invert mt-6 space-y-4 text-sm">
         <p>
-          Soundmate matches you with listeners on the same Spotify track within a
+          Fam.FM matches you with listeners on the same Spotify track within a
           short time window. We collect your Spotify display name, profile image,
           track identifiers, and timestamps needed for matching.
         </p>
