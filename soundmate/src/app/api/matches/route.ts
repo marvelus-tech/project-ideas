@@ -92,7 +92,14 @@ export async function GET() {
       status: row.status,
       myStatus,
       theirStatus,
-      peer: peerMap.get(peerId) ?? { id: peerId, display_name: "Listener" },
+      peer: (() => {
+        const p = peerMap.get(peerId);
+        const name = p?.display_name?.trim();
+        return {
+          display_name: name || null,
+          avatar_url: p?.avatar_url ?? null,
+        };
+      })(),
       createdAt: row.created_at,
       connectionId: connectionByMatch.get(row.id) ?? null,
       expiresAt: effectiveExpiresAt(

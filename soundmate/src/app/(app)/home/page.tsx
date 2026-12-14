@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import { AppShellWithNav } from "@/components/app-shell";
 import { useAppSession } from "@/components/app-session-provider";
-import { NowPlayingCard } from "@/components/now-playing-card";
+import { NowPlayingHero } from "@/components/now-playing-hero";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
@@ -23,7 +23,7 @@ export default function HomePage() {
   return (
     <AppShellWithNav title="Now playing">
       <div className="space-y-6">
-        <NowPlayingCard track={track} playing={playing} />
+        <NowPlayingHero track={track} playing={playing} />
 
         <motion.div
           className="glass-panel flex items-center justify-between rounded-2xl px-4 py-4"
