@@ -6,13 +6,11 @@ import "./globals.css";
 const syne = Syne({
   variable: "--font-heading",
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
 });
 
 const dmSans = DM_Sans({
   variable: "--font-sans",
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
 });
 
 export const metadata: Metadata = {
