@@ -66,12 +66,12 @@ const faqs = [
     a: "No. Listens are captured when you use the app with matching on. Suggestions appear when you open Matches later.",
   },
   {
-    q: "What does Samesies read from Spotify?",
+    q: "What does Syncdify read from Spotify?",
     a: "Recent play data: track IDs, names, artists, and timestamps for matching in the last 24 hours. Standard Spotify login scopes only.",
   },
   {
     q: "Is this a dating app?",
-    a: "No. Samesies is music-only mutual opt-in chat after a shared listening overlap. No feed, no romance framing.",
+    a: "No. Syncdify is music-only mutual opt-in chat after a shared listening overlap. No feed, no romance framing.",
   },
 ];
 
@@ -111,10 +111,7 @@ export function LandingPage() {
 
       <header className="relative z-10 mx-auto flex max-w-lg items-center justify-between px-5 py-5">
         <Link href="/" className="font-semibold tracking-tight">
-          <span className="text-[var(--brand)]">Samesies</span>
-          <span className="ml-1.5 text-xs font-normal text-muted-foreground">
-            by Fam.FM
-          </span>
+          <span className="text-[var(--brand)]">Syncdify</span>
         </Link>
         <nav className="flex items-center gap-3 text-xs">
           <a
@@ -328,7 +325,15 @@ export function LandingPage() {
       </main>
 
       <footer className="relative z-10 border-t border-white/10 py-8 text-center text-xs text-muted-foreground">
-        <p>© {new Date().getFullYear()} Fam.FM · Samesies</p>
+        <p>
+          © {new Date().getFullYear()} Syncdify ·{" "}
+          <a
+            href="https://syncdify.net"
+            className="underline-offset-4 hover:underline"
+          >
+            syncdify.net
+          </a>
+        </p>
         <div className="mt-3 flex justify-center gap-4">
           <Link href="/privacy" className="underline-offset-4 hover:underline">
             Privacy

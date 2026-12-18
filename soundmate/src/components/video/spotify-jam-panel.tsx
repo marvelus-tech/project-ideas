@@ -65,7 +65,7 @@ export function SpotifyJamPanel({
       {expanded ? (
         <div className="space-y-3 px-4 pb-4">
           <p className="text-xs text-muted-foreground">
-            Jam runs in the Spotify app. Fam.FM does not play music in the
+            Jam runs in the Spotify app. Syncdify does not play music in the
             browser.
           </p>
           {track ? (

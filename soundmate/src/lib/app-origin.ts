@@ -1,7 +1,7 @@
-/** Production hosts that serve the same Fam.FM deployment. */
+/** Production hosts that serve the same Syncdify deployment (aliases). */
 export const PRODUCTION_APP_ORIGINS = [
-  "https://samesies.wtf",
   "https://syncdify.net",
+  "https://samesies.wtf",
 ] as const;
 
 export function resolveAppOrigin(request: Request): string {

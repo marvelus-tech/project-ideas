@@ -1,7 +1,7 @@
 {
-  "name": "Fam.FM",
-  "short_name": "Fam.FM",
-  "description": "Same song, same moment. Connect when you both opt in.",
+  "name": "Syncdify",
+  "short_name": "Syncdify",
+  "description": "Find someone on your wavelength from the last 24 hours of listening. Connect when you both opt in.",
   "start_url": "/home",
   "display": "standalone",
   "background_color": "#050505",

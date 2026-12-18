@@ -1,10 +1,10 @@
-# Fam.FM
+# Syncdify
 
-Real-time Spotify listening matches for the [Listen-Fam](https://github.com/marvelus-tech/project-ideas) project. Same track within the last **24 hours**, mutual opt-in chat, no feed and no in-app playback.
+Real-time Spotify listening matches for the [Listen-Fam](https://github.com/marvelus-tech/project-ideas) project. Same track within the last **24 hours**, mutual opt-in chat, no feed and no in-app playback. Live at **syncdify.net** (legacy alias **samesies.wtf**).
 
 ## Test in the wild (recommended)
 
-Fam.FM is meant to run on **Vercel**, not on your laptop.
+Syncdify is meant to run on **Vercel**, not on your laptop.
 
 1. Use the hosted checklist: **`docs/fam-fm-deploy.md`** in the Listen-Fam project store (or the deploy section below).
 2. Open the **preview URL** for PR branch deployments, or the project URL after merge to `main`.
@@ -24,8 +24,8 @@ https://fam-fm-git-cursor-soundmate-mvp-2fb7-marvelus-projects-436fa53a.vercel.a
 **Project URL:**  
 https://fam-fm-marvelus-projects-436fa53a.vercel.app
 
-**Production custom domain (after DNS at Namecheap):**  
-https://samesies.wtf (`www` → apex redirect on Vercel)
+**Production custom domains (after DNS at Namecheap):**  
+https://syncdify.net (primary) · https://samesies.wtf (alias; `www` → apex on Vercel)
 
 Pushes to `cursor/soundmate-mvp-2fb7` trigger preview builds; merging to `main` updates production deployments from the same root directory. The branch preview URL stays usable for PR testing.
 
@@ -37,8 +37,8 @@ Environment-specific URLs:
 
 | Variable | Preview | Production |
 |----------|---------|------------|
-| `NEXT_PUBLIC_APP_URL` | `https://fam-fm-git-cursor-soundmate-mvp-2fb7-marvelus-projects-436fa53a.vercel.app` | `https://samesies.wtf` |
-| `SPOTIFY_REDIRECT_URI` | `…vercel.app/api/auth/spotify/callback` | `https://samesies.wtf/api/auth/spotify/callback` |
+| `NEXT_PUBLIC_APP_URL` | `https://fam-fm-git-cursor-soundmate-mvp-2fb7-marvelus-projects-436fa53a.vercel.app` | `https://syncdify.net` (or keep `samesies.wtf`; both hosts work) |
+| `SPOTIFY_REDIRECT_URI` | `…vercel.app/api/auth/spotify/callback` | `https://syncdify.net/api/auth/spotify/callback` (fallback; request host used in prod) |
 
 Also set for **Preview** and **Production**:
 
@@ -125,4 +125,4 @@ npm run dev
 
 ## License
 
-Private Fam.FM MVP scaffold for Listen-Fam; license TBD by project owners.
+Private Syncdify MVP scaffold for Listen-Fam; license TBD by project owners.
