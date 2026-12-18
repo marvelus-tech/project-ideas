@@ -15,16 +15,16 @@ const dmSans = DM_Sans({
 
 export const metadata: Metadata = {
   title: {
-    default: "Samesies — Match on music from the last 24 hours",
-    template: "%s · Samesies",
+    default: "Syncdify — Match on music from the last 24 hours",
+    template: "%s · Syncdify",
   },
   description:
-    "Connect Spotify and find people worldwide who shared your listening mood in the last 24 hours. Async matches, no live rooms. By Fam.FM.",
-  applicationName: "Samesies",
+    "Connect Spotify and find people worldwide who shared your listening mood in the last 24 hours. Async matches, no live rooms.",
+  applicationName: "Syncdify",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
-    title: "Fam.FM",
+    title: "Syncdify",
     statusBarStyle: "black-translucent",
   },
 };

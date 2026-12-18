@@ -23,6 +23,6 @@ export function spotifyJamHowToCopyText(trackName: string | null): string {
     "",
     ...SPOTIFY_JAM_STEPS.map((s, i) => `${i + 1}. ${s}`),
     "",
-    `We're syncing on ${title} — audio stays in Spotify; video stays in Fam.FM.`,
+    `We're syncing on ${title} — audio stays in Spotify; video stays in Syncdify.`,
   ].join("\n");
 }

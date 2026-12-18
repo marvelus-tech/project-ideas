@@ -13,7 +13,7 @@ export default function PrivacyPage() {
       <h1 className="mt-6 text-3xl font-semibold text-foreground">Privacy</h1>
       <div className="prose prose-invert mt-6 space-y-4 text-sm">
         <p>
-          Fam.FM matches you with listeners who played the same Spotify track
+          Syncdify matches you with listeners who played the same Spotify track
           within the last 24 hours. Each suggestion stays open for 24 hours
           from your latest overlapping listen on that track, then expires.
           We collect your
