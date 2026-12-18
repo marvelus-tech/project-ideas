@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireUser } from "@/lib/api-auth";
-import { peerDisplayLabel } from "@/lib/peer-label";
+import { mapPeerForClient } from "@/lib/peer-profile";
 
 async function loadConnection(
   supabase: ReturnType<typeof import("@/lib/matching").requireAdmin>,
@@ -34,7 +34,7 @@ async function loadConnection(
   const peerId = data.user_a_id === userId ? data.user_b_id : data.user_a_id;
   const { data: peer } = await supabase
     .from("profiles")
-    .select("id, display_name, avatar_url")
+    .select("id, display_name, avatar_url, country_code, show_country_on_matches")
     .eq("id", peerId)
     .maybeSingle();
 
@@ -59,10 +59,7 @@ async function loadConnection(
     id: data.id,
     active: data.active,
     createdAt: data.created_at,
-    peer: {
-      display_name: peerDisplayLabel(peer?.display_name),
-      avatar_url: peer?.avatar_url ?? null,
-    },
+    peer: mapPeerForClient(peer ?? undefined),
     track: trackRow
       ? {
           id: trackRow.track_id,

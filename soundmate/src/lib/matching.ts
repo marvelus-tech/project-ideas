@@ -45,6 +45,10 @@ export type ProfileRow = {
   spotify_refresh_token: string | null;
   spotify_access_token: string | null;
   spotify_token_expires_at: string | null;
+  country_code: string | null;
+  country_source: "settings" | "spotify" | "ip" | null;
+  show_country_on_matches: boolean;
+  country_set_by_user: boolean;
 };
 
 /** Must match Postgres `uuid < uuid` / match_suggestions_user_order check. */
@@ -61,7 +65,7 @@ export async function getProfileById(
   const { data, error } = await supabase
     .from("profiles")
     .select(
-      "id, spotify_user_id, display_name, avatar_url, matching_enabled, spotify_refresh_token, spotify_access_token, spotify_token_expires_at",
+      "id, spotify_user_id, display_name, avatar_url, matching_enabled, spotify_refresh_token, spotify_access_token, spotify_token_expires_at, country_code, country_source, show_country_on_matches, country_set_by_user",
     )
     .eq("id", id)
     .maybeSingle();

@@ -12,6 +12,7 @@ import { MatchCountdown } from "@/components/match-countdown";
 import { isExpired } from "@/lib/match-expiry";
 import { normalizeSpotifyTrackId } from "@/lib/track-id";
 import { peerDisplayLabel, peerShortLabel } from "@/lib/peer-label";
+import { PeerCountryLine, type PeerCountryUi } from "@/components/peer-country-line";
 import { cn } from "@/lib/utils";
 
 export type MatchCardData = {
@@ -26,7 +27,11 @@ export type MatchCardData = {
   theirStatus: string;
   status: string;
   connectionId?: string | null;
-  peer: { display_name?: string | null; avatar_url?: string | null };
+  peer: {
+    display_name?: string | null;
+    avatar_url?: string | null;
+    country?: PeerCountryUi | null;
+  };
   expiresAt?: string | null;
 };
 
@@ -110,6 +115,7 @@ export function MatchCard({
               Same listen as{" "}
               <span className="font-medium text-foreground">{peerName}</span>
             </p>
+            <PeerCountryLine country={match.peer.country} className="mt-0.5" />
           </div>
           <ChevronDown
             className={cn(
@@ -127,7 +133,15 @@ export function MatchCard({
               {peerName.slice(0, 1).toUpperCase()}
             </AvatarFallback>
           </Avatar>
-          <span className="text-sm font-medium">{peerName}</span>
+          <div className="min-w-0">
+            <span className="text-sm font-medium">{peerName}</span>
+            {expanded ? (
+              <PeerCountryLine
+                country={match.peer.country}
+                className="mt-0.5"
+              />
+            ) : null}
+          </div>
         </div>
 
         {match.status === "pending" && match.expiresAt && !timerExpired ? (
