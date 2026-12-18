@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/lib/api-auth";
-import { peerDisplayLabel } from "@/lib/peer-label";
+import { mapPeerForClient } from "@/lib/peer-profile";
 
 export async function GET() {
   const auth = await requireUser();
@@ -40,7 +40,7 @@ export async function GET() {
 
   const { data: peers } = await supabase
     .from("profiles")
-    .select("id, display_name, avatar_url")
+    .select("id, display_name, avatar_url, country_code, show_country_on_matches")
     .in("id", peerIds.length ? peerIds : ["00000000-0000-0000-0000-000000000000"]);
 
   const peerMap = new Map((peers ?? []).map((p) => [p.id, p]));
@@ -89,12 +89,7 @@ export async function GET() {
       const peer = peerMap.get(peerId);
       return {
         id: c.id,
-        peer: peer
-          ? {
-              display_name: peerDisplayLabel(peer.display_name),
-              avatar_url: peer.avatar_url,
-            }
-          : { display_name: "A fellow listener", avatar_url: null },
+        peer: mapPeerForClient(peer),
         track: trackRow
           ? {
               name: trackRow.track_name,

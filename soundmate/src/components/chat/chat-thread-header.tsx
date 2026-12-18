@@ -7,10 +7,18 @@ import { ChevronLeft, MoreVertical, Video } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { EndConnectionDialog } from "@/components/chat/end-connection-dialog";
+import {
+  PeerCountryLine,
+  type PeerCountryUi,
+} from "@/components/peer-country-line";
 import { cn } from "@/lib/utils";
 
 export type ChatThreadMeta = {
-  peer: { display_name: string; avatar_url?: string | null };
+  peer: {
+    display_name: string;
+    avatar_url?: string | null;
+    country?: PeerCountryUi | null;
+  };
   track?: {
     name: string | null;
     artist: string | null;
@@ -118,6 +126,7 @@ export function ChatThreadHeader({
             <p className={cn("truncate text-xs text-muted-foreground")}>
               {listenLine}
             </p>
+            <PeerCountryLine country={meta?.peer.country} className="mt-0.5" />
           </div>
           {meta?.track?.art ? (
             <div className="relative size-10 shrink-0 overflow-hidden ring-1 ring-white/10">

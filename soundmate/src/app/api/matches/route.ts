@@ -5,6 +5,7 @@ import {
   refreshUserMatches,
 } from "@/lib/matching";
 import { effectiveExpiresAt, isExpired } from "@/lib/match-expiry";
+import { mapPeerForClient } from "@/lib/peer-profile";
 
 export async function GET() {
   const auth = await requireUser();
@@ -41,7 +42,7 @@ export async function GET() {
 
   const { data: peers } = await supabase
     .from("profiles")
-    .select("id, display_name, avatar_url")
+    .select("id, display_name, avatar_url, country_code, show_country_on_matches")
     .in("id", [...peerIds]);
 
   const peerMap = new Map((peers ?? []).map((p) => [p.id, p]));
@@ -92,14 +93,7 @@ export async function GET() {
       status: row.status,
       myStatus,
       theirStatus,
-      peer: (() => {
-        const p = peerMap.get(peerId);
-        const name = p?.display_name?.trim();
-        return {
-          display_name: name || null,
-          avatar_url: p?.avatar_url ?? null,
-        };
-      })(),
+      peer: mapPeerForClient(peerMap.get(peerId)),
       createdAt: row.created_at,
       connectionId: connectionByMatch.get(row.id) ?? null,
       expiresAt: effectiveExpiresAt(
