@@ -17,7 +17,10 @@ export default function SettingsPage() {
   const router = useRouter();
   const [displayName, setDisplayName] = useState("");
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [accountEmail, setAccountEmail] = useState("");
   const [hasSpotify, setHasSpotify] = useState(false);
+  const [premium, setPremium] = useState(false);
+  const [checkoutAvailable, setCheckoutAvailable] = useState(false);
   const [countryAutomatic, setCountryAutomatic] = useState(true);
   const [countryCode, setCountryCode] = useState("");
   const [showCountryOnMatches, setShowCountryOnMatches] = useState(true);
@@ -31,6 +34,9 @@ export default function SettingsPage() {
           setDisplayName(data.profile.displayName ?? "");
           setAvatarUrl(data.profile.avatarUrl ?? null);
           setHasSpotify(data.profile.hasSpotify);
+          setAccountEmail(data.profile.accountEmail ?? "");
+          setPremium(Boolean(data.profile.premium));
+          setCheckoutAvailable(Boolean(data.profile.checkoutAvailable));
           setCountryAutomatic(data.profile.countryAutomatic !== false);
           setCountryCode(data.profile.countryCode ?? "");
           setShowCountryOnMatches(data.profile.showCountryOnMatches !== false);
@@ -44,17 +50,30 @@ export default function SettingsPage() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         displayName,
+        accountEmail,
         showCountryOnMatches,
         ...(countryAutomatic
           ? { countryAutomatic: true }
           : { countryCode: countryCode || null }),
       }),
     });
-    if (res.ok) toast.success("Profile saved");
-    else {
+    if (res.ok) {
+      toast.success("Profile saved");
+      const status = await fetch("/api/premium/status").then((r) =>
+        r.ok ? r.json() : null,
+      );
+      if (status) setPremium(Boolean(status.premium));
+    } else {
       const data = await res.json().catch(() => ({}));
       toast.error(data.error ?? "Could not save profile");
     }
+  }
+
+  async function startCheckout() {
+    const res = await fetch("/api/billing/checkout", { method: "POST" });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.url) window.location.href = data.url as string;
+    else if (typeof data.error === "string") toast.error(data.error);
   }
 
   async function disconnect() {
@@ -80,9 +99,36 @@ export default function SettingsPage() {
               onUploaded={setAvatarUrl}
             />
             <ProfileField label="Display name" value={displayName} onChange={setDisplayName} />
-            <Button className="w-full rounded-full" onClick={saveProfile}>
+            <ProfileField
+              label="Account email (tester / billing)"
+              value={accountEmail}
+              onChange={setAccountEmail}
+              hint="Used for Premium tester allowlist. Must match the email on PREMIUM_ALLOWLIST in Vercel."
+            />
+            <Button className="w-full rounded-full" onClick={() => void saveProfile()}>
               Save
             </Button>
+          </CardContent>
+        </Card>
+
+        <Card className="glass-panel border-white/10 bg-transparent">
+          <CardHeader>
+            <CardTitle className="text-base">Premium</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <p className="text-sm text-muted-foreground">
+              {premium
+                ? "You have Premium access (video + Spotify Jam handoff)."
+                : "Free plan. Upgrade or use an allowlisted tester email to start video."}
+            </p>
+            {!premium && checkoutAvailable ? (
+              <Button
+                className="w-full rounded-full bg-[var(--brand)] text-black hover:bg-[var(--brand)]/90"
+                onClick={() => void startCheckout()}
+              >
+                Upgrade via Stripe
+              </Button>
+            ) : null}
           </CardContent>
         </Card>
 
@@ -130,6 +176,13 @@ export default function SettingsPage() {
                 ))}
               </select>
             </div>
+            <Button
+              className="w-full rounded-full"
+              variant="secondary"
+              onClick={() => void saveProfile()}
+            >
+              Save region
+            </Button>
           </CardContent>
         </Card>
 
@@ -173,19 +226,23 @@ function ProfileField({
   label,
   value,
   onChange,
+  hint,
 }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
+  hint?: string;
 }) {
   return (
     <div className="space-y-2">
       <Label>{label}</Label>
       <Input
+        type="email"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className="bg-white/5"
       />
+      {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
     </div>
   );
 }

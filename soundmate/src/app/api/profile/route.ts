@@ -6,10 +6,13 @@ import {
   getProfileById,
   refreshUserMatches,
 } from "@/lib/matching";
+import { resolvePremiumAccess, stripeCheckoutConfigured } from "@/lib/premium";
 import {
   applyIpCountryIfNeeded,
   applySpotifyCountryIfAllowed,
 } from "@/lib/profile-country";
+import { readSession } from "@/lib/session";
+import { writeSessionCookie } from "@/lib/session-cookie";
 import { ensureAccessToken } from "@/lib/spotify-tokens";
 import { fetchSpotifyProfile } from "@/lib/spotify";
 
@@ -27,6 +30,13 @@ export async function GET(request: NextRequest) {
     await expireStaleMatchSuggestions(supabase);
   }
 
+  const session = await readSession();
+  const { premium } = await resolvePremiumAccess(
+    supabase,
+    profile,
+    session?.accountEmail,
+  );
+
   return NextResponse.json({
     profile: {
       id: profile.id,
@@ -34,6 +44,9 @@ export async function GET(request: NextRequest) {
       avatarUrl: profile.avatar_url,
       matchingEnabled: profile.matching_enabled,
       hasSpotify: Boolean(profile.spotify_refresh_token),
+      accountEmail: profile.account_email ?? session?.accountEmail ?? null,
+      premium,
+      checkoutAvailable: stripeCheckoutConfigured(),
       countryCode: profile.country_code,
       countrySource: profile.country_source,
       countryAutomatic: !profile.country_set_by_user,
@@ -58,6 +71,10 @@ export async function PATCH(request: NextRequest) {
   }
   if (typeof body.bio === "string") {
     updates.bio = body.bio.slice(0, 280);
+  }
+  if (typeof body.accountEmail === "string") {
+    const trimmed = body.accountEmail.trim();
+    updates.account_email = trimmed.length > 0 ? trimmed.slice(0, 320) : null;
   }
   if (typeof body.matchingEnabled === "boolean") {
     updates.matching_enabled = body.matchingEnabled;
@@ -96,6 +113,16 @@ export async function PATCH(request: NextRequest) {
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+
+  const session = await readSession();
+  if (session && typeof body.accountEmail === "string") {
+    const trimmed = body.accountEmail.trim();
+    await writeSessionCookie({
+      sub: session.sub,
+      spotifyUserId: session.spotifyUserId,
+      accountEmail: trimmed.length > 0 ? trimmed : null,
+    });
   }
 
   if (switchingToAutomatic) {

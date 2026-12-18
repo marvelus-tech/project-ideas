@@ -127,6 +127,7 @@ export default function ChatThreadPage() {
     <div className="mx-auto flex h-dvh max-w-lg flex-col bg-transparent">
       <ChatThreadHeader
         meta={meta}
+        connectionId={connectionId}
         ending={ending}
         onEndConnection={endConnection}
       />

@@ -5,6 +5,7 @@ import { SESSION_COOKIE } from "@/lib/constants";
 export type SessionPayload = {
   sub: string;
   spotifyUserId: string;
+  accountEmail?: string | null;
 };
 
 function getSecret() {
@@ -16,7 +17,13 @@ function getSecret() {
 export async function createSessionToken(payload: SessionPayload) {
   const secret = getSecret();
   if (!secret) throw new Error("SESSION_SECRET is not configured");
-  return new SignJWT({ spotifyUserId: payload.spotifyUserId })
+  const body: Record<string, string> = {
+    spotifyUserId: payload.spotifyUserId,
+  };
+  const email = payload.accountEmail?.trim().toLowerCase();
+  if (email) body.accountEmail = email;
+
+  return new SignJWT(body)
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(payload.sub)
     .setIssuedAt()
@@ -35,7 +42,11 @@ export async function readSession(): Promise<SessionPayload | null> {
     const sub = payload.sub;
     const spotifyUserId = payload.spotifyUserId as string | undefined;
     if (!sub || !spotifyUserId) return null;
-    return { sub, spotifyUserId };
+    const accountEmail =
+      typeof payload.accountEmail === "string"
+        ? payload.accountEmail
+        : undefined;
+    return { sub, spotifyUserId, accountEmail };
   } catch {
     return null;
   }

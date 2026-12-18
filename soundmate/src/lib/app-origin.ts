@@ -18,3 +18,9 @@ export function resolveAppOrigin(request: Request): string {
 export function spotifyCallbackUrl(appOrigin: string): string {
   return `${appOrigin}/api/auth/spotify/callback`;
 }
+
+export function resolveAppOriginFromEnv(): string {
+  const envOrigin = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "");
+  if (envOrigin) return envOrigin;
+  return PRODUCTION_APP_ORIGINS[0];
+}
