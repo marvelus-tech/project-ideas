@@ -9,6 +9,7 @@ import {
   exchangeCodeForTokens,
   fetchSpotifyProfile,
 } from "@/lib/spotify";
+import { applySpotifyCountryIfAllowed } from "@/lib/profile-country";
 
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
@@ -38,6 +39,12 @@ export async function GET(request: NextRequest) {
       Date.now() + tokens.expires_in * 1000,
     ).toISOString();
 
+    const { data: existing } = await supabase
+      .from("profiles")
+      .select("id, country_set_by_user")
+      .eq("spotify_user_id", spotifyUser.id)
+      .maybeSingle();
+
     const { data: profile, error } = await supabase
       .from("profiles")
       .upsert(
@@ -58,6 +65,14 @@ export async function GET(request: NextRequest) {
     if (error || !profile) {
       throw error ?? new Error("Profile upsert failed");
     }
+
+    const countryLocked = Boolean(existing?.country_set_by_user);
+    await applySpotifyCountryIfAllowed(
+      supabase,
+      profile.id,
+      countryLocked,
+      spotifyUser.country,
+    );
 
     try {
       await ensureSupabaseAuthUser(

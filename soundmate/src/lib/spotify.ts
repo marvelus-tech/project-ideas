@@ -103,6 +103,7 @@ export async function fetchSpotifyProfile(accessToken: string) {
   return res.json() as Promise<{
     id: string;
     display_name: string | null;
+    country?: string;
     images: { url: string }[];
   }>;
 }

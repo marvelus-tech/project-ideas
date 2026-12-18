@@ -15,7 +15,7 @@ export async function POST(request: NextRequest) {
   const { data: profiles, error } = await supabase
     .from("profiles")
     .select(
-      "id, spotify_user_id, display_name, avatar_url, matching_enabled, spotify_refresh_token, spotify_access_token, spotify_token_expires_at",
+      "id, spotify_user_id, display_name, avatar_url, matching_enabled, spotify_refresh_token, spotify_access_token, spotify_token_expires_at, country_code, country_source, show_country_on_matches, country_set_by_user",
     )
     .eq("matching_enabled", true)
     .not("spotify_refresh_token", "is", null)

@@ -1,5 +1,6 @@
-import { refreshAccessToken } from "@/lib/spotify";
+import { refreshAccessToken, fetchSpotifyProfile } from "@/lib/spotify";
 import type { ProfileRow } from "@/lib/matching";
+import { applySpotifyCountryIfAllowed } from "@/lib/profile-country";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 export async function ensureAccessToken(
@@ -37,6 +38,18 @@ export async function ensureAccessToken(
       updated_at: new Date().toISOString(),
     })
     .eq("id", profile.id);
+
+  try {
+    const me = await fetchSpotifyProfile(tokens.access_token);
+    await applySpotifyCountryIfAllowed(
+      supabase,
+      profile.id,
+      profile.country_set_by_user,
+      me.country,
+    );
+  } catch {
+    // Country sync is best-effort; playback still works
+  }
 
   return tokens.access_token;
 }

@@ -1,16 +1,20 @@
 import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
 import { requireUser } from "@/lib/api-auth";
 import { ingestListeningEvent } from "@/lib/matching";
+import { applyIpCountryIfNeeded } from "@/lib/profile-country";
 import { fetchPlaybackSnapshot } from "@/lib/spotify";
 import { ensureAccessToken } from "@/lib/spotify-tokens";
 
-export async function POST() {
+export async function POST(request: NextRequest) {
   const auth = await requireUser();
   if ("error" in auth) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
 
   const { profile, supabase } = auth;
+
+  await applyIpCountryIfNeeded(supabase, profile, request.headers);
 
   if (!profile.matching_enabled) {
     return NextResponse.json({
