@@ -9,7 +9,8 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --font-heading: var(--font-display);
+  --font-display: var(--font-display);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -51,6 +52,36 @@
 :root {
   --bottom-nav-bar: 3.25rem;
   --brand: oklch(0.72 0.19 145);
+
+  /* Syncdify design language (marketing + app inheritance) */
+  --surface-void: oklch(0.06 0.01 145);
+  --surface-panel: oklch(0.11 0.012 260);
+  --surface-raised: oklch(0.14 0.014 260);
+  --text-primary: oklch(0.98 0 0);
+  --text-secondary: oklch(0.72 0.01 260);
+  --text-muted: oklch(0.58 0.02 260);
+  --sync-signal: oklch(0.82 0.22 132);
+  --sync-core: oklch(0.72 0.19 145);
+  --sync-deep: oklch(0.42 0.12 145);
+  --sync-ink: oklch(0.16 0.02 145);
+  --glow-a: oklch(0.75 0.18 130 / 0.55);
+  --glow-b: oklch(0.62 0.14 220 / 0.45);
+  --hairline: oklch(1 0 0 / 10%);
+  --page-inset: max(1.25rem, env(safe-area-inset-left, 0px));
+  --section-gap: 7rem;
+  --gradient-band-signal: linear-gradient(
+    90deg,
+    var(--sync-deep) 0%,
+    oklch(0.58 0.16 145) 45%,
+    var(--sync-signal) 100%
+  );
+  --gradient-wordmark: linear-gradient(
+    180deg,
+    oklch(0.88 0.16 110),
+    var(--sync-core) 45%,
+    oklch(0.62 0.14 220) 100%
+  );
+  --ease-sync-band: cubic-bezier(0.22, 1, 0.36, 1);
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -86,9 +117,10 @@
 }
 
 .dark {
-  --brand: oklch(0.78 0.2 145);
-  --background: oklch(0.12 0.01 260);
-  --foreground: oklch(0.985 0 0);
+  --brand: var(--sync-core);
+  --sync-core: oklch(0.72 0.19 145);
+  --background: var(--surface-void);
+  --foreground: var(--text-primary);
   --card: oklch(0.205 0 0);
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.205 0 0);
@@ -98,7 +130,7 @@
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
+  --muted-foreground: var(--text-secondary);
   --accent: oklch(0.269 0 0);
   --accent-foreground: oklch(0.985 0 0);
   --destructive: oklch(0.704 0.191 22.216);
@@ -141,15 +173,28 @@
   }
 }
 
-.ambient-grid {
-  background:
-    radial-gradient(ellipse 80% 50% at 50% -20%, oklch(0.35 0.08 145 / 35%), transparent),
-    radial-gradient(ellipse 60% 40% at 100% 0%, oklch(0.25 0.06 280 / 20%), transparent),
-    var(--background);
+.glass-panel {
+  border: 1px solid oklch(1 0 0 / 10%);
+  background: oklch(1 0 0 / 4%);
+  backdrop-filter: blur(24px);
 }
 
-.glass-panel {
-  @apply border border-white/10 bg-white/[0.04] backdrop-blur-xl;
+.mesh-atmosphere {
+  background-color: var(--surface-void);
+  background-image:
+    radial-gradient(ellipse 55% 45% at 8% 18%, var(--glow-a), transparent 58%),
+    radial-gradient(ellipse 50% 40% at 12% 82%, var(--glow-b), transparent 55%);
+  background-blend-mode: soft-light;
+}
+
+.sync-noise::after {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 @layer utilities {
@@ -157,5 +202,211 @@
     padding-bottom: calc(
       var(--bottom-nav-bar) + env(safe-area-inset-bottom, 0px) + 0.75rem
     );
+  }
+
+  .sync-page-inset {
+    padding-left: max(1.25rem, env(safe-area-inset-left, 0px));
+    padding-right: max(1.25rem, env(safe-area-inset-right, 0px));
+  }
+
+  @media (min-width: 768px) {
+    .sync-page-inset {
+      padding-left: max(2rem, env(safe-area-inset-left, 0px));
+      padding-right: max(2rem, env(safe-area-inset-right, 0px));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .sync-page-inset {
+      padding-left: max(2.5rem, env(safe-area-inset-left, 0px));
+      padding-right: max(2.5rem, env(safe-area-inset-right, 0px));
+    }
+  }
+
+  @media (min-width: 1536px) {
+    .sync-page-inset {
+      padding-left: max(4rem, env(safe-area-inset-left, 0px));
+      padding-right: max(4rem, env(safe-area-inset-right, 0px));
+    }
+  }
+
+  .sync-section-gap {
+    margin-top: var(--section-gap);
+  }
+
+  @media (min-width: 1024px) {
+    .sync-section-gap {
+      margin-top: 8.5rem;
+    }
+  }
+
+  .text-display-xl {
+    font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
+    font-size: clamp(3rem, 8vw, 6.5rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 0.92;
+  }
+
+  .text-display-lg {
+    font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
+    font-size: clamp(2.25rem, 5vw, 3.5rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.06;
+  }
+
+  .text-display-md {
+    font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.12;
+  }
+
+  .text-sync-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .text-sync-body-lg {
+    font-size: 1.125rem;
+    font-weight: 400;
+    line-height: 1.55;
+  }
+
+  .text-sync-label-tech {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .text-sync-label-ui {
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+
+  .sync-hairline {
+    border-color: var(--hairline);
+  }
+
+  .sync-link-underline {
+    position: relative;
+    text-decoration: none;
+  }
+
+  .sync-link-underline::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -0.25rem;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 180ms ease-out;
+  }
+
+  .sync-link-underline:hover::after,
+  .sync-link-underline:focus-visible::after {
+    transform: scaleX(1);
+  }
+
+  .sync-band-hover {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+
+  .sync-band-hover::before {
+    content: "";
+    position: absolute;
+    inset: 0 -1rem;
+    z-index: -1;
+    background: var(--gradient-band-signal);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 300ms var(--ease-sync-band);
+  }
+
+  .sync-band-hover:hover::before,
+  .sync-band-hover:focus-within::before {
+    transform: scaleX(1);
+  }
+
+  .sync-band-hover:hover,
+  .sync-band-hover:focus-within {
+    color: var(--sync-signal);
+  }
+
+  .sync-cta-filled {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 3rem;
+    padding: 0 1.75rem;
+    border-radius: 0.5rem;
+    background: var(--sync-core);
+    color: var(--sync-ink);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    transition:
+      background-color 160ms ease-out,
+      color 160ms ease-out;
+  }
+
+  .sync-cta-filled:hover {
+    background: color-mix(in oklch, var(--sync-core), white 12%);
+  }
+
+  .sync-cta-filled:focus-visible {
+    outline: 2px solid var(--sync-core);
+    outline-offset: 3px;
+  }
+
+  .sync-cta-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    height: 3rem;
+    padding: 0 1.5rem;
+    border-radius: 0.5rem;
+    border: 1px solid oklch(1 0 0 / 35%);
+    background: transparent;
+    color: var(--text-primary);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    transition:
+      border-color 160ms ease-out,
+      color 160ms ease-out;
+  }
+
+  .sync-cta-ghost:hover {
+    border-color: oklch(1 0 0 / 55%);
+    color: var(--sync-signal);
+  }
+
+  .sync-cta-ghost:focus-visible {
+    outline: 2px solid var(--sync-core);
+    outline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sync-band-hover::before {
+    transition: none;
+  }
+
+  .sync-link-underline::after {
+    transition: none;
+    transform: scaleX(1);
+  }
+
+  .sync-band-hover:hover::before,
+  .sync-band-hover:focus-within::before {
+    transform: scaleX(1);
   }
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { getVisualizerDeviceProfile } from "@/lib/visualizer/device-profile";
 
@@ -28,7 +29,7 @@ function StaticVisualizerFallback() {
         background: `
           radial-gradient(ellipse 70% 45% at 50% -10%, oklch(0.35 0.08 145 / 22%), transparent),
           radial-gradient(ellipse 50% 35% at 100% 20%, oklch(0.22 0.05 280 / 12%), transparent),
-          oklch(0.12 0.01 260)
+          var(--surface-void)
         `,
       }}
       aria-hidden
@@ -37,6 +38,9 @@ function StaticVisualizerFallback() {
 }
 
 export function VisualizerBackdrop() {
+  const pathname = usePathname();
+  const isLanding = pathname === "/";
+
   const reducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
     getReducedMotionSnapshot,
@@ -48,17 +52,28 @@ export function VisualizerBackdrop() {
 
   const showWebGL = !reducedMotion && profile.enableWebGL;
 
+  const canvasOpacity = isLanding ? 0.18 : 0.28;
+
   return (
     <div
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
       aria-hidden
     >
-      {showWebGL ? <ButterchurnCanvas /> : <StaticVisualizerFallback />}
+      <div className="h-full w-full" style={{ opacity: canvasOpacity }}>
+        {showWebGL ? <ButterchurnCanvas /> : <StaticVisualizerFallback />}
+      </div>
 
       <div
         className="absolute inset-0"
         style={{
-          background: `linear-gradient(
+          background: isLanding
+            ? `linear-gradient(
+            180deg,
+            oklch(0.06 0.01 145 / 0.88) 0%,
+            oklch(0.06 0.01 145 / 0.9) 45%,
+            oklch(0.05 0.01 145 / 0.94) 100%
+          )`
+            : `linear-gradient(
             180deg,
             oklch(0.12 0.01 260 / 0.82) 0%,
             oklch(0.12 0.01 260 / 0.88) 50%,
@@ -70,9 +85,9 @@ export function VisualizerBackdrop() {
         className="absolute inset-0"
         style={{
           background: `radial-gradient(
-            ellipse 85% 70% at 50% 45%,
-            transparent 40%,
-            oklch(0.08 0.02 260 / 0.55) 100%
+            ellipse ${isLanding ? "80%" : "85%"} ${isLanding ? "65%" : "70%"} at 50% 42%,
+            transparent 35%,
+            oklch(0.04 0.02 145 / ${isLanding ? "0.62" : "0.55"}) 100%
           )`,
         }}
       />

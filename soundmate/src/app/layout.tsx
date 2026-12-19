@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Sans, Syne } from "next/font/google";
+import { DM_Sans, Familjen_Grotesk } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { VisualizerRootShell } from "@/components/visualizer/visualizer-root-shell";
 import "./globals.css";
 
-const syne = Syne({
-  variable: "--font-heading",
+const familjenGrotesk = Familjen_Grotesk({
+  variable: "--font-display",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
 const dmSans = DM_Sans({
@@ -45,7 +46,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark">
-      <body className={`${syne.variable} ${dmSans.variable} font-sans antialiased`}>
+      <body
+        className={`${familjenGrotesk.variable} ${dmSans.variable} font-sans antialiased`}
+      >
         <VisualizerRootShell>{children}</VisualizerRootShell>
         <Toaster position="top-center" richColors />
       </body>
