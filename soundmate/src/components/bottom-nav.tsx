@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { Home, MessageCircle, Radio, Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAppSession } from "@/components/app-session-provider";
@@ -17,6 +17,7 @@ const links = [
 export function BottomNav() {
   const pathname = usePathname();
   const { pendingMatchCount } = useAppSession();
+  const reduceMotion = useReducedMotion();
 
   if (/\/chat\/[^/]+\/video\/?$/.test(pathname)) {
     return null;
@@ -25,7 +26,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-[100] border-t border-white/10 bg-background/95 shadow-[0_-8px_32px_rgba(0,0,0,0.35)] backdrop-blur-xl supports-[backdrop-filter]:bg-background/85"
+      className="fixed inset-x-0 bottom-0 z-[100] border-t border-[var(--hairline)] bg-[var(--surface-void)]/95"
     >
       <div
         className="mx-auto flex max-w-lg items-stretch justify-around px-2 pt-1.5"
@@ -50,23 +51,28 @@ export function BottomNav() {
               key={href}
               href={href}
               aria-label={aria}
+              aria-current={active ? "page" : undefined}
               className={cn(
-                "relative flex flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-1.5 text-[11px] font-medium transition-colors",
-                active ? "text-[var(--brand)]" : "text-muted-foreground",
+                "relative flex flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-2 py-1.5 text-[11px] font-medium transition-colors duration-150 ease-out",
+                active
+                  ? "text-[var(--sync-core)]"
+                  : "text-[var(--text-muted)] hover:text-[var(--text-secondary)]",
               )}
             >
-              {active ? (
+              {active && !reduceMotion ? (
                 <motion.span
                   layoutId="nav-pill"
-                  className="absolute inset-0 rounded-xl bg-white/5"
+                  className="absolute inset-0 rounded-lg bg-[var(--surface-raised)]"
                   transition={{ type: "spring", stiffness: 380, damping: 30 }}
                 />
+              ) : active ? (
+                <span className="absolute inset-0 rounded-lg bg-[var(--surface-raised)]" />
               ) : null}
               <span className="relative z-10">
                 <Icon className="size-5" strokeWidth={1.75} aria-hidden />
                 {showBadge ? (
                   <span
-                    className="absolute -right-1.5 -top-1 flex min-h-4 min-w-4 items-center justify-center rounded-full bg-[var(--brand)] px-1 text-[9px] font-bold leading-none text-black"
+                    className="absolute -right-1.5 -top-1 flex min-h-4 min-w-4 items-center justify-center rounded-full bg-[var(--sync-core)] px-1 text-[9px] font-bold leading-none text-[var(--sync-ink)]"
                     aria-hidden
                   >
                     {badgeLabel}

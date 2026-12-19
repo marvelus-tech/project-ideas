@@ -5,8 +5,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown, ExternalLink } from "lucide-react";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { MatchCountdown } from "@/components/match-countdown";
 import { isExpired } from "@/lib/match-expiry";
@@ -82,20 +80,20 @@ export function MatchCard({
           {peerShort} wants to connect
         </motion.div>
       ) : null}
-      <Card
+      <div
         className={cn(
-          "glass-panel overflow-hidden border-white/10 bg-transparent",
-          incomingConnectRequest && "rounded-none border-0 shadow-none",
+          "sync-panel overflow-hidden rounded-lg",
+          incomingConnectRequest && "rounded-none border-0 border-t-0",
         )}
       >
-      <CardContent className="space-y-4 p-4">
+      <div className="space-y-4 p-4">
         <button
           type="button"
           className="flex w-full gap-3 text-left"
           onClick={() => setExpanded((v) => !v)}
           aria-expanded={expanded}
         >
-          <div className="relative size-14 shrink-0 overflow-hidden rounded-lg ring-1 ring-white/10">
+          <div className="relative size-14 shrink-0 overflow-hidden rounded-lg border border-[var(--hairline)]">
             {match.track.art ? (
               <Image
                 src={match.track.art}
@@ -127,7 +125,7 @@ export function MatchCard({
         </button>
 
         <div className="flex items-center gap-2">
-          <Avatar className="size-8 ring-1 ring-white/10">
+          <Avatar className="size-8 border border-[var(--hairline)]">
             <AvatarImage src={match.peer.avatar_url ?? undefined} />
             <AvatarFallback className="text-xs">
               {peerName.slice(0, 1).toUpperCase()}
@@ -166,7 +164,7 @@ export function MatchCard({
               transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
               className="overflow-hidden"
             >
-              <div className="overflow-hidden rounded-xl ring-1 ring-white/10">
+              <div className="overflow-hidden rounded-lg border border-[var(--hairline)]">
                 <iframe
                   title={`Spotify preview: ${match.track.name}`}
                   src={embedSrc}
@@ -182,10 +180,7 @@ export function MatchCard({
                   href={spotifyHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={cn(
-                    buttonVariants({ variant: "ghost", size: "sm" }),
-                    "mt-2 inline-flex h-8 gap-1.5 px-2 text-xs text-muted-foreground",
-                  )}
+                  className="sync-link-underline mt-2 inline-flex items-center gap-1.5 text-sync-label-ui text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 >
                   Open in Spotify
                   <ExternalLink className="size-3" aria-hidden />
@@ -197,43 +192,36 @@ export function MatchCard({
 
         {match.status === "connected" ? (
           match.connectionId ? (
-            <Link
-              href={`/chat/${match.connectionId}`}
-              className={cn(
-                buttonVariants(),
-                "inline-flex h-9 w-full items-center justify-center rounded-full",
-              )}
-            >
+            <Link href={`/chat/${match.connectionId}`} className="sync-cta-filled w-full">
               Open chat
             </Link>
           ) : (
-            <Button className="w-full rounded-full" disabled>
+            <button type="button" className="sync-cta-filled w-full opacity-50" disabled>
               Open chat
-            </Button>
+            </button>
           )
         ) : match.myStatus === "accepted" && match.theirStatus !== "accepted" ? (
-          <p className="rounded-full border border-white/10 bg-white/5 px-3 py-2 text-center text-xs text-muted-foreground">
+          <p className="border border-[var(--hairline)] bg-[var(--surface-raised)] px-3 py-2.5 text-center text-xs text-[var(--text-secondary)]">
             Waiting for {peerName} to tap Connect.
           </p>
         ) : match.myStatus === "pending" && !timerExpired ? (
           <div className="space-y-2">
             <div className="flex gap-2">
-              <Button
-                className="flex-1 rounded-full"
-                disabled={
-                  match.expiresAt ? isExpired(match.expiresAt) : false
-                }
+              <button
+                type="button"
+                className="sync-cta-filled flex-1 min-w-0"
+                disabled={match.expiresAt ? isExpired(match.expiresAt) : false}
                 onClick={() => onRespond(match.id, "accept")}
               >
                 Connect
-              </Button>
-              <Button
-                variant="secondary"
-                className="flex-1 rounded-full"
+              </button>
+              <button
+                type="button"
+                className="sync-cta-ghost flex-1 min-w-0 justify-center"
                 onClick={() => onRespond(match.id, "decline")}
               >
                 Not now
-              </Button>
+              </button>
             </div>
           </div>
         ) : (
@@ -241,8 +229,8 @@ export function MatchCard({
             Waiting for {peerName} to respond…
           </p>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </div>
     </div>
   );
 }

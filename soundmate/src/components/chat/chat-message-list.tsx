@@ -24,10 +24,10 @@ function MessageBubble({
   return (
     <span
       className={cn(
-        "max-w-[85%] rounded-2xl px-3.5 py-2 text-[15px] leading-snug",
+        "max-w-[85%] rounded-lg px-3.5 py-2 text-[15px] leading-snug",
         mine
-          ? "bg-[var(--brand)] text-black"
-          : "border border-white/10 bg-white/[0.06] text-foreground",
+          ? "bg-[var(--sync-core)] text-[var(--sync-ink)]"
+          : "border border-[var(--hairline)] bg-[var(--surface-panel)] text-[var(--text-primary)]",
       )}
     >
       {message.body}
@@ -74,7 +74,7 @@ export const ChatMessageList = memo(function ChatMessageList({
             {showTime ? (
               <time
                 dateTime={m.created_at}
-                className="py-1 text-center text-[10px] font-medium uppercase tracking-wide text-muted-foreground"
+                className="py-1 text-center text-sync-label-tech text-[var(--text-muted)]"
               >
                 {formatMessageTimestamp(m.created_at)}
               </time>

@@ -40,6 +40,12 @@ function StaticVisualizerFallback() {
 export function VisualizerBackdrop() {
   const pathname = usePathname();
   const isLanding = pathname === "/";
+  const isChatThread = /^\/chat\/[^/]+$/.test(pathname);
+  const isAppRoute =
+    pathname.startsWith("/home") ||
+    pathname.startsWith("/matches") ||
+    pathname.startsWith("/chat") ||
+    pathname.startsWith("/settings");
 
   const reducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
@@ -52,7 +58,7 @@ export function VisualizerBackdrop() {
 
   const showWebGL = !reducedMotion && profile.enableWebGL;
 
-  const canvasOpacity = isLanding ? 0.18 : 0.28;
+  const canvasOpacity = isLanding ? 0.18 : isChatThread ? 0.14 : isAppRoute ? 0.22 : 0.28;
 
   return (
     <div

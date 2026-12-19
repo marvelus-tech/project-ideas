@@ -141,7 +141,7 @@ export default function ChatThreadPage() {
         )}
       </div>
       <div
-        className="shrink-0 border-t border-white/10 bg-background/95 pb-[calc(var(--bottom-nav-bar)+env(safe-area-inset-bottom,0px)+0.25rem)] backdrop-blur-xl"
+        className="shrink-0 border-t border-[var(--hairline)] bg-[var(--surface-void)]/95 pb-[calc(var(--bottom-nav-bar)+env(safe-area-inset-bottom,0px)+0.25rem)]"
       >
         <ChatComposer
           disabled={!chatActive || !ready}
