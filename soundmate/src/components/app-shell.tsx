@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AppMenuTriggerButton } from "@/components/app-menu-overlay";
 
 export function AppShell({
   children,
@@ -19,9 +20,12 @@ export function AppShell({
           >
             syncdify
           </Link>
-          {meta ? (
-            <span className="text-sync-label-tech text-[var(--text-muted)]">{meta}</span>
-          ) : null}
+          <div className="flex items-center gap-4">
+            {meta ? (
+              <span className="text-sync-label-tech text-[var(--text-muted)]">{meta}</span>
+            ) : null}
+            <AppMenuTriggerButton />
+          </div>
         </div>
         {title ? (
           <h1 className="text-display-md text-balance pb-5 pt-1 capitalize">{title}</h1>
