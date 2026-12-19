@@ -8,6 +8,10 @@ import {
   MenuTriggerButton,
 } from "@/components/fullscreen-menu-overlay";
 import { SocialConnectRail } from "@/components/social-connect-rail";
+import {
+  SpotifyConnectAgreement,
+  SpotifyPoweredFooter,
+} from "@/components/spotify/spotify-ui";
 
 const SPOTIFY_CONNECT = "/api/auth/spotify";
 
@@ -63,11 +67,11 @@ const audiences = [
 const faqs = [
   {
     q: "Do I need to stay online to match?",
-    a: "No. Listens are captured when you use the app with matching on. Suggestions appear when you open Matches later.",
+    a: "No. With matching on, we capture listens while you use the app and, when server cron is enabled, about every five minutes in the background. Suggestions appear when you open Matches later.",
   },
   {
     q: "What does Syncdify read from Spotify?",
-    a: "Recent play data: track IDs, names, artists, and timestamps for matching in the last 24 hours. Standard Spotify login scopes only.",
+    a: "Recent play data: track IDs, names, artists, album art URLs, and timestamps for matching in the last 24 hours. We request currently-playing and recently-played scopes only.",
   },
   {
     q: "Is Syncdify free?",
@@ -232,8 +236,9 @@ export function LandingPage() {
             <p className="mx-auto mt-5 max-w-[38ch] text-pretty text-sync-body-lg text-[var(--text-secondary)] lg:mx-0">
               Right now, it&apos;s backed by what you both played in the last 24 hours, not a bio.
             </p>
-            <div className="mt-8 flex justify-center lg:justify-start">
+            <div className="mt-8 flex flex-col items-center gap-3 lg:items-start">
               <ConnectCta />
+              <SpotifyConnectAgreement className="max-w-[38ch] text-center lg:text-left" />
             </div>
           </motion.div>
 
@@ -377,6 +382,7 @@ export function LandingPage() {
             <ConnectCta className="w-full sm:w-auto" />
             <GhostCta className="w-full sm:w-auto" label="Connect Spotify" />
           </motion.div>
+          <SpotifyConnectAgreement className="mx-auto mt-4 max-w-md text-center lg:mx-0 lg:text-left" />
         </section>
       </main>
 
@@ -396,7 +402,11 @@ export function LandingPage() {
             <div className="lg:col-span-5">
               <p className="font-[family-name:var(--font-display)] text-lg lowercase">syncdify</p>
               <p className="mt-3 text-sm text-[var(--text-secondary)]">
-                © {new Date().getFullYear()} Syncdify. Not affiliated with Spotify.
+                © {new Date().getFullYear()} MarvelUs Intel LLC · Syncdify
+              </p>
+              <SpotifyPoweredFooter className="mt-3" />
+              <p className="mt-2 text-xs text-[var(--text-muted)]">
+                Not affiliated with Spotify.
               </p>
             </div>
             <div className="grid gap-8 sm:col-span-1 sm:col-start-2 sm:grid-cols-2 lg:col-span-7 lg:col-start-6">
@@ -431,6 +441,9 @@ export function LandingPage() {
                     >
                       Connect Spotify
                     </Link>
+                    <p className="pb-2 text-xs leading-relaxed text-[var(--text-muted)]">
+                      By connecting you agree to our Terms and Privacy Policy.
+                    </p>
                   </li>
                   <li>
                     <Link
@@ -438,6 +451,14 @@ export function LandingPage() {
                       className="sync-band-hover sync-link-underline block py-2 text-[var(--text-secondary)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--sync-core)]"
                     >
                       Privacy
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      href="/terms"
+                      className="sync-link-underline block py-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--sync-core)]"
+                    >
+                      Terms
                     </Link>
                   </li>
                 </ul>

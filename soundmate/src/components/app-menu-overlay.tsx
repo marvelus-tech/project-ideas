@@ -20,7 +20,8 @@ function getFocusable(container: HTMLElement) {
 const menuLinks = [
   { index: "01", label: "Settings", href: "/settings", external: false },
   { index: "02", label: "Privacy", href: "/privacy", external: false },
-  { index: "03", label: "Help and FAQ", href: PUBLIC_FAQ_URL, external: true },
+  { index: "03", label: "Terms", href: "/terms", external: false },
+  { index: "04", label: "Help and FAQ", href: PUBLIC_FAQ_URL, external: true },
 ] as const;
 
 export function AppMenuOverlay() {
@@ -204,7 +205,7 @@ export function AppMenuOverlay() {
                       onClick={() => void disconnect()}
                     >
                       <span className="font-mono text-sync-label-tech w-8 text-[var(--text-secondary)]">
-                        04
+                        05
                       </span>
                       <span className="text-sync-title text-[var(--text-primary)] group-hover:text-[var(--sync-signal)]">
                         Sign out and disconnect

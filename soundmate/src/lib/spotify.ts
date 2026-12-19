@@ -148,33 +148,6 @@ export async function fetchPlaybackSnapshot(
   };
 }
 
-export type SpotifyAudioFeatures = {
-  energy: number;
-  valence: number;
-  tempo: number;
-  danceability: number;
-  acousticness: number;
-};
-
-export async function fetchTrackAudioFeatures(
-  accessToken: string,
-  trackId: string,
-): Promise<SpotifyAudioFeatures | null> {
-  const res = await fetch(`${SPOTIFY_API}/audio-features/${trackId}`, {
-    headers: { Authorization: `Bearer ${accessToken}` },
-  });
-  if (!res.ok) return null;
-  const data = await res.json();
-  if (!data || typeof data.energy !== "number") return null;
-  return {
-    energy: data.energy,
-    valence: data.valence,
-    tempo: data.tempo,
-    danceability: data.danceability,
-    acousticness: data.acousticness,
-  };
-}
-
 async function fetchRecentlyPlayed(accessToken: string): Promise<PlaybackSnapshot> {
   const res = await fetch(`${SPOTIFY_API}/me/player/recently-played?limit=1`, {
     headers: { Authorization: `Bearer ${accessToken}` },

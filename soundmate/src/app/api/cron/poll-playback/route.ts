@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { requireAdmin } from "@/lib/matching";
+import { cleanupListeningAndMatches, requireAdmin } from "@/lib/matching";
 import { fetchPlaybackSnapshot } from "@/lib/spotify";
 import { ensureAccessToken } from "@/lib/spotify-tokens";
 import { ingestListeningEvent } from "@/lib/matching";
@@ -12,6 +12,8 @@ export async function POST(request: NextRequest) {
   }
 
   const supabase = requireAdmin();
+  await cleanupListeningAndMatches(supabase);
+
   const { data: profiles, error } = await supabase
     .from("profiles")
     .select(

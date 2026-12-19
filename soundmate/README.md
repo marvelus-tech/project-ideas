@@ -99,7 +99,7 @@ Production env vars on Vercel use the custom domain; preview keeps the `fam-fm-g
 ## Matching behavior
 
 - With **Matching** enabled, the authenticated app shell calls `POST /api/playback/ingest` about every 20 seconds on any route (throttled). `GET /api/profile` and `GET /api/matches` both run `refreshUserMatches` so pending suggestions can appear when you return; neither user needs **Home** open at the same time.
-- The server stores ephemeral `listening_events` and creates `match_suggestions` when another listener shares the same `track_id` within the match window (default **24 hours** via `MATCH_WINDOW_HOURS=24`). Suggestions favor the most recent plays first; cap via `MAX_MATCH_SUGGESTIONS` (default 5).
+- The server stores ephemeral `listening_events` (default **24-hour** `expires_at`) and creates `match_suggestions` when another listener shares the same `track_id` within the match window (default **24 hours** via `MATCH_WINDOW_HOURS=24`). Suggestions favor the most recent plays first; cap via `MAX_MATCH_SUGGESTIONS` (default 5). Cron and ingest purge expired rows and expire stale suggestions.
 - Both users **accept** to create a `connection` and chat thread.
 - Events expire after 7 days; disconnecting or turning matching off deletes your listening rows.
 

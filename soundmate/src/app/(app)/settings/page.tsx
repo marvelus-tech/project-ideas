@@ -74,12 +74,40 @@ export default function SettingsPage() {
     else if (typeof data.error === "string") toast.error(data.error);
   }
 
+  const [deleteConfirm, setDeleteConfirm] = useState("");
+
   async function disconnect() {
     if (!confirm("Disconnect Spotify and delete listening data?")) return;
     const res = await fetch("/api/auth/disconnect", { method: "POST" });
     if (res.ok) {
       toast.success("Disconnected");
       router.push("/");
+    }
+  }
+
+  async function deleteAccount() {
+    if (deleteConfirm !== "DELETE") {
+      toast.error('Type DELETE in the box to confirm.');
+      return;
+    }
+    if (
+      !confirm(
+        "Permanently delete your Syncdify account, chat history, and listening data?",
+      )
+    ) {
+      return;
+    }
+    const res = await fetch("/api/account/delete", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ confirm: "DELETE" }),
+    });
+    if (res.ok) {
+      toast.success("Account deleted");
+      router.push("/");
+    } else {
+      const data = await res.json().catch(() => ({}));
+      toast.error(data.error ?? "Could not delete account");
     }
   }
 
@@ -104,21 +132,23 @@ export default function SettingsPage() {
           </button>
         </SettingsSection>
 
-        <SettingsSection label="Premium" index="02">
-          <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-            {premium
-              ? "You have Premium access (video + Spotify Jam handoff)."
-              : "Free plan. Upgrade or use an allowlisted tester email to start video."}
-          </p>
-          {!premium && checkoutAvailable ? (
-            <Button
-              className="mt-2 h-12 w-full rounded-lg bg-[var(--sync-core)] text-[var(--sync-ink)] hover:bg-[var(--sync-core)]/90"
-              onClick={() => void startCheckout()}
-            >
-              Upgrade via Stripe
-            </Button>
-          ) : null}
-        </SettingsSection>
+        {premium || checkoutAvailable ? (
+          <SettingsSection label="Premium" index="02">
+            <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+              {premium
+                ? "You have Premium access (video + Spotify Jam handoff)."
+                : "Free plan. Upgrade or use an allowlisted tester email to start video."}
+            </p>
+            {!premium && checkoutAvailable ? (
+              <Button
+                className="mt-2 h-12 w-full rounded-lg bg-[var(--sync-core)] text-[var(--sync-ink)] hover:bg-[var(--sync-core)]/90"
+                onClick={() => void startCheckout()}
+              >
+                Upgrade via Stripe
+              </Button>
+            ) : null}
+          </SettingsSection>
+        ) : null}
 
         <SettingsSection label="Listening region" index="03">
           <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
@@ -188,10 +218,45 @@ export default function SettingsPage() {
               Disconnect Spotify
             </Button>
           ) : (
-            <a href="/api/auth/spotify" className="sync-cta-filled mt-2 w-full">
-              Connect Spotify
-            </a>
+            <>
+              <a href="/api/auth/spotify" className="sync-cta-filled mt-2 w-full">
+                Connect Spotify
+              </a>
+              <p className="text-xs leading-relaxed text-[var(--text-muted)]">
+                By connecting you agree to our{" "}
+                <a href="/terms" className="text-[var(--brand)] hover:underline">
+                  Terms
+                </a>{" "}
+                and{" "}
+                <a href="/privacy" className="text-[var(--brand)] hover:underline">
+                  Privacy Policy
+                </a>
+                .
+              </p>
+            </>
           )}
+        </SettingsSection>
+
+        <SettingsSection label="Delete account" index="05">
+          <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+            Removes your profile, listening events, matches, and chats. This cannot be undone.
+          </p>
+          <div className="sync-form-row">
+            <Label className="text-sync-label-ui">Type DELETE to confirm</Label>
+            <Input
+              value={deleteConfirm}
+              onChange={(e) => setDeleteConfirm(e.target.value)}
+              autoComplete="off"
+              className="h-11 rounded-lg border-[var(--hairline)] bg-[var(--surface-raised)]"
+            />
+          </div>
+          <Button
+            variant="destructive"
+            className="mt-2 h-12 w-full rounded-lg"
+            onClick={() => void deleteAccount()}
+          >
+            Delete my account
+          </Button>
         </SettingsSection>
       </div>
     </AppShellWithNav>

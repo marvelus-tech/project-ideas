@@ -1,9 +1,12 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import Image from "next/image";
 import { Music2, Radio } from "lucide-react";
 import type { TrackView } from "@/components/now-playing-card";
+import {
+  AlbumArtSquare,
+  SpotifyTrackAttribution,
+} from "@/components/spotify/spotify-ui";
 
 export function NowPlayingHero({
   track,
@@ -37,26 +40,16 @@ export function NowPlayingHero({
     <section className="sync-panel overflow-hidden rounded-lg">
       <div className="flex flex-col gap-5 p-4 sm:flex-row sm:items-end sm:gap-6 sm:p-5">
         <motion.div
-          className="relative mx-auto size-40 shrink-0 overflow-hidden rounded-lg border border-[var(--hairline)] sm:mx-0 sm:size-44"
+          className="mx-auto sm:mx-0"
           initial={reduceMotion ? false : { opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
         >
-          {track.art ? (
-            <Image
-              src={track.art}
-              alt=""
-              fill
-              className="object-cover"
-              sizes="176px"
-              priority
-              unoptimized
-            />
-          ) : (
-            <div className="flex h-full items-center justify-center bg-[var(--surface-raised)]">
-              <Music2 className="size-12 text-[var(--text-muted)]" />
-            </div>
-          )}
+          <AlbumArtSquare
+            src={track.art}
+            sizeClass="size-40 sm:size-44"
+            priority
+          />
         </motion.div>
 
         <hgroup className="min-w-0 flex-1 text-center sm:text-left">
@@ -74,6 +67,7 @@ export function NowPlayingHero({
             {track.name}
           </h2>
           <p className="mt-2 truncate text-base text-[var(--text-secondary)]">{track.artist}</p>
+          <SpotifyTrackAttribution trackId={track.id} className="mt-3 justify-center sm:justify-start" />
         </hgroup>
       </div>
     </section>

@@ -1,8 +1,11 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import Image from "next/image";
 import { Copy, ExternalLink, Music2 } from "lucide-react";
+import {
+  AlbumArtSquare,
+  SpotifyBrandMark,
+} from "@/components/spotify/spotify-ui";
 import { toast } from "sonner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -55,6 +58,7 @@ export function SpotifyJamPanel({
         aria-expanded={expanded}
       >
         <span className="flex items-center gap-2 text-sm font-semibold text-[var(--brand)]">
+          <SpotifyBrandMark size={18} />
           <Music2 className="size-4 shrink-0" aria-hidden />
           Listen together in Spotify
         </span>
@@ -71,15 +75,7 @@ export function SpotifyJamPanel({
           {track ? (
             <div className="flex items-center gap-3 border border-white/10 bg-white/[0.03] p-3">
               {track.art ? (
-                <div className="relative size-12 shrink-0 overflow-hidden ring-1 ring-white/10">
-                  <Image
-                    src={track.art}
-                    alt=""
-                    fill
-                    className="object-cover"
-                    unoptimized
-                  />
-                </div>
+                <AlbumArtSquare src={track.art} sizeClass="size-12" />
               ) : null}
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">

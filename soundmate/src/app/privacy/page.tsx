@@ -1,45 +1,137 @@
-import type { Metadata } from "next";
-import Link from "next/link";
+import { LegalPageShell, legalPageMetadata } from "@/components/legal/legal-page-shell";
+import { publicContactEmail } from "@/lib/contact-email";
 
-export const metadata: Metadata = {
-  title: "Privacy",
-  description:
-    "How Syncdify uses Spotify listening data, chat storage, and your choices to delete or disconnect.",
-  alternates: {
-    canonical: "https://syncdify.net/privacy",
-  },
-};
+export const metadata = legalPageMetadata(
+  "Privacy",
+  "How Syncdify (MarvelUs Intel LLC) uses Spotify listening data, chat, retention, and your deletion choices.",
+  "privacy",
+);
+
+const contact = publicContactEmail();
 
 export default function PrivacyPage() {
   return (
-    <main className="mx-auto max-w-lg px-5 py-10 leading-relaxed text-muted-foreground">
-      <Link href="/" className="text-sm text-[var(--brand)] hover:underline">
-        Back
-      </Link>
-      <h1 className="mt-6 text-3xl font-semibold text-foreground">Privacy</h1>
-      <div className="prose prose-invert mt-6 space-y-4 text-sm">
-        <p>
-          Syncdify matches you with listeners who played the same Spotify track
-          within the last 24 hours. Each suggestion stays open for 24 hours
-          from your latest overlapping listen on that track, then expires.
-          We collect your
-          Spotify display name, profile image, track identifiers, and timestamps
-          used only for that matching window.
-        </p>
-        <p>
-          Listening events expire automatically after seven days. Turning matching
-          off or disconnecting Spotify deletes your ephemeral listening data from
-          our database.
-        </p>
-        <p>
-          Chat messages are stored only for active mutual connections. We do not
-          sell personal data or build advertising profiles.
-        </p>
-        <p>
-          Questions: contact the Listen-Fam project maintainer via your usual
-          project channel.
-        </p>
-      </div>
-    </main>
+    <LegalPageShell title="Privacy">
+      <p>
+        This Privacy Policy describes how <strong>MarvelUs Intel LLC</strong> (&quot;we,&quot;
+        &quot;us&quot;) processes information when you use Syncdify at{" "}
+        <a href="https://syncdify.net" className="text-[var(--brand)] hover:underline">
+          syncdify.net
+        </a>{" "}
+        (the &quot;Service&quot;).
+      </p>
+
+      <h2 className="text-base font-semibold text-foreground">Contact</h2>
+      <p>
+        Privacy questions and data requests:{" "}
+        <a href={`mailto:${contact}`} className="text-[var(--brand)] hover:underline">
+          {contact}
+        </a>
+        .
+      </p>
+
+      <h2 className="text-base font-semibold text-foreground">Information we collect</h2>
+      <ul className="list-disc space-y-2 pl-5">
+        <li>
+          <strong>Spotify (with your consent):</strong> display name, profile image URL, Spotify
+          user id, OAuth tokens stored on our server to refresh access, and listening metadata:
+          track ids, titles, artist names, album art URLs, play timestamps, and whether a track was
+          playing when polled.
+        </li>
+        <li>
+          <strong>Profile you provide:</strong> optional display name override, optional account
+          email (tester billing / Premium allowlist), optional country preference, avatar uploads.
+        </li>
+        <li>
+          <strong>Matching and chat:</strong> match suggestions, connection records, and chat
+          messages between mutually connected users.
+        </li>
+        <li>
+          <strong>Technical:</strong> session cookie, approximate country from IP when you have not
+          set a country manually, and standard server logs.
+        </li>
+        <li>
+          <strong>Optional Premium:</strong> if you use Stripe checkout, payment is processed by
+          Stripe under their privacy policy; we store subscription status identifiers, not full card
+          numbers.
+        </li>
+      </ul>
+
+      <h2 className="text-base font-semibold text-foreground">How we use information</h2>
+      <p>
+        We use Spotify listening metadata only to find other listeners who played the same track
+        within a <strong>24-hour matching window</strong>, to show you suggestions, and to display
+        shared track context in chat. We do not sell personal information or use listening history
+        for third-party advertising profiles.
+      </p>
+
+      <h2 className="text-base font-semibold text-foreground">Retention</h2>
+      <ul className="list-disc space-y-2 pl-5">
+        <li>
+          <strong>Listening events:</strong> stored ephemerally with automatic deletion when{" "}
+          <code className="text-foreground">expires_at</code> passes (default{" "}
+          <strong>24 hours</strong> after ingestion). Turning matching off, disconnecting Spotify,
+          or deleting your account deletes your listening events sooner.
+        </li>
+        <li>
+          <strong>Match suggestions:</strong> pending suggestions expire based on the 24-hour connect
+          window from your shared listen; stale rows are marked expired by scheduled cleanup.
+        </li>
+        <li>
+          <strong>Chat:</strong> messages remain while a mutual connection is active and are removed
+          when the connection or your account is deleted (database cascade).
+        </li>
+        <li>
+          <strong>Spotify developer compliance:</strong> when you disconnect Spotify or delete your
+          Syncdify account, we delete Spotify-sourced profile and listening data from our production
+          database within <strong>five (5) days</strong> at latest (typically immediately on
+          disconnect or deletion).
+        </li>
+      </ul>
+
+      <h2 className="text-base font-semibold text-foreground">Background sync</h2>
+      <p>
+        While matching is on, we may read your Spotify playback when you use the app (about every 20
+        seconds in an open tab) and, when server cron is configured, about every five minutes in the
+        background for connected accounts. This captures listens for the 24-hour match window without
+        requiring you to stay on the home screen.
+      </p>
+
+      <h2 className="text-base font-semibold text-foreground">Your choices</h2>
+      <ul className="list-disc space-y-2 pl-5">
+        <li>Toggle matching off in the app to stop new listening ingestion and delete your events.</li>
+        <li>Disconnect Spotify or delete your account under Settings.</li>
+        <li>Control whether your country label appears on match cards.</li>
+      </ul>
+
+      <h2 className="text-base font-semibold text-foreground">Processors and hosts</h2>
+      <p>
+        We use Supabase (database and storage), Vercel (hosting), and Spotify (music metadata via
+        their API). Video Premium features may use Daily.co when enabled. Each provider processes data
+        under their own terms as our infrastructure vendor.
+      </p>
+
+      <h2 className="text-base font-semibold text-foreground">Security</h2>
+      <p>
+        Spotify refresh tokens and session data are stored server-side. We use HTTPS and restrict
+        database access to the application service role for matching operations.
+      </p>
+
+      <h2 className="text-base font-semibold text-foreground">Children</h2>
+      <p>
+        Syncdify is for users 18+. We do not knowingly collect data from anyone under 18.
+      </p>
+
+      <h2 className="text-base font-semibold text-foreground">Changes</h2>
+      <p>
+        We may update this policy. The current version is always on this page with an updated
+        effective date when material changes occur.
+      </p>
+
+      <p className="text-[var(--text-muted)]">
+        Effective for syncdify.net. Spotify is a third-party service; your use of Spotify is also
+        governed by Spotify&apos;s policies.
+      </p>
+    </LegalPageShell>
   );
 }

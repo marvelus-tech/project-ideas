@@ -1,9 +1,12 @@
 "use client";
 
 import { motion } from "framer-motion";
-import Image from "next/image";
 import { Card, CardContent } from "@/components/ui/card";
 import { Music2 } from "lucide-react";
+import {
+  AlbumArtSquare,
+  SpotifyTrackAttribution,
+} from "@/components/spotify/spotify-ui";
 
 export type TrackView = {
   id?: string;
@@ -44,22 +47,13 @@ export function NowPlayingCard({
           animate={{ opacity: 1, y: 0 }}
           className="flex gap-4"
         >
-          <div className="relative size-24 shrink-0 overflow-hidden rounded-xl shadow-2xl shadow-black/50 ring-1 ring-white/10 sm:size-28">
-            {track.art ? (
-              <Image
-                src={track.art}
-                alt=""
-                fill
-                className="object-cover"
-                sizes="112px"
-                unoptimized
-              />
-            ) : (
-              <div className="flex h-full items-center justify-center bg-white/5">
-                <Music2 className="size-10 text-muted-foreground" />
-              </div>
-            )}
-          </div>
+          {track.art ? (
+            <AlbumArtSquare src={track.art} sizeClass="size-24 sm:size-28" />
+          ) : (
+            <div className="flex size-24 shrink-0 items-center justify-center rounded-xl bg-white/5 sm:size-28">
+              <Music2 className="size-10 text-muted-foreground" />
+            </div>
+          )}
           <div className="flex min-w-0 flex-1 flex-col justify-center">
             {playing ? (
               <span className="mb-1 text-[11px] font-medium uppercase tracking-widest text-[var(--brand)]">
@@ -74,6 +68,7 @@ export function NowPlayingCard({
               {track.name}
             </h2>
             <p className="truncate text-sm text-muted-foreground">{track.artist}</p>
+            <SpotifyTrackAttribution trackId={track.id} className="mt-2" />
           </div>
         </motion.div>
       </CardContent>

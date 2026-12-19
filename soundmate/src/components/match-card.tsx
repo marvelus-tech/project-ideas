@@ -1,12 +1,15 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import Image from "next/image";
-import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronDown, ExternalLink } from "lucide-react";
+import { ChevronDown } from "lucide-react";
+import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { MatchCountdown } from "@/components/match-countdown";
+import {
+  AlbumArtSquare,
+  SpotifyTrackAttribution,
+} from "@/components/spotify/spotify-ui";
 import { isExpired } from "@/lib/match-expiry";
 import { normalizeSpotifyTrackId } from "@/lib/track-id";
 import { peerDisplayLabel, peerShortLabel } from "@/lib/peer-label";
@@ -56,9 +59,6 @@ export function MatchCard({
   const embedSrc = trackId
     ? `https://open.spotify.com/embed/track/${trackId}?utm_source=generator&theme=0`
     : null;
-  const spotifyHref = trackId
-    ? `https://open.spotify.com/track/${trackId}`
-    : null;
 
   return (
     <div
@@ -93,17 +93,7 @@ export function MatchCard({
           onClick={() => setExpanded((v) => !v)}
           aria-expanded={expanded}
         >
-          <div className="relative size-14 shrink-0 overflow-hidden rounded-lg border border-[var(--hairline)]">
-            {match.track.art ? (
-              <Image
-                src={match.track.art}
-                alt=""
-                fill
-                className="object-cover"
-                unoptimized
-              />
-            ) : null}
-          </div>
+          <AlbumArtSquare src={match.track.art} sizeClass="size-14" />
           <div className="min-w-0 flex-1">
             <p className="truncate font-medium">{match.track.name}</p>
             <p className="truncate text-xs text-muted-foreground">
@@ -123,6 +113,8 @@ export function MatchCard({
             aria-hidden
           />
         </button>
+
+        <SpotifyTrackAttribution trackId={trackId} />
 
         <div className="flex items-center gap-2">
           <Avatar className="size-8 border border-[var(--hairline)]">
@@ -175,17 +167,6 @@ export function MatchCard({
                   className="block border-0 bg-black"
                 />
               </div>
-              {spotifyHref ? (
-                <a
-                  href={spotifyHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="sync-link-underline mt-2 inline-flex items-center gap-1.5 text-sync-label-ui text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                >
-                  Open in Spotify
-                  <ExternalLink className="size-3" aria-hidden />
-                </a>
-              ) : null}
             </motion.div>
           ) : null}
         </AnimatePresence>
