@@ -139,12 +139,6 @@ export function LandingPage() {
               How it works
             </a>
             <Link
-              href="/privacy"
-              className="rounded-md px-2 py-1 text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]"
-            >
-              Privacy
-            </Link>
-            <Link
               href={SPOTIFY_CONNECT}
               className={cn(
                 buttonVariants({ size: "sm" }),
@@ -372,31 +366,17 @@ export function LandingPage() {
         </section>
       </main>
 
-      <footer className="border-t border-white/10 py-10">
-        <div className="mx-auto flex max-w-5xl flex-col items-center gap-3 px-5 text-center text-sm text-muted-foreground sm:px-8">
-          <p>
-            © {new Date().getFullYear()} Syncdify ·{" "}
-            <a
-              href="https://syncdify.net"
-              className="underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]"
-            >
-              syncdify.net
-            </a>
-          </p>
-          <div className="flex flex-wrap justify-center gap-4">
+      <footer className="border-t border-white/10 py-6">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-x-4 gap-y-2 px-5 text-sm text-muted-foreground sm:justify-between sm:px-8">
+          <p className="shrink-0">© {new Date().getFullYear()} Syncdify</p>
+          <nav aria-label="Footer" className="flex shrink-0 items-center gap-4">
             <Link
               href="/privacy"
               className="underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]"
             >
               Privacy
             </Link>
-            <Link
-              href={SPOTIFY_CONNECT}
-              className="underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]"
-            >
-              Connect Spotify
-            </Link>
-          </div>
+          </nav>
         </div>
       </footer>
     </div>
