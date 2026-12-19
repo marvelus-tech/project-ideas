@@ -49,14 +49,14 @@ export function ChatComposer({
         disabled={disabled || sending}
         placeholder={placeholder}
         className={cn(
-          "h-11 min-w-0 flex-1 rounded-full border border-white/10 bg-white/5 px-4 text-base outline-none",
-          "placeholder:text-muted-foreground focus-visible:border-[var(--brand)]/40 focus-visible:ring-2 focus-visible:ring-[var(--brand)]/20",
+          "h-11 min-w-0 flex-1 rounded-lg border border-[var(--hairline)] bg-[var(--surface-panel)] px-4 text-base outline-none",
+          "placeholder:text-[var(--text-muted)] focus-visible:border-[var(--sync-core)] focus-visible:ring-2 focus-visible:ring-[var(--sync-core)]/25",
           "disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
         )}
       />
       <Button
         type="submit"
-        className="h-11 shrink-0 rounded-full px-5"
+        className="h-11 shrink-0 rounded-lg bg-[var(--sync-core)] px-5 text-[var(--sync-ink)] hover:bg-[var(--sync-core)]/90"
         disabled={disabled || sending}
       >
         Send

@@ -6,7 +6,6 @@ import {
   ChatConnectionCard,
   type ChatConnectionListItem,
 } from "@/components/chat/chat-connection-card";
-import { Card, CardContent } from "@/components/ui/card";
 
 export default function ChatListPage() {
   const [connections, setConnections] = useState<ChatConnectionListItem[]>([]);
@@ -20,18 +19,16 @@ export default function ChatListPage() {
   }, []);
 
   return (
-    <AppShellWithNav title="Chats">
+    <AppShellWithNav title="Chats" meta="Threads">
       {loading ? (
-        <p className="text-xs text-muted-foreground">Loading…</p>
+        <p className="text-sync-label-tech text-[var(--text-muted)]">Loading</p>
       ) : connections.length === 0 ? (
-        <Card className="glass-panel border-white/10 bg-transparent">
-          <CardContent className="py-8 text-center text-xs leading-relaxed text-muted-foreground">
-            Mutual matches appear here. When you both tap Connect on Matches,
-            your thread shows up in this list.
-          </CardContent>
-        </Card>
+        <div className="sync-panel sync-rule-left rounded-lg px-4 py-8 text-sm leading-relaxed text-[var(--text-secondary)]">
+          Mutual matches appear here. When you both tap Connect on Matches, your thread shows up in
+          this list.
+        </div>
       ) : (
-        <ul className="space-y-2">
+        <ul className="sync-panel divide-y divide-[var(--hairline)] overflow-hidden rounded-lg">
           {connections.map((c) => (
             <li key={c.id}>
               <ChatConnectionCard connection={c} />

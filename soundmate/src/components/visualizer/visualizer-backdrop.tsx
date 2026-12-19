@@ -43,6 +43,12 @@ export function VisualizerBackdrop() {
   const isLanding = pathname === "/";
   const menuCtx = useMarketingMenuOptional();
   const menuOpen = isLanding && (menuCtx?.open ?? false);
+  const isChatThread = /^\/chat\/[^/]+$/.test(pathname);
+  const isAppRoute =
+    pathname.startsWith("/home") ||
+    pathname.startsWith("/matches") ||
+    pathname.startsWith("/chat") ||
+    pathname.startsWith("/settings");
 
   const reducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
@@ -55,7 +61,15 @@ export function VisualizerBackdrop() {
 
   const showWebGL = !reducedMotion && profile.enableWebGL;
 
-  const canvasOpacity = menuOpen ? 0.06 : isLanding ? 0.18 : 0.28;
+  const canvasOpacity = menuOpen
+    ? 0.06
+    : isLanding
+      ? 0.18
+      : isChatThread
+        ? 0.14
+        : isAppRoute
+          ? 0.22
+          : 0.28;
 
   return (
     <div

@@ -60,11 +60,11 @@ export function ChatThreadHeader({
 
   return (
     <>
-      <header className="sticky top-0 z-20 shrink-0 border-b border-white/10 bg-background/90 px-3 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur-xl">
+      <header className="app-chrome-top sticky top-0 z-20 shrink-0 px-3 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
         <div className="flex items-center gap-2">
           <Link
             href="/chat"
-            className="flex shrink-0 items-center gap-0.5 rounded-full py-1.5 pr-2 pl-0.5 text-sm font-medium text-[var(--brand)]"
+            className="sync-link-underline flex shrink-0 items-center gap-0.5 py-1.5 pr-2 pl-0.5 text-sync-label-ui text-[var(--sync-core)]"
           >
             <ChevronLeft className="size-5" aria-hidden />
             Chats
@@ -74,7 +74,7 @@ export function ChatThreadHeader({
             <Link
               href={`/chat/${connectionId}/video`}
               className={cn(
-                "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-[var(--brand)] px-3 text-xs font-semibold text-black",
+                "sync-cta-filled h-9 shrink-0 gap-1.5 px-3 py-0 text-xs",
               )}
             >
               <Video className="size-3.5" aria-hidden />
@@ -98,7 +98,7 @@ export function ChatThreadHeader({
               {menuOpen ? (
                 <div
                   role="menu"
-                  className="absolute right-0 top-full z-30 mt-1 w-48 rounded-none border border-white/10 bg-background py-1 shadow-lg"
+                  className="absolute right-0 top-full z-30 mt-1 w-48 rounded-lg border border-[var(--hairline)] bg-[var(--surface-panel)] py-1 shadow-lg"
                 >
                   <button
                     type="button"
@@ -117,7 +117,7 @@ export function ChatThreadHeader({
           ) : null}
         </div>
         <div className="mt-2 flex items-center gap-3">
-          <Avatar className="size-10 shrink-0 ring-1 ring-white/10">
+          <Avatar className="size-10 shrink-0 border border-[var(--hairline)]">
             <AvatarImage src={meta?.peer.avatar_url ?? undefined} />
             <AvatarFallback>{peerName.slice(0, 1).toUpperCase()}</AvatarFallback>
           </Avatar>
@@ -129,7 +129,7 @@ export function ChatThreadHeader({
             <PeerCountryLine country={meta?.peer.country} className="mt-0.5" />
           </div>
           {meta?.track?.art ? (
-            <div className="relative size-10 shrink-0 overflow-hidden ring-1 ring-white/10">
+            <div className="relative size-10 shrink-0 overflow-hidden rounded-lg border border-[var(--hairline)]">
               <Image
                 src={meta.track.art}
                 alt=""

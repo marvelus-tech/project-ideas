@@ -6,7 +6,6 @@ import { toast } from "sonner";
 import { AppShellWithNav } from "@/components/app-shell";
 import { useAppSession } from "@/components/app-session-provider";
 import { MatchCard, type MatchCardData } from "@/components/match-card";
-import { Card, CardContent } from "@/components/ui/card";
 import { matchesListsEqual } from "@/lib/matches-client";
 
 export default function MatchesPage() {
@@ -64,17 +63,14 @@ export default function MatchesPage() {
   const showEmpty = !loading && matches.length === 0;
 
   return (
-    <AppShellWithNav title="Matches">
+    <AppShellWithNav title="Matches" meta="Suggestions">
       {loading ? (
-        <p className="text-sm text-muted-foreground">Loading…</p>
+        <p className="text-sync-label-tech text-[var(--text-muted)]">Loading</p>
       ) : showEmpty ? (
-        <Card className="glass-panel border-white/10 bg-transparent">
-          <CardContent className="py-10 text-center text-sm text-muted-foreground">
-            No active suggestions yet. If you both listened within 24 hours,
-            open Matches again later; the countdown starts from when your listens
-            overlapped.
-          </CardContent>
-        </Card>
+        <div className="sync-panel sync-rule-left rounded-lg px-4 py-10 text-sm leading-relaxed text-[var(--text-secondary)]">
+          No active suggestions yet. If you both listened within 24 hours, open Matches again
+          later; the countdown starts from when your listens overlapped.
+        </div>
       ) : (
         <ul className="space-y-4">
           {matches.map((match, i) => (

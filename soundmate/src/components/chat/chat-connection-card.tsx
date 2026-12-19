@@ -25,39 +25,34 @@ export function ChatConnectionCard({ connection: c }: { connection: ChatConnecti
     <Link
       href={`/chat/${c.id}`}
       className={cn(
-        "flex items-center gap-3 border border-white/10 bg-white/[0.03] px-3 py-3 transition hover:bg-white/[0.06]",
+        "flex items-center gap-3 px-4 py-3.5 transition-colors duration-150 ease-out",
+        "hover:bg-[var(--surface-raised)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--sync-core)]",
       )}
     >
-      <Avatar className="size-12 shrink-0 ring-1 ring-white/10">
+      <Avatar className="size-11 shrink-0 border border-[var(--hairline)]">
         <AvatarImage src={c.peer?.avatar_url ?? undefined} />
         <AvatarFallback>{name.slice(0, 1).toUpperCase()}</AvatarFallback>
       </Avatar>
       <div className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-semibold">{name}</span>
+        <span className="block truncate text-sync-label-ui font-semibold text-[var(--text-primary)]">
+          {name}
+        </span>
         {preview ? (
-          <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+          <span className="mt-0.5 block truncate text-xs text-[var(--text-secondary)]">
             {preview}
           </span>
         ) : c.track?.name ? (
-          <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+          <span className="mt-0.5 block truncate text-xs text-[var(--text-secondary)]">
             {c.track.name}
             {c.track.artist ? ` · ${c.track.artist}` : null}
           </span>
         ) : (
-          <span className="mt-0.5 block text-xs text-muted-foreground">
-            Tap to open thread
-          </span>
+          <span className="mt-0.5 block text-xs text-[var(--text-muted)]">Tap to open thread</span>
         )}
       </div>
       {c.track?.art ? (
-        <div className="relative size-11 shrink-0 overflow-hidden ring-1 ring-white/10">
-          <Image
-            src={c.track.art}
-            alt=""
-            fill
-            className="object-cover"
-            unoptimized
-          />
+        <div className="relative size-10 shrink-0 overflow-hidden rounded-lg border border-[var(--hairline)]">
+          <Image src={c.track.art} alt="" fill className="object-cover" unoptimized />
         </div>
       ) : null}
     </Link>
