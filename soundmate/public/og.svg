@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Syncdify">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0a0f0c"/>
+      <stop offset="100%" stop-color="#12181e"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#g)"/>
+  <g opacity="0.35" fill="none" stroke="#3dff9a" stroke-width="2">
+    <path d="M80 420 Q200 320 320 400 T560 380 T800 420 T1120 360"/>
+  </g>
+  <g fill="#3dff9a" opacity="0.55">
+    <rect x="120" y="280" width="12" height="120" rx="2"/>
+    <rect x="148" y="240" width="12" height="160" rx="2"/>
+    <rect x="176" y="300" width="12" height="100" rx="2"/>
+    <rect x="204" y="220" width="12" height="180" rx="2"/>
+    <rect x="232" y="260" width="12" height="140" rx="2"/>
+    <rect x="260" y="290" width="12" height="110" rx="2"/>
+    <rect x="288" y="250" width="12" height="150" rx="2"/>
+    <rect x="316" y="270" width="12" height="130" rx="2"/>
+  </g>
+  <text x="120" y="160" fill="#f5f5f5" font-family="system-ui, sans-serif" font-size="72" font-weight="600">Syncdify</text>
+  <text x="120" y="220" fill="#a8b0b8" font-family="system-ui, sans-serif" font-size="32">Match on music from the last 24 hours</text>
+</svg>
