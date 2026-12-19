@@ -2,6 +2,19 @@
 
 Real-time Spotify listening matches for the [Listen-Fam](https://github.com/marvelus-tech/project-ideas) project. Same track within the last **24 hours**, mutual opt-in chat, no feed and no in-app playback. Live at **syncdify.net** (legacy alias **samesies.wtf**).
 
+## Background visualizer (Butterchurn)
+
+Syncdify ships a Milkdrop-style **WebGL background** ([Butterchurn](https://github.com/jberg/butterchurn)) behind all pages.
+
+| Mode | Behavior |
+|------|----------|
+| **Ambient (default)** | Curated presets crossfade on a timer; motion comes from an inaudible synthetic audio graph (not your speakers). |
+| **Track-aware (logged in)** | When a current track is known, the app loads **Spotify Audio Features** (`energy`, `valence`, `tempo`, `danceability`) and maps them to preset choice and motion rates. This is **metadata-driven**, not FFT beat sync. |
+
+**Why not true Milkdrop sync?** Spotify embed / Web Playback does not expose a Web Audio analyser path we can legally tap for FFT in this app. See `plans/butterchurn-background.plan.md` in the Syncdify project store.
+
+**Performance:** visualizer code lazy-loads after idle; pauses when the tab is hidden; `prefers-reduced-motion` uses a static gradient. Presets live in `public/visualizer/presets/` (~6 KB total).
+
 ## Test in the wild (recommended)
 
 Syncdify is meant to run on **Vercel**, not on your laptop.

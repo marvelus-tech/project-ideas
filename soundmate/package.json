@@ -14,6 +14,7 @@
     "@daily-co/daily-js": "^0.95.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
+    "butterchurn": "^2.6.7",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "framer-motion": "^15.0.2",

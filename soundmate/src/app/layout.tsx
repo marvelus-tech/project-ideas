@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { DM_Sans, Syne } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
+import { VisualizerRootShell } from "@/components/visualizer/visualizer-root-shell";
 import "./globals.css";
 
 const syne = Syne({
@@ -45,7 +46,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <body className={`${syne.variable} ${dmSans.variable} font-sans antialiased`}>
-        <div className="ambient-grid min-h-dvh">{children}</div>
+        <VisualizerRootShell>{children}</VisualizerRootShell>
         <Toaster position="top-center" richColors />
       </body>
     </html>
