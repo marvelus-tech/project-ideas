@@ -7,6 +7,7 @@ import {
   FullscreenMenuOverlay,
   MenuTriggerButton,
 } from "@/components/fullscreen-menu-overlay";
+import { SocialConnectRail } from "@/components/social-connect-rail";
 
 const SPOTIFY_CONNECT = "/api/auth/spotify";
 
@@ -360,8 +361,17 @@ export function LandingPage() {
           <p className="mx-auto mt-3 max-w-md text-[var(--text-secondary)] lg:mx-0">
             The aux cord across time zones. Connect Spotify to start.
           </p>
+          <div className="mt-10 -mx-[max(1.25rem,env(safe-area-inset-left,0px))] sm:mx-0">
+            <Link
+              href={SPOTIFY_CONNECT}
+              className="sync-band-hover sync-link-underline flex flex-wrap items-center justify-between gap-3 px-[max(1.25rem,env(safe-area-inset-left,0px))] py-6 text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--sync-core)] sm:px-0"
+            >
+              <span className="text-display-md lowercase">connect spotify</span>
+              <span className="text-sync-label-tech text-[var(--text-muted)]">24h window →</span>
+            </Link>
+          </div>
           <motion.div
-            className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row lg:justify-start"
+            className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row lg:justify-start"
             {...reveal(!!reduceMotion)}
           >
             <ConnectCta className="w-full sm:w-auto" />
@@ -371,6 +381,7 @@ export function LandingPage() {
       </main>
 
       <footer className="relative overflow-hidden border-t border-[var(--hairline)]">
+        <SocialConnectRail />
         <div
           className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center select-none"
           aria-hidden

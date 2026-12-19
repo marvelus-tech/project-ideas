@@ -2,9 +2,10 @@
 
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
-import { useSyncExternalStore } from "react";
-import { useMarketingMenuOptional } from "@/components/marketing-menu-context";
+import { useVisualizerRouteProfile } from "@/components/visualizer/visualizer-route-context";
+import { resolveVisualizerRouteKey } from "@/lib/visualizer/route-profile";
 import { getVisualizerDeviceProfile } from "@/lib/visualizer/device-profile";
+import { useSyncExternalStore } from "react";
 
 const ButterchurnCanvas = dynamic(
   () =>
@@ -40,15 +41,10 @@ function StaticVisualizerFallback() {
 
 export function VisualizerBackdrop() {
   const pathname = usePathname();
-  const isLanding = pathname === "/";
-  const menuCtx = useMarketingMenuOptional();
-  const menuOpen = isLanding && (menuCtx?.open ?? false);
-  const isChatThread = /^\/chat\/[^/]+$/.test(pathname);
-  const isAppRoute =
-    pathname.startsWith("/home") ||
-    pathname.startsWith("/matches") ||
-    pathname.startsWith("/chat") ||
-    pathname.startsWith("/settings");
+  const routeKey = resolveVisualizerRouteKey(pathname);
+  const isLanding = routeKey === "landing";
+  const isMarketing = routeKey === "landing" || routeKey === "marketing";
+  const { canvasOpacity, pauseAnimation } = useVisualizerRouteProfile();
 
   const reducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
@@ -59,17 +55,7 @@ export function VisualizerBackdrop() {
   const profile =
     typeof window !== "undefined" ? getVisualizerDeviceProfile() : { enableWebGL: true };
 
-  const showWebGL = !reducedMotion && profile.enableWebGL;
-
-  const canvasOpacity = menuOpen
-    ? 0.06
-    : isLanding
-      ? 0.18
-      : isChatThread
-        ? 0.14
-        : isAppRoute
-          ? 0.22
-          : 0.28;
+  const showWebGL = !reducedMotion && profile.enableWebGL && !pauseAnimation;
 
   return (
     <div
@@ -83,7 +69,7 @@ export function VisualizerBackdrop() {
       <div
         className="absolute inset-0"
         style={{
-          background: isLanding
+          background: isMarketing
             ? `linear-gradient(
             180deg,
             oklch(0.06 0.01 145 / 0.88) 0%,

@@ -7,10 +7,12 @@ import { mapFeaturesToMood, type TrackAudioFeatures } from "@/lib/visualizer/moo
 import {
   ALL_PRESET_SLUGS,
   fetchPreset,
+  presetsInPool,
   shufflePresets,
   type PresetSlug,
 } from "@/lib/visualizer/presets";
 import { useTrackAudioFeatures } from "@/hooks/use-track-audio-features";
+import { useVisualizerRouteProfile } from "@/components/visualizer/visualizer-route-context";
 import { useVisualizerTrackId } from "@/components/visualizer/visualizer-track-context";
 
 const DEFAULT_BLEND_SEC = 4;
@@ -25,6 +27,12 @@ export function ButterchurnCanvas() {
   const moodRef = useRef<MoodController | null>(null);
   const trackId = useVisualizerTrackId();
   const { features } = useTrackAudioFeatures(trackId);
+  const { ambientPool, pauseAnimation } = useVisualizerRouteProfile();
+  const ambientPoolRef = useRef(ambientPool);
+  const pauseRef = useRef(pauseAnimation);
+
+  ambientPoolRef.current = ambientPool;
+  pauseRef.current = pauseAnimation;
 
   useEffect(() => {
     moodRef.current?.applyMood(features ?? null);
@@ -52,7 +60,7 @@ export function ButterchurnCanvas() {
     let lastMoodKey = "";
 
     const onVisibility = () => {
-      if (document.hidden) {
+      if (document.hidden || pauseRef.current) {
         if (raf) cancelAnimationFrame(raf);
         raf = 0;
         void audioCtx?.suspend();
@@ -107,14 +115,17 @@ export function ButterchurnCanvas() {
       } else {
         moodRotationMs = DEFAULT_ROTATION_MS;
         blendSec = DEFAULT_BLEND_SEC;
-        presetOrder = shufflePresets(ALL_PRESET_SLUGS);
+        const poolSlugs = presetsInPool(ambientPoolRef.current);
+        presetOrder = shufflePresets(
+          poolSlugs.length > 0 ? poolSlugs : ALL_PRESET_SLUGS,
+        );
         presetIndex = 0;
         ambient?.applyMood({
-          baseFrequencyHz: 72,
-          lfoRateHz: 0.12,
-          secondaryGain: 0.25,
+          baseFrequencyHz: ambientPoolRef.current === "energy" ? 88 : 72,
+          lfoRateHz: ambientPoolRef.current === "energy" ? 0.18 : 0.12,
+          secondaryGain: ambientPoolRef.current === "energy" ? 0.32 : 0.25,
         });
-        void loadNextPreset("waterfall");
+        void loadNextPreset(presetOrder[0] ?? "waterfall");
       }
       scheduleRotation();
     };
@@ -132,7 +143,7 @@ export function ButterchurnCanvas() {
     };
 
     const scheduleFrame = () => {
-      if (disposed || document.hidden) return;
+      if (disposed || document.hidden || pauseRef.current) return;
       raf = requestAnimationFrame((t) => {
         if (t - lastFrame >= frameInterval) {
           lastFrame = t;
@@ -194,6 +205,14 @@ export function ButterchurnCanvas() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (pauseAnimation) {
+      return;
+    }
+    moodRef.current?.applyMood(features ?? null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ambientPool, pauseAnimation]);
 
   return (
     <canvas
