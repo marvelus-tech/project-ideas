@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
+import { useMarketingMenuOptional } from "@/components/marketing-menu-context";
 import { getVisualizerDeviceProfile } from "@/lib/visualizer/device-profile";
 
 const ButterchurnCanvas = dynamic(
@@ -40,6 +41,8 @@ function StaticVisualizerFallback() {
 export function VisualizerBackdrop() {
   const pathname = usePathname();
   const isLanding = pathname === "/";
+  const menuCtx = useMarketingMenuOptional();
+  const menuOpen = isLanding && (menuCtx?.open ?? false);
   const isChatThread = /^\/chat\/[^/]+$/.test(pathname);
   const isAppRoute =
     pathname.startsWith("/home") ||
@@ -58,7 +61,15 @@ export function VisualizerBackdrop() {
 
   const showWebGL = !reducedMotion && profile.enableWebGL;
 
-  const canvasOpacity = isLanding ? 0.18 : isChatThread ? 0.14 : isAppRoute ? 0.22 : 0.28;
+  const canvasOpacity = menuOpen
+    ? 0.06
+    : isLanding
+      ? 0.18
+      : isChatThread
+        ? 0.14
+        : isAppRoute
+          ? 0.22
+          : 0.28;
 
   return (
     <div
