@@ -20,6 +20,7 @@ export async function GET() {
       active,
       created_at,
       match_suggestions (
+        track_id,
         track_name,
         artist_name,
         album_art_url
@@ -75,11 +76,13 @@ export async function GET() {
         c.user_a_id === profile.id ? c.user_b_id : c.user_a_id;
       const suggestion = c.match_suggestions as
         | {
+            track_id: string | null;
             track_name: string | null;
             artist_name: string | null;
             album_art_url: string | null;
           }
         | {
+            track_id: string | null;
             track_name: string | null;
             artist_name: string | null;
             album_art_url: string | null;
@@ -92,6 +95,7 @@ export async function GET() {
         peer: mapPeerForClient(peer),
         track: trackRow
           ? {
+              id: trackRow.track_id,
               name: trackRow.track_name,
               artist: trackRow.artist_name,
               art: trackRow.album_art_url,

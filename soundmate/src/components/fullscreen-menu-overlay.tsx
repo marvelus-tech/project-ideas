@@ -12,6 +12,7 @@ const menuLinks = [
   { index: "01", label: "How it works", href: "#how" },
   { index: "02", label: "FAQ", href: "#faq-heading" },
   { index: "03", label: "Privacy", href: "/privacy", external: false },
+  { index: "04", label: "Terms", href: "/terms", external: false },
 ] as const;
 
 const FOCUSABLE =

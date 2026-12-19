@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { ChevronLeft, MoreVertical, Video } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -11,6 +10,10 @@ import {
   PeerCountryLine,
   type PeerCountryUi,
 } from "@/components/peer-country-line";
+import {
+  AlbumArtSquare,
+  SpotifyTrackAttribution,
+} from "@/components/spotify/spotify-ui";
 import { cn } from "@/lib/utils";
 
 export type ChatThreadMeta = {
@@ -20,6 +23,7 @@ export type ChatThreadMeta = {
     country?: PeerCountryUi | null;
   };
   track?: {
+    id?: string | null;
     name: string | null;
     artist: string | null;
     art: string | null;
@@ -127,17 +131,12 @@ export function ChatThreadHeader({
               {listenLine}
             </p>
             <PeerCountryLine country={meta?.peer.country} className="mt-0.5" />
+            {meta?.track?.id ? (
+              <SpotifyTrackAttribution trackId={meta.track.id} className="mt-1" />
+            ) : null}
           </div>
           {meta?.track?.art ? (
-            <div className="relative size-10 shrink-0 overflow-hidden rounded-lg border border-[var(--hairline)]">
-              <Image
-                src={meta.track.art}
-                alt=""
-                fill
-                className="object-cover"
-                unoptimized
-              />
-            </div>
+            <AlbumArtSquare src={meta.track.art} sizeClass="size-10" />
           ) : null}
         </div>
       </header>

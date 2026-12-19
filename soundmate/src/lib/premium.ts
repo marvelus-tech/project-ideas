@@ -62,8 +62,7 @@ export async function resolvePremiumAccess(
 }
 
 export function stripeCheckoutConfigured(): boolean {
-  return Boolean(
-    process.env.STRIPE_SECRET_KEY &&
-      (process.env.STRIPE_PREMIUM_PRICE_ID || process.env.STRIPE_PRICE_ID),
-  );
+  const key = process.env.STRIPE_SECRET_KEY?.trim();
+  if (!key) return false;
+  return Boolean(process.env.STRIPE_PREMIUM_PRICE_ID || process.env.STRIPE_PRICE_ID);
 }

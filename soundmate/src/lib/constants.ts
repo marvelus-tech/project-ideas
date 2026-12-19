@@ -16,7 +16,6 @@ export const MATCH_WINDOW_HOURS = MATCH_WINDOW_MS / (60 * 60 * 1000);
 
 export const SPOTIFY_SCOPES = [
   "user-read-currently-playing",
-  "user-read-playback-state",
   "user-read-recently-played",
 ].join(" ");
 
