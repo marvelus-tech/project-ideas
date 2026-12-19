@@ -17,7 +17,7 @@ const steps = [
   },
   {
     title: "Match in the background",
-    body: "Close the app and keep living. Matching keeps working while you are offline.",
+    body: "Close the app. Keep living. Matches wait for you when you open Syncdify again.",
   },
   {
     title: "Open Matches",
@@ -41,7 +41,6 @@ const matchFeels = [
 ] as const;
 
 const trust = [
-  "Music-only matching. No dating mechanics.",
   "No exact location shown. Only worldwide mood overlap.",
   "You control when you reconnect or decline.",
   "Delete your data anytime in Settings.",
@@ -63,10 +62,6 @@ const faqs = [
   {
     q: "What does Syncdify read from Spotify?",
     a: "Recent play data: track IDs, names, artists, and timestamps for matching in the last 24 hours. Standard Spotify login scopes only.",
-  },
-  {
-    q: "Is this a dating app?",
-    a: "No. Syncdify is music-only mutual opt-in chat after a shared listening overlap. No feed, no romance framing.",
   },
   {
     q: "Is Syncdify free?",
@@ -139,12 +134,6 @@ export function LandingPage() {
               How it works
             </a>
             <Link
-              href="/privacy"
-              className="rounded-md px-2 py-1 text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]"
-            >
-              Privacy
-            </Link>
-            <Link
               href={SPOTIFY_CONNECT}
               className={cn(
                 buttonVariants({ size: "sm" }),
@@ -173,11 +162,8 @@ export function LandingPage() {
               hours, not a bio.
             </p>
 
-            <div className="mt-9 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:items-start lg:justify-start">
+            <div className="mt-9 flex justify-center lg:justify-start">
               <ConnectCta />
-              <p className="max-w-xs text-sm text-muted-foreground sm:text-left">
-                See who&apos;s on your wavelength from the last 24 hours.
-              </p>
             </div>
           </motion.div>
 
@@ -220,8 +206,7 @@ export function LandingPage() {
               ))}
             </div>
             <p className="mt-5 text-sm leading-relaxed text-muted-foreground">
-              Close the app. Keep living. Matches wait for you when you open
-              Syncdify again.
+              See who&apos;s on your wavelength from the last 24 hours.
             </p>
           </motion.div>
         </section>
@@ -291,9 +276,6 @@ export function LandingPage() {
               <Shield className="size-6 text-[var(--brand)]" aria-hidden />
               Trust and boundaries
             </h2>
-            <p className="mx-auto mt-3 max-w-md text-center text-sm text-muted-foreground">
-              A dating-free zone. Music overlap only.
-            </p>
             <ul className="mx-auto mt-8 max-w-xl space-y-3 text-sm leading-relaxed text-muted-foreground">
               {trust.map((line) => (
                 <li key={line} className="flex gap-3">
@@ -305,14 +287,6 @@ export function LandingPage() {
                 </li>
               ))}
             </ul>
-            <div className="mt-6 text-center">
-              <Link
-                href="/privacy"
-                className="text-sm font-medium text-[var(--brand)] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--brand)]"
-              >
-                Read the privacy policy
-              </Link>
-            </div>
           </div>
         </section>
 
@@ -372,31 +346,17 @@ export function LandingPage() {
         </section>
       </main>
 
-      <footer className="border-t border-white/10 py-10">
-        <div className="mx-auto flex max-w-5xl flex-col items-center gap-3 px-5 text-center text-sm text-muted-foreground sm:px-8">
-          <p>
-            © {new Date().getFullYear()} Syncdify ·{" "}
-            <a
-              href="https://syncdify.net"
-              className="underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]"
-            >
-              syncdify.net
-            </a>
-          </p>
-          <div className="flex flex-wrap justify-center gap-4">
+      <footer className="border-t border-white/10 py-6">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-x-4 gap-y-2 px-5 text-sm text-muted-foreground sm:justify-between sm:px-8">
+          <p className="shrink-0">© {new Date().getFullYear()} Syncdify</p>
+          <nav aria-label="Footer" className="flex shrink-0 items-center gap-4">
             <Link
               href="/privacy"
               className="underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]"
             >
               Privacy
             </Link>
-            <Link
-              href={SPOTIFY_CONNECT}
-              className="underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]"
-            >
-              Connect Spotify
-            </Link>
-          </div>
+          </nav>
         </div>
       </footer>
     </div>
