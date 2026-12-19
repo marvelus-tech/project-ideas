@@ -4,7 +4,7 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { ArrowRight, Globe2, Radio, Shield } from "lucide-react";
+import { ArrowRight, Radio, Shield } from "lucide-react";
 
 const SPOTIFY_CONNECT = "/api/auth/spotify";
 
@@ -146,15 +146,10 @@ export function LandingPage() {
         </div>
       </motion.header>
 
-      <main id="main" className="mx-auto max-w-5xl px-5 pb-20 pt-10 sm:px-8 sm:pt-14">
+      <main id="main" className="mx-auto max-w-5xl px-5 pb-20 pt-12 sm:px-8 sm:pt-16">
         <section className="grid gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:gap-16">
           <motion.div className="text-center lg:text-left" {...fadeUp(!!reduceMotion, 0.04)}>
-            <p className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-sm text-muted-foreground">
-              <Globe2 className="size-4 text-[var(--brand)]" aria-hidden />
-              Worldwide, 24 hour mood window
-            </p>
-
-            <h1 className="font-heading mt-6 text-balance text-4xl font-semibold leading-[1.06] tracking-tight sm:text-5xl lg:text-[3.25rem]">
+            <h1 className="font-heading text-balance text-4xl font-semibold leading-[1.06] tracking-tight sm:text-5xl lg:text-[3.25rem]">
               Someone across the world is on your wavelength.
             </h1>
             <p className="mx-auto mt-5 max-w-xl text-pretty text-lg leading-relaxed text-muted-foreground lg:mx-0">
