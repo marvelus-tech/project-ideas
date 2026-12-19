@@ -3,6 +3,10 @@
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import {
+  FullscreenMenuOverlay,
+  MenuTriggerButton,
+} from "@/components/fullscreen-menu-overlay";
 import { Plus } from "lucide-react";
 import { useId, useState } from "react";
 
@@ -205,6 +209,7 @@ export function LandingPage() {
 
   return (
     <div className="relative min-h-dvh">
+      <FullscreenMenuOverlay />
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[var(--text-primary)] focus:px-4 focus:py-2 focus:text-[var(--surface-void)]"
@@ -221,24 +226,13 @@ export function LandingPage() {
             syncdify
           </Link>
           <nav
-            className="flex items-center gap-4 text-sync-label-ui sm:gap-6"
+            className="flex items-center gap-4 text-sync-label-ui sm:gap-5"
             aria-label="Primary"
           >
-            <a
-              href="#how"
-              className="sync-link-underline hidden text-[var(--text-secondary)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--sync-core)] sm:inline"
-            >
-              How it works
-            </a>
-            <Link
-              href="/privacy"
-              className="sync-link-underline hidden text-[var(--text-secondary)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--sync-core)] sm:inline"
-            >
-              Privacy
-            </Link>
             <Link href={SPOTIFY_CONNECT} className="sync-cta-filled h-9 px-4 text-sm">
               Connect
             </Link>
+            <MenuTriggerButton />
           </nav>
         </div>
       </header>
