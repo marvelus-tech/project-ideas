@@ -7,8 +7,6 @@ import {
   FullscreenMenuOverlay,
   MenuTriggerButton,
 } from "@/components/fullscreen-menu-overlay";
-import { Plus } from "lucide-react";
-import { useId, useState } from "react";
 
 const SPOTIFY_CONNECT = "/api/auth/spotify";
 
@@ -163,41 +161,15 @@ function IndexRow({
   );
 }
 
-function FaqItem({ index, q, a }: { index: string; q: string; a: string }) {
-  const [open, setOpen] = useState(false);
-  const panelId = useId();
-
+function FaqItem({ q, a }: { q: string; a: string }) {
   return (
-    <div className="border-b border-[var(--hairline)]">
-      <button
-        type="button"
-        className="flex w-full items-start gap-4 py-5 text-left focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--sync-core)]"
-        aria-expanded={open}
-        aria-controls={panelId}
-        onClick={() => setOpen((v) => !v)}
-      >
-        <span className="font-mono text-sync-label-tech mt-0.5 text-[var(--text-secondary)]">
-          {index}
-        </span>
-        <span className="flex min-w-0 flex-1 items-center justify-between gap-4">
-          <span className="text-sync-label-ui">{q}</span>
-          <Plus
-            className={cn(
-              "size-4 shrink-0 text-[var(--text-muted)] transition-transform duration-200 ease-out",
-              open && "rotate-45",
-            )}
-            aria-hidden
-          />
-        </span>
-      </button>
-      <div
-        id={panelId}
-        hidden={!open}
-        className="pb-5 pl-[calc(3.5rem+1rem)] text-sm leading-relaxed text-[var(--text-secondary)] sm:pl-[calc(3.5rem+2rem)]"
-      >
-        {a}
-      </div>
-    </div>
+    <details className="sync-faq group">
+      <summary className="text-left focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--sync-core)]">
+        <span className="text-sync-label-ui min-w-0 flex-1">{q}</span>
+        <span className="sync-faq-icon" aria-hidden />
+      </summary>
+      <p className="sync-faq-body max-w-[38ch] text-pretty">{a}</p>
+    </details>
   );
 }
 
@@ -315,21 +287,25 @@ export function LandingPage() {
 
         <section className="sync-section-gap" aria-labelledby="match-feels-heading">
           <SectionHeader title="What a match feels like" kicker="Overlap" id="match-feels-heading" />
-          <div className="mt-8 grid gap-4 lg:grid-cols-12">
-            <article className="border border-[var(--hairline)] p-6 lg:col-span-7 lg:p-8">
-              <p className="text-sync-title">{featured.title}</p>
-              <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
+          <div className="sync-match-strip mt-8">
+            <article className="sync-match-featured py-8 pl-5 sm:py-10 sm:pl-8">
+              <p className="text-sync-label-tech text-[var(--text-muted)]">Strongest signal</p>
+              <p className="text-display-md mt-3 text-balance">{featured.title}</p>
+              <p className="mt-4 max-w-[38ch] text-pretty text-sm leading-relaxed text-[var(--text-secondary)]">
                 {featured.detail}
               </p>
             </article>
-            <div className="grid gap-4 lg:col-span-5">
-              {secondary.map((item) => (
+            <div className="grid sm:grid-cols-2 sm:divide-x sm:divide-[var(--hairline)]">
+              {secondary.map((item, i) => (
                 <article
                   key={item.title}
-                  className="border border-[var(--hairline)] p-5 sm:p-6"
+                  className={cn(
+                    "py-6 pl-5 sm:py-8 sm:pl-8",
+                    i === 0 && "border-b border-[var(--hairline)] sm:border-b-0",
+                  )}
                 >
                   <p className="text-sync-title">{item.title}</p>
-                  <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                  <p className="mt-2 max-w-[32ch] text-pretty text-sm leading-relaxed text-[var(--text-secondary)]">
                     {item.detail}
                   </p>
                 </article>
@@ -353,11 +329,16 @@ export function LandingPage() {
 
         <section className="sync-section-gap" aria-labelledby="audience-heading">
           <SectionHeader title="Who it&apos;s for" kicker="Listeners" id="audience-heading" />
-          <div className="mt-6 -mx-[max(1.25rem,env(safe-area-inset-left,0px))] flex gap-3 overflow-x-auto px-[max(1.25rem,env(safe-area-inset-left,0px))] pb-2 [scrollbar-width:thin] sm:mx-0 sm:px-0">
+          <div
+            className="sync-audience-scroll mt-6 -mx-[max(1.25rem,env(safe-area-inset-left,0px))] flex gap-2.5 overflow-x-auto px-[max(1.25rem,env(safe-area-inset-left,0px))] pb-2 [scrollbar-width:thin] sm:mx-0 sm:gap-3 sm:px-0"
+            role="list"
+            aria-label="Listener profiles"
+          >
             {audiences.map((label) => (
               <span
                 key={label}
-                className="shrink-0 border border-[var(--hairline)] px-4 py-3 text-sm text-[var(--text-secondary)]"
+                role="listitem"
+                className="sync-audience-chip text-sync-label-ui shrink-0 rounded-sm px-4 py-3"
               >
                 {label}
               </span>
@@ -367,14 +348,9 @@ export function LandingPage() {
 
         <section className="sync-section-gap" aria-labelledby="faq-heading">
           <SectionHeader title="FAQ" kicker="Help" id="faq-heading" />
-          <div className="mt-6 max-w-[42rem]">
-            {faqs.map((item, i) => (
-              <FaqItem
-                key={item.q}
-                index={String(i + 1).padStart(2, "0")}
-                q={item.q}
-                a={item.a}
-              />
+          <div className="mt-6 max-w-[42rem] border-t border-[var(--hairline)]">
+            {faqs.map((item) => (
+              <FaqItem key={item.q} q={item.q} a={item.a} />
             ))}
           </div>
         </section>
