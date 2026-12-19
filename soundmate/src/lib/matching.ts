@@ -8,6 +8,17 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { normalizeSpotifyTrackId } from "@/lib/track-id";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
+/** Deletes listening_events past expires_at; run on ingest and cron. */
+export async function purgeExpiredListeningEvents(supabase: SupabaseClient) {
+  const now = new Date().toISOString();
+  await supabase.from("listening_events").delete().lt("expires_at", now);
+}
+
+export async function cleanupListeningAndMatches(supabase: SupabaseClient) {
+  await purgeExpiredListeningEvents(supabase);
+  await expireStaleMatchSuggestions(supabase);
+}
+
 export async function expireStaleMatchSuggestions(supabase: SupabaseClient) {
   const now = new Date().toISOString();
   await supabase
@@ -101,10 +112,7 @@ export async function ingestListeningEvent(
   });
   if (insertError) throw insertError;
 
-  await supabase
-    .from("listening_events")
-    .delete()
-    .lt("expires_at", new Date().toISOString());
+  await purgeExpiredListeningEvents(supabase);
 
   return findAndCreateMatches(supabase, userId, {
     ...snapshot,

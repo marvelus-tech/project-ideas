@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 import { createAmbientAudioDriver } from "@/lib/visualizer/ambient-audio";
 import { getVisualizerDeviceProfile } from "@/lib/visualizer/device-profile";
-import { mapFeaturesToMood, type TrackAudioFeatures } from "@/lib/visualizer/mood";
 import {
   ALL_PRESET_SLUGS,
   fetchPreset,
@@ -11,32 +10,24 @@ import {
   shufflePresets,
   type PresetSlug,
 } from "@/lib/visualizer/presets";
-import { useTrackAudioFeatures } from "@/hooks/use-track-audio-features";
 import { useVisualizerRouteProfile } from "@/components/visualizer/visualizer-route-context";
-import { useVisualizerTrackId } from "@/components/visualizer/visualizer-track-context";
 
 const DEFAULT_BLEND_SEC = 4;
 const DEFAULT_ROTATION_MS = 75_000;
 
 type MoodController = {
-  applyMood: (features: TrackAudioFeatures | null) => void;
+  applyAmbient: () => void;
 };
 
 export function ButterchurnCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const moodRef = useRef<MoodController | null>(null);
-  const trackId = useVisualizerTrackId();
-  const { features } = useTrackAudioFeatures(trackId);
   const { ambientPool, pauseAnimation } = useVisualizerRouteProfile();
   const ambientPoolRef = useRef(ambientPool);
   const pauseRef = useRef(pauseAnimation);
 
   ambientPoolRef.current = ambientPool;
   pauseRef.current = pauseAnimation;
-
-  useEffect(() => {
-    moodRef.current?.applyMood(features ?? null);
-  }, [features, trackId]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -57,7 +48,6 @@ export function ButterchurnCanvas() {
     let blendSec = DEFAULT_BLEND_SEC;
     let lastFrame = 0;
     const frameInterval = 1000 / profile.targetFps;
-    let lastMoodKey = "";
 
     const onVisibility = () => {
       if (document.hidden || pauseRef.current) {
@@ -93,44 +83,24 @@ export function ButterchurnCanvas() {
       }, jitter);
     };
 
-    const applyMood = (f: TrackAudioFeatures | null) => {
-      const moodKey = f
-        ? `${f.energy.toFixed(2)}-${f.valence.toFixed(2)}-${f.tempo}`
-        : "ambient";
-      if (moodKey === lastMoodKey && f) return;
-      lastMoodKey = moodKey;
-
-      if (f) {
-        const mood = mapFeaturesToMood(f);
-        moodRotationMs = mood.rotationIntervalMs;
-        blendSec = mood.blendTimeSec;
-        ambient?.applyMood({
-          baseFrequencyHz: mood.baseFrequencyHz,
-          lfoRateHz: mood.lfoRateHz,
-          secondaryGain: mood.secondaryGain,
-        });
-        presetOrder = shufflePresets(ALL_PRESET_SLUGS, mood.preferredSlug.length * 997);
-        presetIndex = 0;
-        void loadNextPreset(mood.preferredSlug);
-      } else {
-        moodRotationMs = DEFAULT_ROTATION_MS;
-        blendSec = DEFAULT_BLEND_SEC;
-        const poolSlugs = presetsInPool(ambientPoolRef.current);
-        presetOrder = shufflePresets(
-          poolSlugs.length > 0 ? poolSlugs : ALL_PRESET_SLUGS,
-        );
-        presetIndex = 0;
-        ambient?.applyMood({
-          baseFrequencyHz: ambientPoolRef.current === "energy" ? 88 : 72,
-          lfoRateHz: ambientPoolRef.current === "energy" ? 0.18 : 0.12,
-          secondaryGain: ambientPoolRef.current === "energy" ? 0.32 : 0.25,
-        });
-        void loadNextPreset(presetOrder[0] ?? "waterfall");
-      }
+    const applyAmbient = () => {
+      moodRotationMs = DEFAULT_ROTATION_MS;
+      blendSec = DEFAULT_BLEND_SEC;
+      const poolSlugs = presetsInPool(ambientPoolRef.current);
+      presetOrder = shufflePresets(
+        poolSlugs.length > 0 ? poolSlugs : ALL_PRESET_SLUGS,
+      );
+      presetIndex = 0;
+      ambient?.applyMood({
+        baseFrequencyHz: ambientPoolRef.current === "energy" ? 88 : 72,
+        lfoRateHz: ambientPoolRef.current === "energy" ? 0.18 : 0.12,
+        secondaryGain: ambientPoolRef.current === "energy" ? 0.32 : 0.25,
+      });
+      void loadNextPreset(presetOrder[0] ?? "waterfall");
       scheduleRotation();
     };
 
-    moodRef.current = { applyMood };
+    moodRef.current = { applyAmbient };
 
     const resize = () => {
       if (!visualizer || !canvas) return;
@@ -173,8 +143,7 @@ export function ButterchurnCanvas() {
       visualizer.connectAudio(ambient.analyser);
 
       resize();
-      lastMoodKey = "";
-      applyMood(features ?? null);
+      applyAmbient();
       scheduleFrame();
 
       window.addEventListener("resize", resize);
@@ -207,11 +176,8 @@ export function ButterchurnCanvas() {
   }, []);
 
   useEffect(() => {
-    if (pauseAnimation) {
-      return;
-    }
-    moodRef.current?.applyMood(features ?? null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (pauseAnimation) return;
+    moodRef.current?.applyAmbient();
   }, [ambientPool, pauseAnimation]);
 
   return (
