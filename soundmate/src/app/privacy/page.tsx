@@ -1,7 +1,13 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "Privacy",
+  description:
+    "How Syncdify uses Spotify listening data, chat storage, and your choices to delete or disconnect.",
+  alternates: {
+    canonical: "https://syncdify.net/privacy",
+  },
 };
 
 export default function PrivacyPage() {

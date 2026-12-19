@@ -15,8 +15,8 @@ const dmSans = DM_Sans({
 
 export const metadata: Metadata = {
   title: {
-    default: "Syncdify — Match on music from the last 24 hours",
-    template: "%s · Syncdify",
+    default: "Syncdify | Match on music from the last 24 hours",
+    template: "%s | Syncdify",
   },
   description:
     "Connect Spotify and find people worldwide who shared your listening mood in the last 24 hours. Async matches, no live rooms.",
