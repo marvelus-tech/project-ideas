@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { ChatComposer } from "@/components/chat/chat-composer";
+import { ConnectionListeningPanel } from "@/components/chat/connection-listening-panel";
 import {
   ChatMessageList,
   type ChatMessage,
@@ -17,12 +18,16 @@ import { useConnectionRealtime } from "@/hooks/use-connection-realtime";
 export default function ChatThreadPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const connectionId = params.id;
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [meta, setMeta] = useState<ChatThreadMeta | null>(null);
   const [selfId, setSelfId] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
   const [ending, setEnding] = useState(false);
+  const [panelOpen, setPanelOpen] = useState(false);
+  const [composerPrefill, setComposerPrefill] = useState<string | null>(null);
+  const listeningTriggerRef = useRef<HTMLElement | null>(null);
 
   const appendMessage = useCallback((m: ChatMessage) => {
     setMessages((prev) =>
@@ -67,6 +72,37 @@ export default function ChatThreadPage() {
       cancelled = true;
     };
   }, [connectionId, router]);
+
+  useEffect(() => {
+    if (searchParams.get("panel") === "listening" && ready) {
+      setPanelOpen(true);
+    }
+  }, [searchParams, ready]);
+
+  useEffect(() => {
+    function onOpen(e: Event) {
+      const detail = (e as CustomEvent<{ connectionId: string }>).detail;
+      if (detail?.connectionId === connectionId) {
+        setPanelOpen(true);
+      }
+    }
+    window.addEventListener("syncdify:open-listening-panel", onOpen);
+    return () =>
+      window.removeEventListener("syncdify:open-listening-panel", onOpen);
+  }, [connectionId]);
+
+  const closePanel = useCallback(() => {
+    setPanelOpen(false);
+    if (searchParams.get("panel") === "listening") {
+      router.replace(`/chat/${connectionId}`, { scroll: false });
+    }
+    listeningTriggerRef.current?.focus();
+  }, [connectionId, router, searchParams]);
+
+  const openPanel = useCallback(() => {
+    listeningTriggerRef.current = document.activeElement as HTMLElement;
+    setPanelOpen(true);
+  }, []);
 
   const sendMessage = useCallback(
     async (body: string): Promise<boolean> => {
@@ -122,6 +158,7 @@ export default function ChatThreadPage() {
   }, [connectionId, router]);
 
   const chatActive = meta?.active !== false;
+  const peerName = meta?.peer.display_name ?? "Connection";
 
   return (
     <div className="mx-auto flex h-dvh max-w-lg flex-col bg-transparent">
@@ -130,6 +167,8 @@ export default function ChatThreadPage() {
         connectionId={connectionId}
         ending={ending}
         onEndConnection={endConnection}
+        listeningFeedOpen={panelOpen}
+        onOpenListeningFeed={chatActive ? openPanel : undefined}
       />
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3">
         {ready ? (
@@ -140,12 +179,12 @@ export default function ChatThreadPage() {
           </p>
         )}
       </div>
-      <div
-        className="shrink-0 border-t border-[var(--hairline)] bg-[var(--surface-void)]/95 pb-[calc(var(--bottom-nav-bar)+env(safe-area-inset-bottom,0px)+0.25rem)]"
-      >
+      <div className="shrink-0 border-t border-[var(--hairline)] bg-[var(--surface-void)]/95 pb-[calc(var(--bottom-nav-bar)+env(safe-area-inset-bottom,0px)+0.25rem)]">
         <ChatComposer
           disabled={!chatActive || !ready}
           onSend={sendMessage}
+          prefill={composerPrefill}
+          onPrefillConsumed={() => setComposerPrefill(null)}
           placeholder={
             chatActive
               ? "Message about this shared listen…"
@@ -153,6 +192,19 @@ export default function ChatThreadPage() {
           }
         />
       </div>
+      <ConnectionListeningPanel
+        open={panelOpen}
+        connectionId={connectionId}
+        peerName={peerName}
+        peerAvatarUrl={meta?.peer.avatar_url}
+        peerCountry={meta?.peer.country}
+        connectionActive={chatActive}
+        onClose={closePanel}
+        onMention={(text) => {
+          setComposerPrefill(text);
+          closePanel();
+        }}
+      />
     </div>
   );
 }

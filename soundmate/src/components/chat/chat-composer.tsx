@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -8,15 +8,27 @@ type ChatComposerProps = {
   disabled?: boolean;
   onSend: (body: string) => Promise<boolean>;
   placeholder?: string;
+  prefill?: string | null;
+  onPrefillConsumed?: () => void;
 };
 
 export function ChatComposer({
   disabled,
   onSend,
   placeholder = "Message…",
+  prefill,
+  onPrefillConsumed,
 }: ChatComposerProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [sending, setSending] = useState(false);
+
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el || !prefill) return;
+    el.value = prefill;
+    el.focus();
+    onPrefillConsumed?.();
+  }, [prefill, onPrefillConsumed]);
 
   async function submit(e: FormEvent) {
     e.preventDefault();

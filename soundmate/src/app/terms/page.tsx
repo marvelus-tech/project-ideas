@@ -38,6 +38,12 @@ export default function TermsPage() {
         current plays) to suggest matches with other listeners in a 24-hour window. We do not stream
         or host music. Playback stays in Spotify.
       </p>
+      <p>
+        Optional connection listening feed: if you explicitly opt in, your mutually connected
+        listeners may view tracks Syncdify captured from your Spotify plays in the past 24 hours.
+        You can withdraw that consent anytime under Settings. There is no paid tier for this
+        feature.
+      </p>
 
       <h2 className="text-base font-semibold text-foreground">
         Spotify Platform Rules (Section V.11)

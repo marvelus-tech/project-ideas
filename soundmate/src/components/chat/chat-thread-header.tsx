@@ -36,11 +36,15 @@ export function ChatThreadHeader({
   connectionId,
   ending,
   onEndConnection,
+  listeningFeedOpen,
+  onOpenListeningFeed,
 }: {
   meta: ChatThreadMeta | null;
   connectionId: string;
   ending?: boolean;
   onEndConnection: () => Promise<boolean>;
+  listeningFeedOpen?: boolean;
+  onOpenListeningFeed?: () => void;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -120,23 +124,49 @@ export function ChatThreadHeader({
             </div>
           ) : null}
         </div>
-        <div className="mt-2 flex items-center gap-3">
-          <Avatar className="size-10 shrink-0 border border-[var(--hairline)]">
-            <AvatarImage src={meta?.peer.avatar_url ?? undefined} />
-            <AvatarFallback>{peerName.slice(0, 1).toUpperCase()}</AvatarFallback>
-          </Avatar>
-          <div className="min-w-0 flex-1">
-            <h1 className="truncate text-base font-semibold">{peerName}</h1>
-            <p className={cn("truncate text-xs text-muted-foreground")}>
-              {listenLine}
-            </p>
-            <PeerCountryLine country={meta?.peer.country} className="mt-0.5" />
-            {meta?.track?.id ? (
-              <SpotifyTrackAttribution trackId={meta.track.id} className="mt-1" />
-            ) : null}
-          </div>
+        <div className="mt-2 flex items-start gap-3">
+          <button
+            type="button"
+            className={cn(
+              "flex min-w-0 flex-1 items-start gap-3 rounded-lg text-left transition-colors",
+              canEnd && onOpenListeningFeed
+                ? "hover:bg-[var(--surface-raised)]/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sync-core)]"
+                : "cursor-default",
+            )}
+            aria-haspopup="dialog"
+            aria-expanded={listeningFeedOpen ?? false}
+            aria-label={`See what ${peerName} listened to in the past 24 hours`}
+            disabled={!canEnd || !onOpenListeningFeed}
+            onClick={() => onOpenListeningFeed?.()}
+          >
+            <Avatar className="size-10 shrink-0 border border-[var(--hairline)]">
+              <AvatarImage src={meta?.peer.avatar_url ?? undefined} />
+              <AvatarFallback>
+                {peerName.slice(0, 1).toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="truncate text-base font-semibold">{peerName}</h1>
+                {canEnd && onOpenListeningFeed ? (
+                  <span className="text-xs text-[var(--sync-core)]">
+                    Last 24h
+                  </span>
+                ) : null}
+              </div>
+            </div>
+          </button>
           {meta?.track?.art ? (
             <AlbumArtSquare src={meta.track.art} sizeClass="size-10" />
+          ) : null}
+        </div>
+        <div className="mt-1 pl-[52px]">
+          <p className={cn("truncate text-xs text-muted-foreground")}>
+            {listenLine}
+          </p>
+          <PeerCountryLine country={meta?.peer.country} className="mt-0.5" />
+          {meta?.track?.id ? (
+            <SpotifyTrackAttribution trackId={meta.track.id} className="mt-1" />
           ) : null}
         </div>
       </header>

@@ -71,7 +71,8 @@ export function SpotifyConnectAgreement({ className }: { className?: string }) {
       <Link href="/privacy" className="text-[var(--brand)] hover:underline">
         Privacy Policy
       </Link>
-      .
+      . You&apos;ll choose whether connections can see your last 24 hours of
+      listening.
     </p>
   );
 }

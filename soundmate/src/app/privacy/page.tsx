@@ -64,6 +64,13 @@ export default function PrivacyPage() {
         shared track context in chat. We do not sell personal information or use listening history
         for third-party advertising profiles.
       </p>
+      <p>
+        If you opt in under Settings (or at sign-up), we may show your captured Spotify plays from
+        the <strong>past 24 hours</strong> to people you have an{" "}
+        <strong>active mutual connection</strong> with on Syncdify. Sharing is off until you
+        explicitly turn it on. Connections cannot see your feed when sharing is off, when you pause
+        matching, or after a connection ends.
+      </p>
 
       <h2 className="text-base font-semibold text-foreground">Retention</h2>
       <ul className="list-disc space-y-2 pl-5">
@@ -100,6 +107,10 @@ export default function PrivacyPage() {
       <h2 className="text-base font-semibold text-foreground">Your choices</h2>
       <ul className="list-disc space-y-2 pl-5">
         <li>Toggle matching off in the app to stop new listening ingestion and delete your events.</li>
+        <li>
+          Turn off &quot;Share my last 24 hours with my connections&quot; under Settings at any time
+          to stop showing your recent plays to connections.
+        </li>
         <li>Disconnect Spotify or delete your account under Settings.</li>
         <li>Control whether your country label appears on match cards.</li>
       </ul>
