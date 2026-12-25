@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ProfileAvatarUpload } from "@/components/profile-avatar-upload";
 import { Switch } from "@/components/ui/switch";
+import { OwnListeningPreview } from "@/components/settings/own-listening-preview";
 import { countryFlagEmoji, listCountryOptions } from "@/lib/countries";
 
 export default function SettingsPage() {
@@ -22,6 +23,8 @@ export default function SettingsPage() {
   const [countryAutomatic, setCountryAutomatic] = useState(true);
   const [countryCode, setCountryCode] = useState("");
   const [showCountryOnMatches, setShowCountryOnMatches] = useState(true);
+  const [share24hFeed, setShare24hFeed] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
   const [countryOptions] = useState(() => listCountryOptions());
 
   useEffect(() => {
@@ -40,7 +43,27 @@ export default function SettingsPage() {
           setShowCountryOnMatches(data.profile.showCountryOnMatches !== false);
         }
       });
+    fetch("/api/profile/listening-sharing")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data) setShare24hFeed(Boolean(data.share24hFeed));
+      });
   }, []);
+
+  async function setSharing(enabled: boolean) {
+    setShare24hFeed(enabled);
+    const res = await fetch("/api/profile/listening-sharing", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ share: enabled }),
+    });
+    if (!res.ok) {
+      setShare24hFeed(!enabled);
+      toast.error("Could not update sharing");
+    } else {
+      toast.success(enabled ? "Sharing turned on" : "Sharing turned off");
+    }
+  }
 
   async function saveProfile() {
     const res = await fetch("/api/profile", {
@@ -203,7 +226,45 @@ export default function SettingsPage() {
           </button>
         </SettingsSection>
 
-        <SettingsSection label="Spotify" index="04">
+        <SettingsSection label="Connections and sharing" index="04">
+          <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+            People you&apos;re mutually connected with can see the tracks you
+            played on Spotify in the past 24 hours when you choose to share.
+          </p>
+          <div className="flex items-center justify-between gap-3 border-b border-[var(--hairline)] py-3">
+            <Label
+              htmlFor="share-24h"
+              className="max-w-[70%] text-sync-label-ui font-normal leading-snug"
+            >
+              Share my last 24 hours with my connections
+            </Label>
+            <Switch
+              id="share-24h"
+              checked={share24hFeed}
+              onCheckedChange={(v) => void setSharing(v)}
+              className="data-checked:bg-[var(--sync-core)]"
+            />
+          </div>
+          <p className="text-xs leading-relaxed text-[var(--text-muted)]">
+            Turn this off anytime. Only active mutual connections can open your
+            feed, and only for plays Syncdify captured in the rolling 24-hour
+            window.
+          </p>
+          <details
+            className="mt-2 rounded-lg border border-[var(--hairline)] bg-[var(--surface-raised)] p-3"
+            open={previewOpen}
+            onToggle={(e) =>
+              setPreviewOpen((e.target as HTMLDetailsElement).open)
+            }
+          >
+            <summary className="cursor-pointer text-sm font-medium text-[var(--text-primary)]">
+              See what your connections see
+            </summary>
+            <OwnListeningPreview />
+          </details>
+        </SettingsSection>
+
+        <SettingsSection label="Spotify" index="05">
           <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
             {hasSpotify
               ? "Connected. Tokens refresh on the server when you poll playback."
@@ -237,7 +298,7 @@ export default function SettingsPage() {
           )}
         </SettingsSection>
 
-        <SettingsSection label="Delete account" index="05">
+        <SettingsSection label="Delete account" index="06">
           <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
             Removes your profile, listening events, matches, and chats. This cannot be undone.
           </p>
