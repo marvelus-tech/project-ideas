@@ -7,6 +7,7 @@ import {
   FullscreenMenuOverlay,
   MenuTriggerButton,
 } from "@/components/fullscreen-menu-overlay";
+import { FeedbackLink } from "@/components/feedback/feedback-link";
 import { SocialConnectRail } from "@/components/social-connect-rail";
 import {
   SpotifyConnectAgreement,
@@ -460,6 +461,12 @@ export function LandingPage() {
                     >
                       Terms
                     </Link>
+                  </li>
+                  <li>
+                    <FeedbackLink
+                      className="block py-2 text-left text-[var(--text-secondary)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--sync-core)]"
+                      tags={{ pageLabel: "Landing", pagePath: "/" }}
+                    />
                   </li>
                 </ul>
               </div>

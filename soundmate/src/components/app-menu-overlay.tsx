@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useAppMenu } from "@/components/app-menu-context";
+import { FeedbackLink } from "@/components/feedback/feedback-link";
 import { PUBLIC_FAQ_URL } from "@/lib/site.config";
 import { useCallback, useEffect, useId, useRef } from "react";
 
@@ -199,13 +200,27 @@ export function AppMenuOverlay() {
                     </li>
                   ))}
                   <li className="border-b border-[var(--hairline)]">
+                    <FeedbackLink
+                      className="sync-link-underline group flex w-full items-center gap-6 py-5 text-left focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--sync-core)]"
+                      tags={{ pageLabel: "App menu", pagePath: "/home" }}
+                      onActivate={close}
+                    >
+                      <span className="font-mono text-sync-label-tech w-8 text-[var(--text-secondary)]">
+                        05
+                      </span>
+                      <span className="text-sync-title text-[var(--text-primary)] group-hover:text-[var(--sync-signal)]">
+                        Feedback
+                      </span>
+                    </FeedbackLink>
+                  </li>
+                  <li className="border-b border-[var(--hairline)]">
                     <button
                       type="button"
                       className="sync-link-underline group flex w-full items-center gap-6 py-5 text-left focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--sync-core)]"
                       onClick={() => void disconnect()}
                     >
                       <span className="font-mono text-sync-label-tech w-8 text-[var(--text-secondary)]">
-                        05
+                        06
                       </span>
                       <span className="text-sync-title text-[var(--text-primary)] group-hover:text-[var(--sync-signal)]">
                         Sign out and disconnect

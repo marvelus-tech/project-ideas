@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AppFooter } from "@/components/feedback/app-footer";
 import { AppMenuTriggerButton } from "@/components/app-menu-overlay";
 
 export function AppShell({
@@ -31,7 +32,10 @@ export function AppShell({
           <h1 className="text-display-md text-balance pb-5 pt-1 capitalize">{title}</h1>
         ) : null}
       </header>
-      <div className="flex-1">{children}</div>
+      <div className="flex-1">
+        {children}
+        <AppFooter />
+      </div>
     </div>
   );
 }

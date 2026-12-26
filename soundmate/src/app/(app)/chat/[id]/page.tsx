@@ -5,6 +5,7 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { ChatComposer } from "@/components/chat/chat-composer";
 import { ConnectionListeningPanel } from "@/components/chat/connection-listening-panel";
+import { MatchIcebreakerChip } from "@/components/liner-notes/match-icebreaker-chip";
 import {
   ChatMessageList,
   type ChatMessage,
@@ -78,6 +79,14 @@ export default function ChatThreadPage() {
       setPanelOpen(true);
     }
   }, [searchParams, ready]);
+
+  useEffect(() => {
+    const prefill = searchParams.get("prefill");
+    if (prefill && ready) {
+      setComposerPrefill(prefill);
+      router.replace(`/chat/${connectionId}`, { scroll: false });
+    }
+  }, [searchParams, ready, connectionId, router]);
 
   useEffect(() => {
     function onOpen(e: Event) {
@@ -180,6 +189,15 @@ export default function ChatThreadPage() {
         )}
       </div>
       <div className="shrink-0 border-t border-[var(--hairline)] bg-[var(--surface-void)]/95 pb-[calc(var(--bottom-nav-bar)+env(safe-area-inset-bottom,0px)+0.25rem)]">
+        {meta?.track?.id ? (
+          <div className="px-4 pt-2">
+            <MatchIcebreakerChip
+              trackId={meta.track.id}
+              trackName={meta.track.name}
+              onUse={(text) => setComposerPrefill(text)}
+            />
+          </div>
+        ) : null}
         <ChatComposer
           disabled={!chatActive || !ready}
           onSend={sendMessage}

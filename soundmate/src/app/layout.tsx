@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { DM_Sans, Familjen_Grotesk } from "next/font/google";
+import { FeedbackRoot } from "@/components/feedback/feedback-root";
 import { Toaster } from "@/components/ui/sonner";
 import { VisualizerRootShell } from "@/components/visualizer/visualizer-root-shell";
 import "./globals.css";
@@ -49,7 +50,9 @@ export default function RootLayout({
       <body
         className={`${familjenGrotesk.variable} ${dmSans.variable} font-sans antialiased`}
       >
-        <VisualizerRootShell>{children}</VisualizerRootShell>
+        <FeedbackRoot>
+          <VisualizerRootShell>{children}</VisualizerRootShell>
+        </FeedbackRoot>
         <Toaster position="top-center" richColors />
       </body>
     </html>

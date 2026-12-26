@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { FeedbackLink } from "@/components/feedback/feedback-link";
 
 export function legalPageMetadata(
   title: string,
@@ -18,9 +19,11 @@ export function legalPageMetadata(
 
 export function LegalPageShell({
   title,
+  pagePath,
   children,
 }: {
   title: string;
+  pagePath: "/privacy" | "/terms";
   children: ReactNode;
 }) {
   return (
@@ -37,6 +40,10 @@ export function LegalPageShell({
         <Link href="/terms" className="text-[var(--brand)] hover:underline">
           Terms
         </Link>
+        <FeedbackLink
+          className="text-[var(--brand)] hover:underline"
+          tags={{ pageLabel: title, pagePath }}
+        />
       </nav>
     </main>
   );

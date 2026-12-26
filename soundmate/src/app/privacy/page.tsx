@@ -11,7 +11,7 @@ const contact = publicContactEmail();
 
 export default function PrivacyPage() {
   return (
-    <LegalPageShell title="Privacy">
+    <LegalPageShell title="Privacy" pagePath="/privacy">
       <p>
         This Privacy Policy describes how <strong>MarvelUs Intel LLC</strong> (&quot;we,&quot;
         &quot;us&quot;) processes information when you use Syncdify at{" "}
@@ -45,6 +45,10 @@ export default function PrivacyPage() {
         <li>
           <strong>Matching and chat:</strong> match suggestions, connection records, and chat
           messages between mutually connected users.
+        </li>
+        <li>
+          <strong>Feedback:</strong> optional messages you send through the in-app feedback form,
+          including category, page context, and track context when you choose to attach it.
         </li>
         <li>
           <strong>Technical:</strong> session cookie, approximate country from IP when you have not

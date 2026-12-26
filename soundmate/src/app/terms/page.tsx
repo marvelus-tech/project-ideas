@@ -11,7 +11,7 @@ const contact = publicContactEmail();
 
 export default function TermsPage() {
   return (
-    <LegalPageShell title="Terms">
+    <LegalPageShell title="Terms" pagePath="/terms">
       <p>
         These Terms govern your use of Syncdify at{" "}
         <a href="https://syncdify.net" className="text-[var(--brand)] hover:underline">
