@@ -10,15 +10,27 @@ import {
 import { formatMessageTimestamp } from "@/lib/chat-time";
 import type { ListeningFeedItem } from "@/lib/listening-feed";
 import { formatRelativeAge } from "@/lib/listening-feed";
+import type { TrackReactionKind } from "@/lib/track-reactions";
+import { TrackReactionPills } from "@/components/chat/track-reaction-pills";
 import { cn } from "@/lib/utils";
 
 export function ListeningFeedRow({
   item,
   onMention,
+  connectionId,
+  reactionsEnabled,
+  reactionsDegraded,
+  myReactions,
+  onPutMeOn,
   className,
 }: {
   item: ListeningFeedItem;
   onMention: (item: ListeningFeedItem) => void;
+  connectionId?: string;
+  reactionsEnabled?: boolean;
+  reactionsDegraded?: boolean;
+  myReactions?: Set<TrackReactionKind>;
+  onPutMeOn?: (prefill: string) => void;
   className?: string;
 }) {
   const title = item.trackName ?? "Unknown track";
@@ -83,6 +95,18 @@ export function ListeningFeedRow({
             trackId={item.trackId}
             className="mt-2"
           />
+          {connectionId && onPutMeOn ? (
+            <TrackReactionPills
+              connectionId={connectionId}
+              trackId={item.trackId}
+              trackName={item.trackName}
+              artistName={item.artistName}
+              activeReactions={myReactions ?? new Set()}
+              reactionsEnabled={reactionsEnabled ?? false}
+              degraded={reactionsDegraded}
+              onPutMeOn={onPutMeOn}
+            />
+          ) : null}
           <Button
             type="button"
             variant="outline"

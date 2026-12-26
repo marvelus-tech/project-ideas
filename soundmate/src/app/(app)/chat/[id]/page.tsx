@@ -5,6 +5,7 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { ChatComposer } from "@/components/chat/chat-composer";
 import { ConnectionListeningPanel } from "@/components/chat/connection-listening-panel";
+import { PeerReactionActivity } from "@/components/chat/peer-reaction-activity";
 import { MatchIcebreakerChip } from "@/components/liner-notes/match-icebreaker-chip";
 import {
   ChatMessageList,
@@ -189,6 +190,13 @@ export default function ChatThreadPage() {
         )}
       </div>
       <div className="shrink-0 border-t border-[var(--hairline)] bg-[var(--surface-void)]/95 pb-[calc(var(--bottom-nav-bar)+env(safe-area-inset-bottom,0px)+0.25rem)]">
+        <PeerReactionActivity
+          connectionId={connectionId}
+          peerName={peerName}
+          selfId={selfId}
+          feedOpen={panelOpen}
+          onReply={(text) => setComposerPrefill(text)}
+        />
         {meta?.track?.id ? (
           <div className="px-4 pt-2">
             <MatchIcebreakerChip
@@ -217,6 +225,7 @@ export default function ChatThreadPage() {
         peerAvatarUrl={meta?.peer.avatar_url}
         peerCountry={meta?.peer.country}
         connectionActive={chatActive}
+        viewerId={selfId}
         onClose={closePanel}
         onMention={(text) => {
           setComposerPrefill(text);

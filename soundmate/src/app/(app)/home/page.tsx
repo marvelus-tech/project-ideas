@@ -3,6 +3,7 @@
 import { AppShellWithNav } from "@/components/app-shell";
 import { useAppSession } from "@/components/app-session-provider";
 import { TrackFeedbackTags } from "@/components/feedback/track-feedback-tags";
+import { Personal24hCard } from "@/components/home/personal-24h-card";
 import { LinerNotesSection } from "@/components/liner-notes/liner-notes-section";
 import { NowPlayingHero } from "@/components/now-playing-hero";
 import { Switch } from "@/components/ui/switch";
@@ -25,6 +26,8 @@ export default function HomePage() {
         <NowPlayingHero track={track} playing={playing} />
 
         <LinerNotesSection trackId={track?.id} trackName={track?.name} />
+
+        <Personal24hCard />
 
         <section aria-labelledby="matching-heading">
           <div className="mb-3 flex items-end justify-between gap-4">
