@@ -10,9 +10,12 @@ import { SpotifyPoweredFooter } from "@/components/spotify/spotify-ui";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import type { ListeningFeedItem } from "@/lib/listening-feed";
+import type { TrackReactionKind, TrackReactionRow } from "@/lib/track-reactions";
 import { formatMessageTimestamp } from "@/lib/chat-time";
 import { mentionInChatText, windowStartIso } from "@/lib/listening-feed";
 import { cn } from "@/lib/utils";
+
+const EMPTY_REACTIONS = new Set<TrackReactionKind>();
 
 type FeedResponse = {
   connectionId: string;
@@ -35,12 +38,14 @@ export function ConnectionListeningPanel({
   peerAvatarUrl,
   peerCountry,
   connectionActive,
+  viewerId,
   onClose,
   onMention,
   onFeedStatus,
 }: {
   open: boolean;
   connectionId: string;
+  viewerId?: string | null;
   peerName: string;
   peerAvatarUrl?: string | null;
   peerCountry?: PeerCountryUi | null;
@@ -61,6 +66,10 @@ export function ConnectionListeningPanel({
   const [data, setData] = useState<FeedResponse | null>(null);
   const [moreCursor, setMoreCursor] = useState<string | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [reactionsDegraded, setReactionsDegraded] = useState(false);
+  const [myReactionsByTrack, setMyReactionsByTrack] = useState<
+    Map<string, Set<TrackReactionKind>>
+  >(new Map());
 
   const load = useCallback(
     async (cursor?: string | null, append = false) => {
@@ -126,10 +135,37 @@ export function ConnectionListeningPanel({
     [connectionActive, connectionId, onClose, onFeedStatus],
   );
 
+  const loadReactions = useCallback(
+    async (viewerId?: string) => {
+      try {
+        const res = await fetch(
+          `/api/connections/${connectionId}/reactions`,
+        );
+        if (!res.ok) return;
+        const json = await res.json();
+        setReactionsDegraded(Boolean(json.degraded));
+        if (json.degraded || !Array.isArray(json.reactions)) return;
+        const map = new Map<string, Set<TrackReactionKind>>();
+        if (!viewerId) return;
+        for (const row of json.reactions as TrackReactionRow[]) {
+          if (row.sender_id !== viewerId) continue;
+          const set = map.get(row.track_id) ?? new Set();
+          set.add(row.reaction as TrackReactionKind);
+          map.set(row.track_id, set);
+        }
+        setMyReactionsByTrack(map);
+      } catch {
+        /* ignore */
+      }
+    },
+    [connectionId],
+  );
+
   useEffect(() => {
     if (!open) return;
     void load(null, false);
-  }, [open, load]);
+    void loadReactions(viewerId ?? undefined);
+  }, [open, load, loadReactions, viewerId]);
 
   useEffect(() => {
     if (!open) return;
@@ -256,6 +292,13 @@ export function ConnectionListeningPanel({
                     <li key={`${item.trackId}-${item.lastSeenAt}`}>
                       <ListeningFeedRow
                         item={item}
+                        connectionId={connectionId}
+                        reactionsEnabled={data?.visible ?? false}
+                        reactionsDegraded={reactionsDegraded}
+                        myReactions={
+                          myReactionsByTrack.get(item.trackId) ?? EMPTY_REACTIONS
+                        }
+                        onPutMeOn={(text) => onMention(text)}
                         onMention={(row) =>
                           onMention(mentionInChatText(row))
                         }

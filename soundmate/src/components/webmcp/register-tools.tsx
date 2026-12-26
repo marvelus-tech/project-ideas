@@ -167,6 +167,56 @@ export function WebMcpRegisterTools() {
         };
       },
     });
+
+    mc.registerTool({
+      name: "syncdify_get_connection_reactions",
+      description:
+        "Read track reactions (save, fire, put me on) for an active connection's 24h listening feed. Read-only.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          connectionId: { type: "string" },
+        },
+        required: ["connectionId"],
+      },
+      execute: async ({ connectionId }) => {
+        if (typeof connectionId !== "string") {
+          return { error: "connectionId is required" };
+        }
+        const res = await fetch(
+          `/api/connections/${connectionId}/reactions`,
+        );
+        if (res.status === 401) return { error: "signed_out" };
+        if (!res.ok) return { error: "fetch_failed", status: res.status };
+        return res.json();
+      },
+    });
+
+    mc.registerTool({
+      name: "syncdify_get_personal_24h_card",
+      description:
+        "Read the signed-in listener's personal 24h recap (replays, era span, pulse). Never includes other users' data.",
+      inputSchema: { type: "object", properties: {} },
+      execute: async () => {
+        const res = await fetch("/api/profile/listening/summary");
+        if (res.status === 401) return { error: "signed_out" };
+        if (!res.ok) return { error: "fetch_failed", status: res.status };
+        return res.json();
+      },
+    });
+
+    mc.registerTool({
+      name: "syncdify_get_near_misses",
+      description:
+        "List anonymous near-miss match nudges (same track within 30 minutes). Read-only.",
+      inputSchema: { type: "object", properties: {} },
+      execute: async () => {
+        const res = await fetch("/api/matches/near-misses");
+        if (res.status === 401) return { error: "signed_out" };
+        if (!res.ok) return { error: "fetch_failed", status: res.status };
+        return res.json();
+      },
+    });
   }, []);
 
   return null;

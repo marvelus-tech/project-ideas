@@ -7,7 +7,7 @@
     "build": "next build --turbopack",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx --test src/lib/matching.test.ts src/lib/match-expiry.test.ts src/lib/matches-client.test.ts src/lib/countries.test.ts src/lib/premium.test.ts src/lib/listening-feed.test.ts src/lib/track-id.test.ts src/lib/liner-notes/build-cards.test.ts src/lib/liner-notes/wikipedia.test.ts src/lib/liner-notes/db.test.ts src/lib/feedback-validation.test.ts src/lib/feedback-rate-limit.test.ts"
+    "test": "tsx --test src/lib/matching.test.ts src/lib/match-expiry.test.ts src/lib/matches-client.test.ts src/lib/countries.test.ts src/lib/premium.test.ts src/lib/listening-feed.test.ts src/lib/track-id.test.ts src/lib/liner-notes/build-cards.test.ts src/lib/liner-notes/wikipedia.test.ts src/lib/liner-notes/db.test.ts src/lib/feedback-validation.test.ts src/lib/feedback-rate-limit.test.ts src/lib/track-reactions.test.ts src/lib/personal-listening-summary.test.ts src/lib/personal-listening-summary-years.test.ts src/lib/near-misses.test.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

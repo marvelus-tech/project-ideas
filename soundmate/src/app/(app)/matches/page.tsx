@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { AppShellWithNav } from "@/components/app-shell";
 import { useAppSession } from "@/components/app-session-provider";
 import { MatchCard, type MatchCardData } from "@/components/match-card";
+import { NearMissSection } from "@/components/matches/near-miss-section";
 import { matchesListsEqual } from "@/lib/matches-client";
 
 export default function MatchesPage() {
@@ -64,6 +65,7 @@ export default function MatchesPage() {
 
   return (
     <AppShellWithNav title="Matches" meta="Suggestions">
+      <NearMissSection onConnected={() => void load(true)} />
       {loading ? (
         <p className="text-sync-label-tech text-[var(--text-muted)]">Loading</p>
       ) : showEmpty ? (
