@@ -2,6 +2,8 @@
 
 import { AppShellWithNav } from "@/components/app-shell";
 import { useAppSession } from "@/components/app-session-provider";
+import { TrackFeedbackTags } from "@/components/feedback/track-feedback-tags";
+import { LinerNotesSection } from "@/components/liner-notes/liner-notes-section";
 import { NowPlayingHero } from "@/components/now-playing-hero";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
@@ -18,8 +20,11 @@ export default function HomePage() {
 
   return (
     <AppShellWithNav title="Now playing" meta="24H window">
+      <TrackFeedbackTags trackId={track?.id} trackName={track?.name} />
       <div className="space-y-8">
         <NowPlayingHero track={track} playing={playing} />
+
+        <LinerNotesSection trackId={track?.id} trackName={track?.name} />
 
         <section aria-labelledby="matching-heading">
           <div className="mb-3 flex items-end justify-between gap-4">

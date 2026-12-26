@@ -4,6 +4,8 @@ import { useCallback, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { MatchCountdown } from "@/components/match-countdown";
 import {
@@ -13,6 +15,7 @@ import {
 import { isExpired } from "@/lib/match-expiry";
 import { normalizeSpotifyTrackId } from "@/lib/track-id";
 import { peerDisplayLabel, peerShortLabel } from "@/lib/peer-label";
+import { MatchIcebreakerChip } from "@/components/liner-notes/match-icebreaker-chip";
 import { PeerCountryLine, type PeerCountryUi } from "@/components/peer-country-line";
 import { cn } from "@/lib/utils";
 
@@ -43,6 +46,7 @@ export function MatchCard({
   match: MatchCardData;
   onRespond: (id: string, action: "accept" | "decline") => void;
 }) {
+  const router = useRouter();
   const [expanded, setExpanded] = useState(false);
   const [timerExpired, setTimerExpired] = useState(
     match.expiresAt ? isExpired(match.expiresAt) : false,
@@ -115,6 +119,19 @@ export function MatchCard({
         </button>
 
         <SpotifyTrackAttribution trackId={trackId} />
+
+        <MatchIcebreakerChip
+          trackId={trackId}
+          trackName={match.track.name}
+          onUse={(text) => {
+            if (match.connectionId && match.status === "connected") {
+              const q = new URLSearchParams({ prefill: text });
+              router.push(`/chat/${match.connectionId}?${q.toString()}`);
+              return;
+            }
+            toast.message("Connect first to use this icebreaker in chat.");
+          }}
+        />
 
         <div className="flex items-center gap-2">
           <Avatar className="size-8 border border-[var(--hairline)]">

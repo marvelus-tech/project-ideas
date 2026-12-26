@@ -7,7 +7,7 @@ type ModelContextHost = {
     name: string;
     description: string;
     inputSchema: object;
-    execute: (input: { connectionId: string }) => Promise<object>;
+    execute: (input: Record<string, unknown>) => Promise<object>;
   }) => void;
 };
 
@@ -51,6 +51,9 @@ export function WebMcpRegisterTools() {
         required: ["connectionId"],
       },
       execute: async ({ connectionId }) => {
+        if (typeof connectionId !== "string") {
+          return { error: "connectionId is required" };
+        }
         const path = `/chat/${connectionId}`;
         if (
           !window.location.pathname.startsWith(path) ||
@@ -108,6 +111,60 @@ export function WebMcpRegisterTools() {
         );
 
         return fetchStatus();
+      },
+    });
+
+    mc.registerTool({
+      name: "syncdify_get_track_liner_notes",
+      description:
+        "Read public liner-note facts for a Spotify track (MusicBrainz / Wikipedia). Does not expose listening history.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          trackId: {
+            type: "string",
+            description:
+              "Spotify track id. When omitted, uses the signed-in listener's current Now Playing track.",
+          },
+        },
+      },
+      execute: async ({ trackId }) => {
+        let resolvedId =
+          typeof trackId === "string" && trackId.trim()
+            ? trackId.trim()
+            : null;
+        if (!resolvedId) {
+          const playbackRes = await fetch("/api/playback/ingest", {
+            method: "POST",
+          });
+          if (playbackRes.ok) {
+            const data = await playbackRes.json();
+            resolvedId = data?.track?.id ?? data?.trackId ?? null;
+          }
+        }
+        if (!resolvedId) {
+          return {
+            trackId: null,
+            status: "empty",
+            cards: [],
+            reason: "no_track",
+          };
+        }
+        const res = await fetch(
+          `/api/tracks/${encodeURIComponent(resolvedId)}/liner-notes`,
+        );
+        if (res.status === 401) {
+          return { error: "signed_out" };
+        }
+        if (!res.ok) {
+          return { error: "lookup_failed", status: res.status };
+        }
+        const payload = await res.json();
+        return {
+          trackId: payload.trackId ?? resolvedId,
+          status: payload.status,
+          cards: payload.cards ?? [],
+        };
       },
     });
   }, []);
