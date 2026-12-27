@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AppFooter } from "@/components/feedback/app-footer";
 import { AppMenuTriggerButton } from "@/components/app-menu-overlay";
+import { SyncdifyWordmark } from "@/components/syncdify-wordmark";
 
 export function AppShell({
   children,
@@ -15,11 +16,8 @@ export function AppShell({
     <div className="mx-auto flex min-h-dvh max-w-lg flex-col bg-transparent pb-bottom-nav sync-page-inset">
       <header className="app-chrome-top sticky top-0 z-20 -mt-2 pt-[max(0.5rem,env(safe-area-inset-top,0px))]">
         <div className="flex h-14 items-center justify-between gap-3">
-          <Link
-            href="/home"
-            className="font-[family-name:var(--font-display)] text-lg font-semibold lowercase tracking-tight text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--sync-core)]"
-          >
-            syncdify
+          <Link href="/home" className="sync-brand-link shrink-0">
+            <SyncdifyWordmark variant="nav" />
           </Link>
           <div className="flex items-center gap-4">
             {meta ? (

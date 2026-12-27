@@ -55,7 +55,7 @@ export function BottomNav() {
               className={cn(
                 "relative flex flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-2 py-1.5 text-[11px] font-medium transition-colors duration-150 ease-out",
                 active
-                  ? "text-[var(--sync-core)]"
+                  ? "text-[var(--sync-signal)] drop-shadow-[0_0_12px_color-mix(in_srgb,var(--sync-signal)_35%,transparent)]"
                   : "text-[var(--text-muted)] hover:text-[var(--text-secondary)]",
               )}
             >
