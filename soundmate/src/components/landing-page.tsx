@@ -13,6 +13,7 @@ import {
   SpotifyConnectAgreement,
   SpotifyPoweredFooter,
 } from "@/components/spotify/spotify-ui";
+import { SyncdifyWordmark } from "@/components/syncdify-wordmark";
 
 const SPOTIFY_CONNECT = "/api/auth/spotify";
 
@@ -93,12 +94,21 @@ const reveal = (reduceMotion: boolean, delay = 0) =>
 function ConnectCta({
   className,
   label = "Connect Spotify",
+  broadcast,
 }: {
   className?: string;
   label?: string;
+  broadcast?: boolean;
 }) {
   return (
-    <Link href={SPOTIFY_CONNECT} className={cn("sync-cta-filled", className)}>
+    <Link
+      href={SPOTIFY_CONNECT}
+      className={cn(
+        "sync-cta-filled",
+        broadcast && "sync-cta-filled--broadcast",
+        className,
+      )}
+    >
       {label}
     </Link>
   );
@@ -197,17 +207,17 @@ export function LandingPage() {
 
       <header className="sticky top-0 z-20 h-14 border-b border-[var(--hairline)] bg-[var(--surface-void)]/90">
         <div className="mx-auto flex h-full max-w-[90rem] items-center justify-between gap-4 sync-page-inset">
-          <Link
-            href="/"
-            className="font-[family-name:var(--font-display)] text-lg font-semibold lowercase tracking-tight focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--sync-core)]"
-          >
-            syncdify
+          <Link href="/" className="sync-brand-link shrink-0">
+            <SyncdifyWordmark variant="nav" />
           </Link>
           <nav
             className="flex items-center gap-4 text-sync-label-ui sm:gap-5"
             aria-label="Primary"
           >
-            <Link href={SPOTIFY_CONNECT} className="sync-cta-filled h-9 px-4 text-sm">
+            <Link
+              href={SPOTIFY_CONNECT}
+              className="sync-cta-filled sync-cta-filled--broadcast h-9 px-4 text-sm"
+            >
               Connect
             </Link>
             <MenuTriggerButton />
@@ -219,9 +229,9 @@ export function LandingPage() {
         id="main"
         className="mx-auto max-w-[90rem] sync-page-inset pb-24 pt-8 sm:pt-10 lg:pt-12"
       >
-        <section className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-6">
+        <section className="sync-hero-broadcast grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-6">
           <motion.div
-            className="text-center lg:col-span-7 lg:text-left"
+            className="sync-hero-broadcast__inner text-center lg:col-span-7 lg:text-left"
             {...(reduceMotion
               ? {}
               : {
@@ -230,21 +240,29 @@ export function LandingPage() {
                   transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] },
                 })}
           >
-            <p className="text-sm text-[var(--text-muted)]">24h mood window. Async matching.</p>
-            <h1 className="text-display-lg mt-4 text-balance min-w-0">
+            <div className="flex justify-center lg:justify-start">
+              <Link href="/" className="sync-brand-link mb-5 inline-flex">
+                <SyncdifyWordmark variant="hero" />
+              </Link>
+            </div>
+            <p className="sync-signal-pill mx-auto w-fit lg:mx-0">
+              <span className="sync-signal-pill__dot" aria-hidden />
+              24h mood window · async matching
+            </p>
+            <h1 className="text-display-lg mt-5 text-balance min-w-0">
               Someone across the world is on your wavelength.
             </h1>
             <p className="mx-auto mt-5 max-w-[38ch] text-pretty text-sync-body-lg text-[var(--text-secondary)] lg:mx-0">
               Right now, it&apos;s backed by what you both played in the last 24 hours, not a bio.
             </p>
             <div className="mt-8 flex flex-col items-center gap-3 lg:items-start">
-              <ConnectCta />
+              <ConnectCta broadcast />
               <SpotifyConnectAgreement className="max-w-[38ch] text-center lg:text-left" />
             </div>
           </motion.div>
 
           <motion.div
-            className="relative lg:col-span-5"
+            className="sync-hero-broadcast__inner relative lg:col-span-5"
             {...(reduceMotion
               ? {}
               : {
@@ -401,7 +419,9 @@ export function LandingPage() {
         <div className="relative mx-auto max-w-[90rem] sync-page-inset pb-28 pt-10 sm:pb-32">
           <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
             <div className="lg:col-span-5">
-              <p className="font-[family-name:var(--font-display)] text-lg lowercase">syncdify</p>
+              <Link href="/" className="sync-brand-link inline-flex">
+                <SyncdifyWordmark variant="nav" />
+              </Link>
               <p className="mt-3 text-sm text-[var(--text-secondary)]">
                 © {new Date().getFullYear()} MarvelUs Intel LLC · Syncdify
               </p>
