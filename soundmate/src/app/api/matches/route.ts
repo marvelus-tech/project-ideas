@@ -111,10 +111,13 @@ export async function GET() {
         row.created_at as string,
       ),
       overlapAt: row.overlap_at as string | null,
-      matchPeriod: matchPeriodForOverlap(
-        row.overlap_at as string | null,
-        row.created_at as string,
-      ),
+      matchPeriod:
+        row.status === "pending"
+          ? matchPeriodForOverlap(
+              row.overlap_at as string | null,
+              row.created_at as string,
+            )
+          : undefined,
     };
   });
 

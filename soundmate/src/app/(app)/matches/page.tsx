@@ -1,17 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AppShellWithNav } from "@/components/app-shell";
 import { useAppSession } from "@/components/app-session-provider";
-import { MatchCard, type MatchCardData } from "@/components/match-card";
+import { type MatchCardData } from "@/components/match-card";
+import { MatchesList } from "@/components/matches/matches-list";
 import { NearMissSection } from "@/components/matches/near-miss-section";
-import {
-  MATCH_PERIOD_LABELS,
-  MATCH_PERIOD_ORDER,
-  type MatchPeriodId,
-} from "@/lib/match-periods";
 import { matchesListsEqual } from "@/lib/matches-client";
 
 export default function MatchesPage() {
@@ -66,22 +61,6 @@ export default function MatchesPage() {
     await load(true);
   }
 
-  const grouped = useMemo(() => {
-    const buckets = new Map<MatchPeriodId, MatchCardData[]>();
-    for (const period of MATCH_PERIOD_ORDER) {
-      buckets.set(period, []);
-    }
-    for (const match of matches) {
-      const period = match.matchPeriod ?? "recent";
-      buckets.get(period)?.push(match);
-    }
-    return MATCH_PERIOD_ORDER.map((period) => ({
-      period,
-      label: MATCH_PERIOD_LABELS[period],
-      items: buckets.get(period) ?? [],
-    })).filter((section) => section.items.length > 0);
-  }, [matches]);
-
   const showEmpty = !loading && matches.length === 0;
 
   return (
@@ -96,30 +75,11 @@ export default function MatchesPage() {
           every few minutes while matching is on.
         </div>
       ) : (
-        <div className="space-y-8">
-          {grouped.map((section) => (
-            <section key={section.period} aria-labelledby={`matches-${section.period}`}>
-              <h2
-                id={`matches-${section.period}`}
-                className="mb-3 text-sync-label-tech text-[var(--text-muted)]"
-              >
-                {section.label}
-              </h2>
-              <ul className="space-y-4">
-                {section.items.map((match, i) => (
-                  <motion.li
-                    key={match.id}
-                    initial={animateIntro.current ? { opacity: 0, y: 8 } : false}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: animateIntro.current ? i * 0.05 : 0 }}
-                  >
-                    <MatchCard match={match} onRespond={respond} />
-                  </motion.li>
-                ))}
-              </ul>
-            </section>
-          ))}
-        </div>
+        <MatchesList
+          matches={matches}
+          animateIntro={animateIntro.current}
+          onRespond={respond}
+        />
       )}
     </AppShellWithNav>
   );

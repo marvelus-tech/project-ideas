@@ -9,6 +9,8 @@ import {
   expiresAtFromOverlap,
   isExpired,
 } from "@/lib/match-expiry";
+import { LISTENING_FEED_RAW_CAP } from "@/lib/listening-feed";
+import { listeningEventDedupeKey } from "@/lib/listening-event-keys";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { normalizeSpotifyTrackId } from "@/lib/track-id";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -127,7 +129,7 @@ export async function ingestListeningSnapshots(
     const trackId = normalizeSpotifyTrackId(snap.trackId);
     if (!trackId) continue;
     if (snap.playedAt.getTime() < Date.now() - LISTENING_RETENTION_MS) continue;
-    const key = `${trackId}\0${snap.playedAt.toISOString()}`;
+    const key = listeningEventDedupeKey(trackId, snap.playedAt);
     if (seen.has(key)) continue;
     seen.add(key);
     normalized.push({ ...snap, trackId });
@@ -137,48 +139,42 @@ export async function ingestListeningSnapshots(
     return { inserted: 0, tracksProcessed: 0 };
   }
 
-  const playedAts = normalized.map((s) => s.playedAt.toISOString());
+  const trackIds = [...new Set(normalized.map((s) => s.trackId))];
   const { data: existing } = await supabase
     .from("listening_events")
     .select("track_id, played_at")
     .eq("user_id", userId)
     .gte("played_at", windowStart)
-    .in("played_at", playedAts);
+    .in("track_id", trackIds);
 
   const existingKeys = new Set(
-    (existing ?? []).map(
-      (r) => `${r.track_id as string}\0${r.played_at as string}`,
+    (existing ?? []).map((r) =>
+      listeningEventDedupeKey(r.track_id as string, r.played_at as string),
     ),
   );
 
   const toInsert = normalized
-    .filter(
-      (s) => !existingKeys.has(`${s.trackId}\0${s.playedAt.toISOString()}`),
-    )
+    .filter((s) => !existingKeys.has(listeningEventDedupeKey(s.trackId, s.playedAt)))
     .map((s) => ({
       user_id: userId,
       track_id: s.trackId,
       track_name: s.trackName,
       artist_name: s.artistName,
       album_art_url: s.albumArtUrl,
-      played_at: s.playedAt.toISOString(),
+      played_at: new Date(s.playedAt.getTime()).toISOString(),
       expires_at: new Date(
         s.playedAt.getTime() + LISTENING_RETENTION_MS,
       ).toISOString(),
     }));
 
   let inserted = 0;
-  if (toInsert.length > 0) {
+  for (const row of toInsert) {
     const { error: insertError } = await supabase
       .from("listening_events")
-      .insert(toInsert);
-    if (insertError && insertError.code !== "23505") {
-      throw insertError;
-    }
-    inserted =
-      insertError?.code === "23505"
-        ? 0
-        : toInsert.length;
+      .insert(row);
+    if (insertError?.code === "23505") continue;
+    if (insertError) throw insertError;
+    inserted += 1;
   }
 
   await purgeExpiredListeningEvents(supabase);
@@ -269,7 +265,9 @@ export async function findAndCreateMatches(
 
     const { data: existing } = await supabase
       .from("match_suggestions")
-      .select("id, status, overlap_at, expires_at")
+      .select(
+        "id, status, overlap_at, expires_at, user_a_status, user_b_status",
+      )
       .eq("user_a_id", userA)
       .eq("user_b_id", userB)
       .eq("track_id", trackId)
@@ -305,12 +303,17 @@ export async function findAndCreateMatches(
       const connectExpires = expiresAtFromOverlap(new Date(overlapAt)).toISOString();
       if (isExpired(connectExpires)) continue;
 
+      const aStatus = existing.user_a_status as string;
+      const bStatus = existing.user_b_status as string;
+      const rowStatus =
+        aStatus === "accepted" && bStatus === "accepted"
+          ? "connected"
+          : "pending";
+
       const { data: revived, error: reviveErr } = await supabase
         .from("match_suggestions")
         .update({
-          status: "pending",
-          user_a_status: "pending",
-          user_b_status: "pending",
+          status: rowStatus,
           track_name: snapshot.trackName,
           artist_name: snapshot.artistName,
           album_art_url: snapshot.albumArtUrl,
@@ -384,7 +387,7 @@ export async function ensureMatchesForUser(
     .eq("user_id", userId)
     .gte("played_at", windowStart)
     .order("played_at", { ascending: false })
-    .limit(50);
+    .limit(LISTENING_FEED_RAW_CAP);
 
   if (error) throw error;
 

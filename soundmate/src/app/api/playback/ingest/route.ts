@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 import { requireUser } from "@/lib/api-auth";
 import { ingestListeningSnapshots } from "@/lib/matching";
 import { applyIpCountryIfNeeded } from "@/lib/profile-country";
-import { fetchListeningHistoryForMatching } from "@/lib/spotify-playback";
+import { fetchSpotifyPlaybackBundle } from "@/lib/spotify-playback";
 import { ensureAccessToken } from "@/lib/spotify-tokens";
 
 export async function POST(request: NextRequest) {
@@ -32,13 +32,20 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const { history, snapshot } =
-    await fetchListeningHistoryForMatching(accessToken);
+  const { history, snapshot } = await fetchSpotifyPlaybackBundle(accessToken);
 
   if (history.length === 0) {
     return NextResponse.json({
       ok: true,
-      playing: false,
+      playing: snapshot.isPlaying,
+      track: snapshot.trackId
+        ? {
+            id: snapshot.trackId,
+            name: snapshot.trackName,
+            artist: snapshot.artistName,
+            art: snapshot.albumArtUrl,
+          }
+        : null,
       matchesCreated: 0,
       imported: 0,
     });
