@@ -241,15 +241,11 @@ export function LandingPage() {
                 })}
           >
             <div className="flex justify-center lg:justify-start">
-              <Link href="/" className="sync-brand-link mb-5 inline-flex">
+              <Link href="/" className="sync-brand-link mb-4 inline-flex sm:mb-5">
                 <SyncdifyWordmark variant="hero" />
               </Link>
             </div>
-            <p className="sync-signal-pill mx-auto w-fit lg:mx-0">
-              <span className="sync-signal-pill__dot" aria-hidden />
-              24h mood window · async matching
-            </p>
-            <h1 className="text-display-lg mt-5 text-balance min-w-0">
+            <h1 className="text-display-lg mt-0 text-balance min-w-0">
               Someone across the world is on your wavelength.
             </h1>
             <p className="mx-auto mt-5 max-w-[38ch] text-pretty text-sync-body-lg text-[var(--text-secondary)] lg:mx-0">

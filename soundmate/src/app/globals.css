@@ -590,7 +590,7 @@
   .sync-wordmark--hero {
     width: clamp(220px, 60vw, 360px);
     max-width: 100%;
-    aspect-ratio: 1907 / 580;
+    aspect-ratio: 1907 / 512;
   }
 
   .sync-wordmark--hero .sync-wordmark__stage {
@@ -600,13 +600,13 @@
 
   .sync-wordmark--nav .sync-wordmark__stage {
     height: 32px;
-    width: calc(32px * 1907 / 580);
+    width: calc(32px * 1907 / 512);
   }
 
   @media (min-width: 640px) {
     .sync-wordmark--nav .sync-wordmark__stage {
       height: 34px;
-      width: calc(34px * 1907 / 580);
+      width: calc(34px * 1907 / 512);
     }
   }
 
@@ -976,32 +976,6 @@
     z-index: 1;
   }
 
-  .sync-signal-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    border-radius: 9999px;
-    border: 1px solid color-mix(in srgb, var(--sync-signal) 45%, transparent);
-    padding: 0.35rem 0.75rem 0.35rem 0.55rem;
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--text-primary);
-    background: color-mix(in srgb, var(--surface-void) 75%, transparent);
-    box-shadow: 0 0 20px color-mix(in srgb, var(--sync-signal) 12%, transparent);
-  }
-
-  .sync-signal-pill__dot {
-    width: 0.45rem;
-    height: 0.45rem;
-    border-radius: 9999px;
-    background: var(--sync-bleed-magenta);
-    box-shadow:
-      0 0 8px var(--sync-bleed-magenta),
-      0 0 14px color-mix(in srgb, var(--sync-signal) 40%, transparent);
-    flex-shrink: 0;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
