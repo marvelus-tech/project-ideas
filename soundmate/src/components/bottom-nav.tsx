@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
-import { Home, MessageCircle, Radio, Settings } from "lucide-react";
+import { Home, MessageCircle, Settings } from "lucide-react";
+import { MatchesNavIcon } from "@/components/overlap/matches-nav-icon";
 import { cn } from "@/lib/utils";
 import { useAppSession } from "@/components/app-session-provider";
 
 const links = [
   { href: "/home", label: "Now", icon: Home, badge: false },
-  { href: "/matches", label: "Matches", icon: Radio, badge: true },
+  { href: "/matches", label: "Matches", icon: MatchesNavIcon, badge: true },
   { href: "/chat", label: "Chats", icon: MessageCircle, badge: false },
   { href: "/settings", label: "Settings", icon: Settings, badge: false },
 ] as const;
@@ -26,14 +27,11 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-[100] border-t border-[var(--hairline)] bg-[var(--surface-void)]/95"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-[100] flex justify-center px-4 pb-[max(0.65rem,env(safe-area-inset-bottom,0px))] pt-2"
     >
       <div
-        className="mx-auto flex max-w-lg items-stretch justify-around px-2 pt-1.5"
-        style={{
-          minHeight: "var(--bottom-nav-bar)",
-          paddingBottom: "max(0.5rem, env(safe-area-inset-bottom, 0px))",
-        }}
+        className="pointer-events-auto flex w-full max-w-md items-stretch justify-around gap-1 rounded-[20px] border border-[color-mix(in_oklch,var(--cream)_14%,transparent)] bg-[color-mix(in_oklch,#0e110e_86%,transparent)] p-1.5 shadow-[0_20px_40px_-16px_rgba(0,0,0,0.8)] backdrop-blur-xl"
+        style={{ minHeight: "var(--bottom-nav-bar)" }}
       >
         {links.map(({ href, label, icon: Icon, badge }) => {
           const active =
@@ -53,26 +51,26 @@ export function BottomNav() {
               aria-label={aria}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "relative flex flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-2 py-1.5 text-[11px] font-medium transition-colors duration-150 ease-out",
+                "relative flex min-w-[4.5rem] flex-1 flex-col items-center justify-center gap-0.5 rounded-[15px] px-2 py-1.5 text-[11.5px] font-medium transition-colors duration-150 ease-out",
                 active
-                  ? "text-[var(--sync-signal)] drop-shadow-[0_0_12px_color-mix(in_srgb,var(--sync-signal)_35%,transparent)]"
+                  ? "text-[#D6FF8A] shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--sync-signal)_20%,transparent)]"
                   : "text-[var(--text-muted)] hover:text-[var(--text-secondary)]",
               )}
             >
               {active && !reduceMotion ? (
                 <motion.span
                   layoutId="nav-pill"
-                  className="absolute inset-0 rounded-lg bg-[var(--surface-raised)]"
+                  className="absolute inset-0 rounded-[15px] bg-[color-mix(in_srgb,var(--sync-signal)_10%,transparent)]"
                   transition={{ type: "spring", stiffness: 380, damping: 30 }}
                 />
               ) : active ? (
-                <span className="absolute inset-0 rounded-lg bg-[var(--surface-raised)]" />
+                <span className="absolute inset-0 rounded-[15px] bg-[color-mix(in_srgb,var(--sync-signal)_10%,transparent)]" />
               ) : null}
               <span className="relative z-10">
-                <Icon className="size-5" strokeWidth={1.75} aria-hidden />
+                <Icon className="size-5" strokeWidth={1.7} aria-hidden />
                 {showBadge ? (
                   <span
-                    className="absolute -right-1.5 -top-1 flex min-h-4 min-w-4 items-center justify-center rounded-full bg-[var(--sync-core)] px-1 text-[9px] font-bold leading-none text-[var(--sync-ink)]"
+                    className="absolute -right-2 -top-1 flex min-h-4 min-w-4 items-center justify-center rounded-full bg-[var(--sync-signal)] px-1 text-[9px] font-bold leading-none text-[#07140A]"
                     aria-hidden
                   >
                     {badgeLabel}

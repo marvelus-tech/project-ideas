@@ -7,16 +7,26 @@ import { AppShellWithNav } from "@/components/app-shell";
 import { useAppSession } from "@/components/app-session-provider";
 import { MatchCard, type MatchCardData } from "@/components/match-card";
 import { NearMissSection } from "@/components/matches/near-miss-section";
+import { EmptyOverlapState } from "@/components/overlap/empty-overlap-state";
+import { usePreviewDemo } from "@/hooks/use-preview-demo";
+import { exampleMatches } from "@/lib/example-fixtures";
 import { matchesListsEqual } from "@/lib/matches-client";
 
 export default function MatchesPage() {
   const { refreshPendingMatches } = useAppSession();
+  const { active: demoActive, ready: demoReady } = usePreviewDemo();
   const [matches, setMatches] = useState<MatchCardData[]>([]);
   const [loading, setLoading] = useState(true);
   const animateIntro = useRef(true);
 
   const load = useCallback(
     async (silent: boolean) => {
+      if (demoActive) {
+        setMatches(exampleMatches);
+        await refreshPendingMatches(exampleMatches);
+        setLoading(false);
+        return;
+      }
       if (!silent) setLoading(true);
       try {
         const res = await fetch("/api/matches");
@@ -32,16 +42,22 @@ export default function MatchesPage() {
         if (!silent) setLoading(false);
       }
     },
-    [refreshPendingMatches],
+    [demoActive, refreshPendingMatches],
   );
 
   useEffect(() => {
+    if (!demoReady) return;
     void load(false);
+    if (demoActive) return;
     const interval = setInterval(() => void load(true), 15_000);
     return () => clearInterval(interval);
-  }, [load]);
+  }, [demoActive, demoReady, load]);
 
   async function respond(id: string, action: "accept" | "decline") {
+    if (demoActive) {
+      toast.message("Preview demo — example match only.");
+      return;
+    }
     const res = await fetch(`/api/matches/${id}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -61,18 +77,21 @@ export default function MatchesPage() {
     await load(true);
   }
 
-  const showEmpty = !loading && matches.length === 0;
+  const showEmpty = !loading && matches.length === 0 && !demoActive;
 
   return (
-    <AppShellWithNav title="Matches" meta="Suggestions">
-      <NearMissSection onConnected={() => void load(true)} />
+    <AppShellWithNav
+      title="Matches"
+      description="People who played what you played in the last 24 hours."
+    >
+      <NearMissSection onConnected={() => void load(true)} demoMode={demoActive} />
       {loading ? (
-        <p className="text-sync-label-tech text-[var(--text-muted)]">Loading</p>
+        <p className="text-sync-meta animate-pulse">Loading matches…</p>
       ) : showEmpty ? (
-        <div className="sync-panel sync-rule-left rounded-lg px-4 py-10 text-sm leading-relaxed text-[var(--text-secondary)]">
-          No active suggestions yet. If you both listened within 24 hours, open Matches again
-          later; the countdown starts from when your listens overlapped.
-        </div>
+        <EmptyOverlapState
+          title="No matches yet"
+          body="When someone shares a listen with you, they will show up here. Matches wait — no need to stay online."
+        />
       ) : (
         <ul className="space-y-4">
           {matches.map((match, i) => (

@@ -40,7 +40,8 @@ export default function PrivacyPage() {
         </li>
         <li>
           <strong>Profile you provide:</strong> optional display name override, optional account
-          email (tester billing / Premium allowlist), optional country preference, avatar uploads.
+          email (optional, for Premium tester access and billing), optional country preference,
+          avatar uploads.
         </li>
         <li>
           <strong>Matching and chat:</strong> match suggestions, connection records, and chat

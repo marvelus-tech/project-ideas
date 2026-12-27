@@ -25,7 +25,7 @@ export function NowPlayingHero({
             <Music2 className="size-8 text-[var(--text-muted)]" aria-hidden />
           </div>
           <div className="min-w-0">
-            <p className="text-sync-label-tech text-[var(--text-muted)]">Signal</p>
+            <p className="text-sync-meta">Now playing</p>
             <p className="text-sync-title mt-1">Nothing playing</p>
             <p className="mt-2 max-w-sm text-sm leading-relaxed text-[var(--text-secondary)]">
               Start a track in Spotify. We pick it up while you use the app.
@@ -53,7 +53,7 @@ export function NowPlayingHero({
         </motion.div>
 
         <hgroup className="min-w-0 flex-1 text-center sm:text-left">
-          <div className="mb-2 inline-flex items-center gap-1.5 text-sync-label-tech text-[var(--text-muted)]">
+          <div className="mb-2 inline-flex items-center gap-1.5 text-sync-meta">
             {playing ? (
               <>
                 <Radio className="size-3 text-[var(--sync-core)]" aria-hidden />

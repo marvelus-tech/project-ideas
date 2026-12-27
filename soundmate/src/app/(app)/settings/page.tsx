@@ -135,7 +135,7 @@ export default function SettingsPage() {
   }
 
   return (
-    <AppShellWithNav title="Settings" meta="Account">
+    <AppShellWithNav title="Settings" description="Profile, listening privacy, and Spotify connection.">
       <div className="space-y-8">
         <SettingsSection label="Profile" index="01">
           <ProfileAvatarUpload
@@ -148,7 +148,7 @@ export default function SettingsPage() {
             label="Account email (tester / billing)"
             value={accountEmail}
             onChange={setAccountEmail}
-            hint="Used for Premium tester allowlist. Must match the email on PREMIUM_ALLOWLIST in Vercel."
+            hint="Optional. Used for Premium tester access and billing receipts when you join the beta."
           />
           <button type="button" className="sync-cta-filled mt-2 w-full" onClick={() => void saveProfile()}>
             Save
@@ -337,7 +337,7 @@ function SettingsSection({
     <section className="sync-settings-section space-y-4">
       <div className="flex items-baseline justify-between gap-4">
         <h2 className="text-sync-title">{label}</h2>
-        <span className="font-mono text-sync-label-tech text-[var(--text-muted)]">{index}</span>
+        <span className="text-sync-meta sr-only">{index}</span>
       </div>
       <div className="sync-panel space-y-4 rounded-lg p-4">{children}</div>
     </section>

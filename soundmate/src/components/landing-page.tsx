@@ -269,7 +269,7 @@ export function LandingPage() {
         Skip to content
       </a>
 
-      <header className="sticky top-0 z-20 h-14 border-b border-[var(--hairline)] bg-[var(--surface-void)]/90">
+      <header className="sticky top-0 z-20 h-14 border-b border-[color-mix(in_oklch,var(--cream)_8%,transparent)] bg-[color-mix(in_oklch,var(--surface-void)_72%,transparent)] backdrop-blur-xl">
         <div className="mx-auto flex h-full max-w-[90rem] items-center justify-between gap-4 sync-page-inset">
           <Link href="/" className="sync-brand-link shrink-0">
             <SyncdifyWordmark variant="nav" />

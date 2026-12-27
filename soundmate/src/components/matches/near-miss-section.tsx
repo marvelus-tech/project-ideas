@@ -20,10 +20,37 @@ export type NearMissCard = {
   peerPlayedAfterYou: boolean;
 };
 
+const demoNearMisses: NearMissCard[] = [
+  {
+    id: "example-near-fern",
+    track: {
+      id: "example-fern",
+      name: "Fern",
+      artist: "Hollow Grove",
+      art: "/example-tracks/fern.png",
+    },
+    minutesApart: 12,
+    peerPlayedAfterYou: true,
+  },
+  {
+    id: "example-near-lowtide",
+    track: {
+      id: "example-lowtide",
+      name: "Low Tide",
+      artist: "Coastline Choir",
+      art: "/example-tracks/lowtide.png",
+    },
+    minutesApart: 18,
+    peerPlayedAfterYou: false,
+  },
+];
+
 export function NearMissSection({
   onConnected,
+  demoMode,
 }: {
   onConnected?: () => void;
+  demoMode?: boolean;
 }) {
   const [items, setItems] = useState<NearMissCard[]>([]);
   const [loading, setLoading] = useState(true);
@@ -41,10 +68,19 @@ export function NearMissSection({
   }, []);
 
   useEffect(() => {
+    if (demoMode) {
+      setItems(demoNearMisses);
+      setLoading(false);
+      return;
+    }
     void load();
-  }, [load]);
+  }, [demoMode, load]);
 
   async function act(id: string, action: "connect" | "pass") {
+    if (demoMode) {
+      toast.message("Preview demo — example near miss only.");
+      return;
+    }
     setBusyId(id);
     try {
       const res = await fetch("/api/matches/near-misses", {
@@ -75,12 +111,16 @@ export function NearMissSection({
 
   return (
     <section aria-labelledby="near-miss-heading" className="mb-8">
-      <h2
-        id="near-miss-heading"
-        className="text-sync-title mb-3"
-      >
-        Near misses
-      </h2>
+      <div className="mb-3 flex flex-wrap items-end justify-between gap-3">
+        <h2 id="near-miss-heading" className="text-sync-title">
+          Near misses
+        </h2>
+        {demoMode ? (
+          <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
+            Example data
+          </span>
+        ) : null}
+      </div>
       <p className="mb-4 text-sm text-[var(--text-secondary)]">
         Same track within 30 minutes — connect only if you both opt in.
       </p>
