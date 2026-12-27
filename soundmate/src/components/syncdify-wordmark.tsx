@@ -15,7 +15,7 @@ function WordmarkLayers({
   const shared = {
     src: "/brand/syncdify-wordmark.png",
     width: 1907,
-    height: 580,
+    height: 512,
     sizes: variant === "hero" ? "min(60vw, 360px)" : "34px",
     draggable: false as const,
     priority,
