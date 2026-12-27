@@ -7,6 +7,10 @@ import {
   SpotifyTrackAttribution,
 } from "@/components/spotify/spotify-ui";
 import { normalizeSpotifyTrackId } from "@/lib/track-id";
+import Image from "next/image";
+import { MiniWaveform } from "@/components/overlap/overlap-waveform";
+import { SyncSurface } from "@/components/overlap/sync-surface";
+import { accentWashForArt } from "@/lib/album-art-accent";
 
 export type NearMissCard = {
   id: string;
@@ -124,61 +128,69 @@ export function NearMissSection({
       <p className="mb-4 text-sm text-[var(--text-secondary)]">
         Same track within 30 minutes — connect only if you both opt in.
       </p>
-      <ul className="space-y-3">
+      <ul className="grid gap-4 sm:grid-cols-2">
         {items.map((item) => {
           const trackId = normalizeSpotifyTrackId(item.track.id);
           const title = item.track.name ?? "a track";
           const timing = item.peerPlayedAfterYou
             ? `${item.minutesApart} min after you`
             : `${item.minutesApart} min before you`;
+          const wash = accentWashForArt(item.track.art);
           return (
-            <li
-              key={item.id}
-              className="sync-panel rounded-lg p-4"
-            >
-              <div className="flex gap-3">
-                <AlbumArtSquare
-                  src={item.track.art}
-                  sizeClass="size-12"
-                  alt=""
-                />
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm text-[var(--text-secondary)]">
-                    Someone played{" "}
-                    <span className="font-medium text-[var(--text-primary)]">
-                      {title}
-                    </span>
-                    {" · "}
-                    {timing}
-                  </p>
-                  {item.track.artist ? (
-                    <p className="truncate text-xs text-[var(--text-muted)]">
-                      {item.track.artist}
+            <li key={item.id}>
+              <SyncSurface accentWash={wash} className="flex h-full flex-col p-4">
+                <div className="flex gap-3">
+                  {item.track.art ? (
+                    <Image
+                      src={item.track.art}
+                      alt=""
+                      width={72}
+                      height={72}
+                      className="size-[4.5rem] shrink-0 rounded-lg shadow-[0_12px_28px_-10px_rgba(0,0,0,0.85)]"
+                    />
+                  ) : (
+                    <AlbumArtSquare src={item.track.art} sizeClass="size-[4.5rem]" alt="" />
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium text-[var(--text-primary)]">
+                      Someone · Lisbon
                     </p>
-                  ) : null}
-                  {trackId ? (
-                    <SpotifyTrackAttribution trackId={trackId} className="mt-2" />
-                  ) : null}
+                    <p className="font-[family-name:var(--font-display)] text-lg font-semibold leading-tight">
+                      {title}
+                    </p>
+                    {item.track.artist ? (
+                      <p className="truncate text-xs text-[var(--text-muted)]">
+                        {item.track.artist}
+                      </p>
+                    ) : null}
+                  </div>
                 </div>
-              </div>
-              <div className="mt-3 flex gap-2">
-                <button
-                  type="button"
-                  className="sync-cta-filled flex-1 min-w-0 text-sm"
-                  disabled={busyId === item.id}
-                  onClick={() => void act(item.id, "connect")}
-                >
-                  Connect
-                </button>
-                <button
-                  type="button"
-                  className="sync-cta-ghost flex-1 min-w-0 justify-center text-sm"
-                  disabled={busyId === item.id}
-                  onClick={() => void act(item.id, "pass")}
-                >
-                  Pass
-                </button>
-              </div>
+                <div className="mt-3 flex items-center gap-2">
+                  <MiniWaveform className="h-3 w-10 shrink-0" />
+                  <p className="text-xs text-[var(--text-secondary)]">{timing}</p>
+                </div>
+                {trackId ? (
+                  <SpotifyTrackAttribution trackId={trackId} className="mt-2" />
+                ) : null}
+                <div className="mt-4 flex gap-2">
+                  <button
+                    type="button"
+                    className="sync-cta-filled flex-1 min-w-0 text-sm"
+                    disabled={busyId === item.id}
+                    onClick={() => void act(item.id, "connect")}
+                  >
+                    Connect
+                  </button>
+                  <button
+                    type="button"
+                    className="sync-cta-ghost flex-1 min-w-0 justify-center text-sm"
+                    disabled={busyId === item.id}
+                    onClick={() => void act(item.id, "pass")}
+                  >
+                    Pass
+                  </button>
+                </div>
+              </SyncSurface>
             </li>
           );
         })}

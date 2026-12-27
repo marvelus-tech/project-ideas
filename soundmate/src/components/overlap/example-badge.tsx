@@ -11,7 +11,7 @@ export function ExampleBadge({
   return (
     <span
       className={cn(
-        "text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]",
+        "inline-block whitespace-nowrap text-[10px] font-semibold uppercase tracking-[0.06em] text-[var(--text-muted)] sm:text-[11px] sm:tracking-[0.08em]",
         className,
       )}
     >

@@ -26,8 +26,8 @@ function MessageBubble({
       className={cn(
         "max-w-[85%] rounded-lg px-3.5 py-2 text-[15px] leading-snug",
         mine
-          ? "bg-[var(--sync-core)] text-[var(--sync-ink)]"
-          : "border border-[var(--hairline)] bg-[var(--surface-panel)] text-[var(--text-primary)]",
+          ? "bg-[linear-gradient(180deg,#c2ff63_0%,#a6f23f_100%)] text-[#07140a] shadow-[inset_0_1px_0_color-mix(in_srgb,white_45%,transparent)]"
+          : "border border-[var(--hairline)] bg-[color-mix(in_oklch,var(--surface-panel)_88%,black)] text-[var(--text-primary)]",
       )}
     >
       {message.body}

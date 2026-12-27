@@ -50,14 +50,17 @@
 }
 
 :root {
-  --bottom-nav-bar: 3.25rem;
+  --bottom-nav-bar: 4.75rem;
+  --app-safe-bottom: calc(
+    var(--bottom-nav-bar) + env(safe-area-inset-bottom, 0px) + 1.5rem
+  );
   --cream: #e8e4d6;
   --brand: oklch(0.72 0.19 145);
 
   /* Syncdify design language (marketing + app inheritance) */
-  --surface-void: oklch(0.06 0.01 145);
-  --surface-panel: oklch(0.11 0.012 260);
-  --surface-raised: oklch(0.14 0.014 260);
+  --surface-void: #050505;
+  --surface-panel: #111411;
+  --surface-raised: #181c18;
   --text-primary: oklch(0.98 0 0);
   --text-secondary: oklch(0.72 0.01 260);
   --text-muted: oklch(0.58 0.02 260);
@@ -201,9 +204,7 @@
 
 @layer utilities {
   .pb-bottom-nav {
-    padding-bottom: calc(
-      var(--bottom-nav-bar) + env(safe-area-inset-bottom, 0px) + 0.75rem
-    );
+    padding-bottom: var(--app-safe-bottom);
   }
 
   .sync-page-inset {
@@ -363,13 +364,26 @@
     background: linear-gradient(180deg, #cdff73 0%, #b0f54f 100%);
   }
 
+  .dark .sync-cta-filled:not(.sync-cta-ghost) {
+    background: linear-gradient(180deg, #c2ff63 0%, #a6f23f 100%);
+    color: #07140a;
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--sync-signal) 35%, transparent),
+      0 10px 30px -10px color-mix(in srgb, #96f03c 40%, transparent),
+      inset 0 1px 0 color-mix(in srgb, white 45%, transparent);
+  }
+
+  .dark .sync-cta-filled:not(.sync-cta-ghost):hover {
+    background: linear-gradient(180deg, #cdff73 0%, #b0f54f 100%);
+  }
+
   .sync-cta-filled {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     height: 3rem;
     padding: 0 1.75rem;
-    border-radius: 0.5rem;
+    border-radius: 14px;
     background: var(--sync-core);
     color: var(--sync-ink);
     font-size: 0.8125rem;

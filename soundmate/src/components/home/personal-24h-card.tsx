@@ -8,16 +8,28 @@ import {
 } from "@/components/spotify/spotify-ui";
 import type { Personal24hSummary } from "@/lib/personal-listening-summary";
 import { normalizeSpotifyTrackId } from "@/lib/track-id";
+import { usePreviewDemo } from "@/hooks/use-preview-demo";
+import { examplePersonal24hSummary, example24hStrip } from "@/lib/demo-example-data";
+import { OverlapWaveform } from "@/components/overlap/overlap-waveform";
+import { ExampleBadge } from "@/components/overlap/example-badge";
+import Image from "next/image";
 
 type SummaryResponse = {
   summary: Personal24hSummary;
 };
 
 export function Personal24hCard() {
+  const { active: demoActive, ready: demoReady } = usePreviewDemo();
   const [summary, setSummary] = useState<Personal24hSummary | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (!demoReady) return;
+    if (demoActive) {
+      setSummary(examplePersonal24hSummary);
+      setLoading(false);
+      return;
+    }
     let cancelled = false;
     async function load() {
       try {
@@ -33,7 +45,7 @@ export function Personal24hCard() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [demoActive, demoReady]);
 
   if (loading) {
     return (
@@ -77,10 +89,34 @@ export function Personal24hCard() {
         <h2 id="personal-24h-heading" className="text-sync-title">
           Your last 24 hours
         </h2>
-        <span className="text-sync-label-tech text-[var(--text-muted)]">
-          Personal
-        </span>
+        {demoActive ? (
+          <ExampleBadge className="shrink-0 whitespace-nowrap" />
+        ) : (
+          <span className="text-sync-meta">Personal</span>
+        )}
       </div>
+
+      <div className="mb-4 rounded-[14px] bg-[color-mix(in_oklch,black_40%,transparent)] p-3 shadow-[inset_0_0_0_1px_var(--hairline)]">
+        <OverlapWaveform compact height={64} width={280} />
+      </div>
+
+      {demoActive ? (
+        <div className="mb-4 flex gap-2">
+          {example24hStrip.map((t) => (
+            <div key={t.title} className="min-w-0 flex-1">
+              <Image
+                src={t.art}
+                alt=""
+                width={56}
+                height={56}
+                className="aspect-square w-full rounded-md"
+              />
+              <p className="mt-1 truncate text-[11px]">{t.title}</p>
+              <p className="text-[10px] text-[var(--text-muted)]">{t.plays} plays</p>
+            </div>
+          ))}
+        </div>
+      ) : null}
 
       {summary.mostReplayed ? (
         <div className="flex gap-3 border-b border-[var(--hairline)] pb-4">

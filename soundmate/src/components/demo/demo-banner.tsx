@@ -10,20 +10,24 @@ export function DemoBanner() {
   return (
     <div
       role="status"
-      className="mb-4 rounded-[14px] border border-[color-mix(in_srgb,var(--sync-signal)_25%,transparent)] bg-[color-mix(in_srgb,var(--sync-signal)_8%,transparent)] px-4 py-3 text-sm text-[var(--text-secondary)]"
+      className="relative z-10 mb-3 rounded-[12px] border border-[color-mix(in_srgb,var(--sync-signal)_22%,transparent)] bg-[color-mix(in_srgb,var(--sync-signal)_7%,transparent)] px-3 py-2 text-xs leading-snug text-[var(--text-secondary)] sm:mb-4 sm:rounded-[14px] sm:px-4 sm:py-2.5 sm:text-sm"
     >
-      <span className="font-medium text-[var(--sync-signal)]">Preview demo.</span>{" "}
-      Example people and tracks only — not mixed with real accounts.{" "}
+      <span className="font-semibold text-[var(--sync-signal)]">Preview demo</span>
+      <span className="hidden sm:inline">
+        {" "}
+        — example people and tracks only, never mixed with real accounts.
+      </span>
+      <span className="sm:hidden"> · example data only</span>{" "}
       <button
         type="button"
         onClick={() => void deactivate()}
         className="text-[var(--cream)] underline underline-offset-2"
       >
-        Exit demo
+        Exit
       </button>{" "}
       ·{" "}
       <Link href="/preview" className="text-[var(--cream)] underline underline-offset-2">
-        Preview hub
+        Hub
       </Link>
     </div>
   );

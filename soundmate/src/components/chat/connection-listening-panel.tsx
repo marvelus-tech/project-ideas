@@ -14,6 +14,8 @@ import type { TrackReactionKind, TrackReactionRow } from "@/lib/track-reactions"
 import { formatMessageTimestamp } from "@/lib/chat-time";
 import { mentionInChatText, windowStartIso } from "@/lib/listening-feed";
 import { cn } from "@/lib/utils";
+import { DEMO_CONNECTION_ID } from "@/lib/demo-example-data";
+import { exampleListeningFeedItems } from "@/lib/demo-listening-feed";
 
 const EMPTY_REACTIONS = new Set<TrackReactionKind>();
 
@@ -73,6 +75,29 @@ export function ConnectionListeningPanel({
 
   const load = useCallback(
     async (cursor?: string | null, append = false) => {
+      if (connectionId === DEMO_CONNECTION_ID) {
+        setData({
+          connectionId: DEMO_CONNECTION_ID,
+          peer: {
+            display_name: peerName,
+            avatar_url: peerAvatarUrl,
+            country: peerCountry,
+          },
+          visible: true,
+          windowStart: new Date(Date.now() - 86_400_000).toISOString(),
+          items: exampleListeningFeedItems,
+          nextCursor: null,
+        });
+        setMoreCursor(null);
+        setLoading(false);
+        setLoadingMore(false);
+        onFeedStatus?.({
+          visible: true,
+          itemCount: exampleListeningFeedItems.length,
+          reason: "ok",
+        });
+        return;
+      }
       if (!connectionActive) {
         onFeedStatus?.({
           visible: false,

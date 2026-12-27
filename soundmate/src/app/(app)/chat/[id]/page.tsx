@@ -16,12 +16,21 @@ import {
   type ChatThreadMeta,
 } from "@/components/chat/chat-thread-header";
 import { useConnectionRealtime } from "@/hooks/use-connection-realtime";
+import { usePreviewDemo } from "@/hooks/use-preview-demo";
+import {
+  DEMO_CONNECTION_ID,
+  DEMO_SELF_ID,
+  exampleChatMessages,
+  exampleChatMeta,
+} from "@/lib/demo-example-data";
 
 export default function ChatThreadPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
   const searchParams = useSearchParams();
   const connectionId = params.id;
+  const { active: demoActive, ready: demoReady } = usePreviewDemo();
+  const isDemoThread = demoReady && demoActive && connectionId === DEMO_CONNECTION_ID;
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [meta, setMeta] = useState<ChatThreadMeta | null>(null);
   const [selfId, setSelfId] = useState<string | null>(null);
@@ -37,9 +46,16 @@ export default function ChatThreadPage() {
     );
   }, []);
 
-  useConnectionRealtime(connectionId, appendMessage);
+  useConnectionRealtime(isDemoThread ? "" : connectionId, appendMessage);
 
   useEffect(() => {
+    if (isDemoThread) {
+      setMeta(exampleChatMeta);
+      setMessages(exampleChatMessages);
+      setSelfId(DEMO_SELF_ID);
+      setReady(true);
+      return;
+    }
     let cancelled = false;
     async function load() {
       const [msgRes, profRes, connRes] = await Promise.all([
@@ -73,7 +89,7 @@ export default function ChatThreadPage() {
     return () => {
       cancelled = true;
     };
-  }, [connectionId, router]);
+  }, [connectionId, isDemoThread, router]);
 
   useEffect(() => {
     if (searchParams.get("panel") === "listening" && ready) {
@@ -116,6 +132,15 @@ export default function ChatThreadPage() {
 
   const sendMessage = useCallback(
     async (body: string): Promise<boolean> => {
+      if (isDemoThread) {
+        appendMessage({
+          id: `ex-opt-${Date.now()}`,
+          sender_id: DEMO_SELF_ID,
+          body,
+          created_at: new Date().toISOString(),
+        });
+        return true;
+      }
       const optimisticId = `opt-${Date.now()}`;
       if (selfId) {
         appendMessage({
@@ -146,10 +171,14 @@ export default function ChatThreadPage() {
       toast.error("Could not send message");
       return false;
     },
-    [appendMessage, connectionId, selfId],
+    [appendMessage, connectionId, isDemoThread, selfId],
   );
 
   const endConnection = useCallback(async (): Promise<boolean> => {
+    if (isDemoThread) {
+      toast.message("Preview demo — connection not ended.");
+      return false;
+    }
     setEnding(true);
     try {
       const res = await fetch(`/api/connections/${connectionId}`, {
@@ -165,13 +194,19 @@ export default function ChatThreadPage() {
     } finally {
       setEnding(false);
     }
-  }, [connectionId, router]);
+  }, [connectionId, isDemoThread, router]);
 
   const chatActive = meta?.active !== false;
   const peerName = meta?.peer.display_name ?? "Connection";
 
   return (
-    <div className="mx-auto flex h-dvh max-w-lg flex-col bg-transparent">
+    <div className="mx-auto flex h-dvh max-w-2xl flex-col bg-transparent">
+      {isDemoThread ? (
+        <p className="shrink-0 border-b border-[color-mix(in_srgb,var(--sync-signal)_20%,transparent)] bg-[color-mix(in_srgb,var(--sync-signal)_6%,transparent)] px-3 py-2 text-center text-xs text-[var(--text-secondary)]">
+          <span className="font-medium text-[var(--sync-signal)]">Example chat.</span>{" "}
+          Messages are sample only.
+        </p>
+      ) : null}
       <ChatThreadHeader
         meta={meta}
         connectionId={connectionId}
@@ -189,7 +224,7 @@ export default function ChatThreadPage() {
           </p>
         )}
       </div>
-      <div className="shrink-0 border-t border-[var(--hairline)] bg-[var(--surface-void)]/95 pb-[calc(var(--bottom-nav-bar)+env(safe-area-inset-bottom,0px)+0.25rem)]">
+      <div className="shrink-0 border-t border-[var(--hairline)] bg-[color-mix(in_oklch,var(--surface-void)_92%,transparent)] pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md">
         <PeerReactionActivity
           connectionId={connectionId}
           peerName={peerName}

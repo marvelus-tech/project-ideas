@@ -32,15 +32,27 @@ import {
 const SPOTIFY_CONNECT = "/api/auth/spotify";
 
 const heroTrust = [
-  { label: "Async by design", icon: Clock },
-  { label: "You control sharing", icon: Shield },
-  { label: "Built on what you play", icon: BarChart3 },
+  {
+    label: "Async by design",
+    detail: "Close the app. Matches wait when you return.",
+    icon: Clock,
+  },
+  {
+    label: "You control sharing",
+    detail: "Last-24h feed is opt-in per connection.",
+    icon: Shield,
+  },
+  {
+    label: "Built on what you play",
+    detail: "Overlap from real Spotify plays, not a live room.",
+    icon: BarChart3,
+  },
 ] as const;
 
 const steps = [
   {
     title: "Listen",
-    body: "We read your recent Spotify plays in a 24-hour window. No performance, just what you actually played.",
+    body: "We read your recent Spotify plays from the last day. No performance, just what you actually played.",
     visual: "mini" as const,
   },
   {
@@ -220,8 +232,11 @@ function ExampleMatchCard({
     <motion.article {...reveal(reduceMotion, delay)}>
       <SyncSurface className="flex h-full flex-col p-5 sm:p-6">
         <div className="flex items-start justify-between gap-3">
-          <ExampleBadge className="normal-case tracking-wide" />
-          <MiniWaveform className="opacity-80" />
+          <ExampleBadge className="shrink-0 whitespace-nowrap normal-case tracking-wide" />
+          <div
+            className="h-8 w-16 rounded-md bg-[color-mix(in_oklch,black_35%,transparent)] shadow-[inset_0_0_0_1px_var(--hairline)]"
+            aria-hidden
+          />
         </div>
         <div className="relative mx-auto mt-4 aspect-square w-full max-w-[11rem]">
           <Image
@@ -305,7 +320,7 @@ export function LandingPage() {
         className="mx-auto max-w-[90rem] sync-page-inset pb-24 pt-8 sm:pt-10 lg:pt-12"
       >
         <section className="sync-hero-broadcast">
-          <div className="grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-8">
+          <div className="grid gap-8 lg:grid-cols-2 lg:items-center lg:gap-6 xl:gap-8">
             <motion.div
               className="sync-hero-broadcast__inner order-1 text-center lg:text-left"
               {...(reduceMotion
@@ -329,8 +344,8 @@ export function LandingPage() {
                 .
               </h1>
               <p className="mx-auto mt-5 max-w-[38ch] text-pretty text-sync-body-lg text-[var(--text-secondary)] lg:mx-0">
-                Async mood matching from your last 24 hours of Spotify plays. No live room, just
-                overlap when you come back.
+                Async mood matching from your recent Spotify plays. No live room — just overlap when
+                you come back.
               </p>
               <div className="mt-8 flex flex-col items-center gap-3 lg:items-start">
                 <ConnectCta broadcast />
@@ -340,7 +355,7 @@ export function LandingPage() {
             </motion.div>
 
             <motion.div
-              className="sync-hero-broadcast__inner order-3 flex justify-center lg:order-2 lg:justify-end"
+              className="sync-hero-broadcast__inner order-2 flex justify-center lg:order-2 lg:justify-end"
               {...(reduceMotion
                 ? {}
                 : {
@@ -357,15 +372,15 @@ export function LandingPage() {
             </motion.div>
 
             <motion.ul
-              className="order-2 grid list-none gap-4 sm:grid-cols-3 lg:order-3 lg:col-span-2"
+              className="order-3 grid list-none gap-3 sm:grid-cols-3 lg:order-3 lg:col-span-2"
               role="list"
               aria-label="Why Syncdify"
               {...reveal(!!reduceMotion, 0.08)}
             >
-              {heroTrust.map(({ label, icon: Icon }) => (
+              {heroTrust.map(({ label, detail, icon: Icon }) => (
                 <li
                   key={label}
-                  className="flex items-start gap-3 rounded-[14px] border border-[var(--hairline)] bg-[color-mix(in_oklch,var(--surface-panel)_60%,transparent)] px-4 py-3"
+                  className="flex items-start gap-3 rounded-[14px] border border-[var(--hairline)] bg-[color-mix(in_oklch,var(--surface-panel)_60%,transparent)] px-3 py-3 sm:px-4"
                 >
                   <span
                     className="flex size-8 shrink-0 items-center justify-center rounded-md bg-[color-mix(in_srgb,var(--sync-signal)_18%,transparent)] text-[var(--sync-signal)]"
@@ -373,9 +388,14 @@ export function LandingPage() {
                   >
                     <Icon className="size-4" strokeWidth={2} />
                   </span>
-                  <span className="text-sync-label-ui text-left text-sm text-[var(--text-primary)]">
-                    {label}
-                  </span>
+                  <div className="min-w-0 text-left">
+                    <span className="text-sync-label-ui block text-sm text-[var(--text-primary)]">
+                      {label}
+                    </span>
+                    <span className="mt-0.5 block text-xs leading-snug text-[var(--text-muted)]">
+                      {detail}
+                    </span>
+                  </div>
                 </li>
               ))}
             </motion.ul>
@@ -479,7 +499,7 @@ export function LandingPage() {
           className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center select-none"
           aria-hidden
         >
-          <span className="text-display-xl translate-y-[28%] bg-clip-text font-[family-name:var(--font-display)] lowercase text-transparent [background-image:var(--gradient-wordmark)]">
+          <span className="text-display-xl translate-y-[18%] bg-clip-text font-[family-name:var(--font-display)] lowercase text-transparent [background-image:var(--gradient-wordmark)]">
             syncdify
           </span>
         </div>

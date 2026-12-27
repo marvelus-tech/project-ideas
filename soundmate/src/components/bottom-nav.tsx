@@ -23,6 +23,9 @@ export function BottomNav() {
   if (/\/chat\/[^/]+\/video\/?$/.test(pathname)) {
     return null;
   }
+  if (pathname.startsWith("/chat/") && pathname !== "/chat") {
+    return null;
+  }
 
   return (
     <nav

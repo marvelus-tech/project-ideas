@@ -16,7 +16,7 @@ export function AppShell({
   description?: string;
 }) {
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col bg-transparent pb-bottom-nav sync-page-inset">
+    <div className="mx-auto flex min-h-dvh w-full max-w-[88rem] flex-col bg-transparent pb-bottom-nav sync-page-inset">
       <header className="sticky top-0 z-20 -mt-2 border-b border-[color-mix(in_oklch,var(--cream)_8%,transparent)] bg-[color-mix(in_oklch,var(--surface-void)_72%,transparent)] pt-[max(0.5rem,env(safe-area-inset-top,0px))] backdrop-blur-xl supports-[backdrop-filter]:bg-[color-mix(in_oklch,var(--surface-void)_55%,transparent)]">
         <div className="flex h-14 items-center justify-between gap-3">
           <Link href="/home" className="sync-brand-link shrink-0">
