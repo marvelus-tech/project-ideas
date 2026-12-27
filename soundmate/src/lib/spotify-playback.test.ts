@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  estimatedPlayStartFromPlayer,
   mergeRecentPlaybackForIngest,
   type ListeningHistoryItem,
 } from "@/lib/spotify-playback";
@@ -8,7 +9,7 @@ import {
 const NOW = Date.parse("2026-12-27T12:00:00.000Z");
 
 describe("mergeRecentPlaybackForIngest", () => {
-  it("does not invent a new row with wall-clock now while playing", () => {
+  it("adds live play estimate while is_playing before recently-played lists it", () => {
     const recent: ListeningHistoryItem[] = [
       {
         trackId: "a",
@@ -17,30 +18,31 @@ describe("mergeRecentPlaybackForIngest", () => {
         albumArtUrl: null,
         playedAt: new Date(NOW - 3_600_000),
       },
-      {
-        trackId: "b",
-        trackName: "B",
-        artistName: "Artist",
-        albumArtUrl: null,
-        playedAt: new Date(NOW - 7_200_000),
-      },
     ];
+    const fetchedAt = NOW;
+    const progressMs = 45_000;
+    const estimate = estimatedPlayStartFromPlayer(fetchedAt, progressMs)!;
 
     const history = mergeRecentPlaybackForIngest(
       recent,
       {
-        trackId: "c",
-        trackName: "C",
+        trackId: "live",
+        trackName: "Live",
         artistName: "Artist",
         albumArtUrl: null,
         isPlaying: true,
-        progressMs: 1000,
+        progressMs,
+        fetchedAtMs: fetchedAt,
+        estimatedPlayStart: estimate,
       },
       NOW,
     );
 
-    assert.equal(history.length, 2);
-    assert.ok(!history.some((h) => h.trackId === "c"));
+    assert.ok(history.some((h) => h.trackId === "live"));
+    assert.equal(
+      history.find((h) => h.trackId === "live")!.playedAt.getTime(),
+      estimate.getTime(),
+    );
   });
 
   it("reuses recently-played timestamp for the active track", () => {
@@ -64,6 +66,8 @@ describe("mergeRecentPlaybackForIngest", () => {
         albumArtUrl: null,
         isPlaying: true,
         progressMs: 60_000,
+        fetchedAtMs: NOW,
+        estimatedPlayStart: estimatedPlayStartFromPlayer(NOW, 60_000),
       },
       NOW,
     );
@@ -72,7 +76,7 @@ describe("mergeRecentPlaybackForIngest", () => {
     assert.equal(history[0]!.playedAt.getTime(), played.getTime());
   });
 
-  it("keeps distinct plays across polls (no duplicate timestamps)", () => {
+  it("keeps distinct replays of the same track in one day", () => {
     const t1 = new Date(NOW - 3_600_000);
     const t2 = new Date(NOW - 7_200_000);
     const recent: ListeningHistoryItem[] = [
@@ -99,8 +103,10 @@ describe("mergeRecentPlaybackForIngest", () => {
         trackName: "Same",
         artistName: "Artist",
         albumArtUrl: null,
-        isPlaying: true,
+        isPlaying: false,
         progressMs: 0,
+        fetchedAtMs: NOW,
+        estimatedPlayStart: estimatedPlayStartFromPlayer(NOW, 0),
       },
       NOW,
     );

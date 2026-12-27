@@ -6,11 +6,14 @@ import {
 import {
   effectiveExpiresAt,
   establishmentExpiryFields,
-  expiresAtFromOverlap,
   isExpired,
 } from "@/lib/match-expiry";
 import { LISTENING_FEED_RAW_CAP } from "@/lib/listening-feed";
-import { listeningEventDedupeKey } from "@/lib/listening-event-keys";
+import {
+  listeningEventDedupeKey,
+  sameListeningPlay,
+} from "@/lib/listening-event-keys";
+import { isNewSharedListen } from "@/lib/match-rematch";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { normalizeSpotifyTrackId } from "@/lib/track-id";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -114,6 +117,19 @@ export type ListeningSnapshot = {
   playedAt: Date;
 };
 
+function listeningRowStored(
+  existing: { track_id: string; played_at: string }[],
+  trackId: string,
+  playedAt: Date,
+): boolean {
+  return existing.some(
+    (ex) =>
+      listeningEventDedupeKey(ex.track_id, ex.played_at) ===
+        listeningEventDedupeKey(trackId, playedAt) ||
+      sameListeningPlay(ex.track_id, ex.played_at, trackId, playedAt),
+  );
+}
+
 export async function ingestListeningSnapshots(
   supabase: SupabaseClient,
   userId: string,
@@ -140,21 +156,17 @@ export async function ingestListeningSnapshots(
   }
 
   const trackIds = [...new Set(normalized.map((s) => s.trackId))];
-  const { data: existing } = await supabase
+  const { data: existingRows } = await supabase
     .from("listening_events")
-    .select("track_id, played_at")
+    .select("id, track_id, played_at")
     .eq("user_id", userId)
     .gte("played_at", windowStart)
     .in("track_id", trackIds);
 
-  const existingKeys = new Set(
-    (existing ?? []).map((r) =>
-      listeningEventDedupeKey(r.track_id as string, r.played_at as string),
-    ),
-  );
+  const existing = existingRows ?? [];
 
   const toInsert = normalized
-    .filter((s) => !existingKeys.has(listeningEventDedupeKey(s.trackId, s.playedAt)))
+    .filter((s) => !listeningRowStored(existing, s.trackId, s.playedAt))
     .map((s) => ({
       user_id: userId,
       track_id: s.trackId,
@@ -167,14 +179,45 @@ export async function ingestListeningSnapshots(
       ).toISOString(),
     }));
 
-  let inserted = 0;
+  const staleIds: string[] = [];
   for (const row of toInsert) {
+    for (const ex of existing) {
+      if (
+        sameListeningPlay(
+          ex.track_id,
+          ex.played_at,
+          row.track_id,
+          row.played_at,
+        ) &&
+        listeningEventDedupeKey(ex.track_id, ex.played_at) !==
+          listeningEventDedupeKey(row.track_id, row.played_at)
+      ) {
+        staleIds.push(ex.id as string);
+      }
+    }
+  }
+  if (staleIds.length > 0) {
+    await supabase.from("listening_events").delete().in("id", [...new Set(staleIds)]);
+  }
+
+  let inserted = 0;
+  if (toInsert.length > 0) {
     const { error: insertError } = await supabase
       .from("listening_events")
-      .insert(row);
-    if (insertError?.code === "23505") continue;
-    if (insertError) throw insertError;
-    inserted += 1;
+      .insert(toInsert);
+    if (insertError?.code === "23505") {
+      for (const row of toInsert) {
+        const { error: oneErr } = await supabase
+          .from("listening_events")
+          .insert(row);
+        if (!oneErr) inserted += 1;
+        else if (oneErr.code !== "23505") throw oneErr;
+      }
+    } else if (insertError) {
+      throw insertError;
+    } else {
+      inserted = toInsert.length;
+    }
   }
 
   await purgeExpiredListeningEvents(supabase);
@@ -196,6 +239,215 @@ export async function ingestListeningEvent(
   };
 }
 
+type StoredMatchRow = {
+  id: string;
+  user_a_id: string;
+  user_b_id: string;
+  track_id: string;
+  status: string;
+  overlap_at: string | null;
+  expires_at: string | null;
+  user_a_status: string;
+  user_b_status: string;
+};
+
+function matchPairKey(userA: string, userB: string, trackId: string): string {
+  return `${userA}:${userB}:${trackId}`;
+}
+
+async function bulkFindAndCreateMatches(
+  supabase: SupabaseClient,
+  userId: string,
+  snapshots: ListeningSnapshot[],
+): Promise<{ matchCount: number; peersEligible: number }> {
+  if (snapshots.length === 0) {
+    return { matchCount: 0, peersEligible: 0 };
+  }
+
+  await expireStaleMatchSuggestions(supabase);
+
+  const windowStart = new Date(Date.now() - MATCH_WINDOW_MS).toISOString();
+  const trackIds = [...new Set(snapshots.map((s) => s.trackId))];
+
+  const { data: peerEvents, error: peerErr } = await supabase
+    .from("listening_events")
+    .select("user_id, track_id, played_at")
+    .in("track_id", trackIds)
+    .gte("played_at", windowStart)
+    .neq("user_id", userId)
+    .order("played_at", { ascending: false })
+    .limit(5000);
+  if (peerErr) throw peerErr;
+
+  const peerLatest = new Map<string, Map<string, string>>();
+  for (const row of peerEvents ?? []) {
+    const tid = row.track_id as string;
+    const uid = row.user_id as string;
+    if (!peerLatest.has(tid)) peerLatest.set(tid, new Map());
+    const byUser = peerLatest.get(tid)!;
+    if (!byUser.has(uid)) byUser.set(uid, row.played_at as string);
+  }
+
+  const { data: existingMatches, error: matchErr } = await supabase
+    .from("match_suggestions")
+    .select(
+      "id, user_a_id, user_b_id, track_id, status, overlap_at, expires_at, user_a_status, user_b_status",
+    )
+    .or(`user_a_id.eq.${userId},user_b_id.eq.${userId}`)
+    .in("track_id", trackIds);
+  if (matchErr) throw matchErr;
+
+  const existingByKey = new Map<string, StoredMatchRow>();
+  for (const row of existingMatches ?? []) {
+    existingByKey.set(
+      matchPairKey(
+        row.user_a_id as string,
+        row.user_b_id as string,
+        row.track_id as string,
+      ),
+      row as StoredMatchRow,
+    );
+  }
+
+  const peerIdSet = new Set<string>();
+  for (const byUser of peerLatest.values()) {
+    for (const uid of byUser.keys()) peerIdSet.add(uid);
+  }
+
+  let peersEligible = 0;
+  if (peerIdSet.size > 0) {
+    const { data: profiles } = await supabase
+      .from("profiles")
+      .select("id")
+      .in("id", [...peerIdSet])
+      .eq("matching_enabled", true);
+    const enabled = new Set((profiles ?? []).map((p) => p.id as string));
+
+    let matchCount = 0;
+
+    for (const snapshot of snapshots) {
+      const peers = peerLatest.get(snapshot.trackId);
+      if (!peers) continue;
+
+      const peersByRecency = [...peers.entries()]
+        .sort(
+          (a, b) => new Date(b[1]).getTime() - new Date(a[1]).getTime(),
+        )
+        .map(([id]) => id)
+        .filter((id) => enabled.has(id))
+        .slice(0, MAX_MATCH_SUGGESTIONS);
+
+      peersEligible = Math.max(peersEligible, peersByRecency.length);
+
+      for (const peerId of peersByRecency) {
+        const peerPlayedAt = peers.get(peerId);
+        if (!peerPlayedAt) continue;
+        const [userA, userB] = orderedPair(userId, peerId);
+        const expiry = establishmentExpiryFields(
+          snapshot.playedAt,
+          peerPlayedAt,
+        );
+        const key = matchPairKey(userA, userB, snapshot.trackId);
+        const existing = existingByKey.get(key);
+
+        if (existing?.status === "connected" || existing?.status === "declined") {
+          continue;
+        }
+
+        if (existing?.status === "pending") {
+          if (!existing.overlap_at || !existing.expires_at) {
+            await supabase
+              .from("match_suggestions")
+              .update({
+                ...expiry,
+                track_name: snapshot.trackName,
+                artist_name: snapshot.artistName,
+                album_art_url: snapshot.albumArtUrl,
+              })
+              .eq("id", existing.id);
+          }
+          continue;
+        }
+
+        if (existing?.status === "expired") {
+          if (
+            !isNewSharedListen(
+              existing.overlap_at,
+              snapshot.playedAt,
+              peerPlayedAt,
+            )
+          ) {
+            continue;
+          }
+          const connectExpires = expiry.expires_at;
+          if (isExpired(connectExpires)) continue;
+
+          const { error: upErr } = await supabase
+            .from("match_suggestions")
+            .update({
+              status: "pending",
+              user_a_status: "pending",
+              user_b_status: "pending",
+              track_name: snapshot.trackName,
+              artist_name: snapshot.artistName,
+              album_art_url: snapshot.albumArtUrl,
+              overlap_at: expiry.overlap_at,
+              expires_at: connectExpires,
+            })
+            .eq("id", existing.id);
+          if (!upErr) {
+            matchCount += 1;
+            existingByKey.set(key, {
+              ...existing,
+              status: "pending",
+              user_a_status: "pending",
+              user_b_status: "pending",
+              overlap_at: expiry.overlap_at,
+              expires_at: connectExpires,
+            });
+          }
+          continue;
+        }
+
+        const { data: inserted, error: insertErr } = await supabase
+          .from("match_suggestions")
+          .insert({
+            user_a_id: userA,
+            user_b_id: userB,
+            track_id: snapshot.trackId,
+            track_name: snapshot.trackName,
+            artist_name: snapshot.artistName,
+            album_art_url: snapshot.albumArtUrl,
+            ...expiry,
+          })
+          .select("id")
+          .single();
+
+        if (!insertErr && inserted) {
+          matchCount += 1;
+          existingByKey.set(key, {
+            id: inserted.id as string,
+            user_a_id: userA,
+            user_b_id: userB,
+            track_id: snapshot.trackId,
+            status: "pending",
+            overlap_at: expiry.overlap_at,
+            expires_at: expiry.expires_at,
+            user_a_status: "pending",
+            user_b_status: "pending",
+          });
+        } else if (insertErr) {
+          console.error("[match] insert failed", insertErr.code);
+        }
+      }
+    }
+
+    return { matchCount, peersEligible };
+  }
+
+  return { matchCount: 0, peersEligible: 0 };
+}
+
 export async function findAndCreateMatches(
   supabase: SupabaseClient,
   userId: string,
@@ -207,154 +459,11 @@ export async function findAndCreateMatches(
     playedAt: Date;
   },
 ) {
-  await expireStaleMatchSuggestions(supabase);
-
-  const myPlayedAt = snapshot.playedAt;
   const trackId = normalizeSpotifyTrackId(snapshot.trackId);
   if (!trackId) return { matchCount: 0, peersEligible: 0 };
-
-  const windowStart = new Date(Date.now() - MATCH_WINDOW_MS).toISOString();
-
-  const { data: events, error } = await supabase
-    .from("listening_events")
-    .select("user_id, played_at, track_id")
-    .gte("played_at", windowStart)
-    .neq("user_id", userId)
-    .eq("track_id", trackId)
-    .order("played_at", { ascending: false })
-    .limit(500);
-
-  if (error) throw error;
-
-  const latestPlayByUser = new Map<string, string>();
-  for (const row of events ?? []) {
-    const uid = row.user_id as string;
-    if (!latestPlayByUser.has(uid)) {
-      latestPlayByUser.set(uid, row.played_at as string);
-    }
-  }
-
-  const peersByRecency = [...latestPlayByUser.entries()]
-    .sort(
-      (a, b) =>
-        new Date(b[1]).getTime() - new Date(a[1]).getTime(),
-    )
-    .map(([id]) => id);
-
-  if (peersByRecency.length === 0) return { matchCount: 0, peersEligible: 0 };
-
-  const { data: profiles, error: profErr } = await supabase
-    .from("profiles")
-    .select("id")
-    .in("id", peersByRecency)
-    .eq("matching_enabled", true);
-  if (profErr) throw profErr;
-
-  const enabled = new Set((profiles ?? []).map((p) => p.id as string));
-  const uniquePeerIds = peersByRecency
-    .filter((id) => enabled.has(id))
-    .slice(0, MAX_MATCH_SUGGESTIONS);
-
-  const created = [];
-  for (const peerId of uniquePeerIds) {
-    const [userA, userB] = orderedPair(userId, peerId);
-    const peerPlayedAt = latestPlayByUser.get(peerId);
-    if (!peerPlayedAt) continue;
-
-    const expiry = establishmentExpiryFields(myPlayedAt, peerPlayedAt);
-
-    const { data: existing } = await supabase
-      .from("match_suggestions")
-      .select(
-        "id, status, overlap_at, expires_at, user_a_status, user_b_status",
-      )
-      .eq("user_a_id", userA)
-      .eq("user_b_id", userB)
-      .eq("track_id", trackId)
-      .maybeSingle();
-
-    if (existing?.status === "connected") {
-      continue;
-    }
-
-    if (existing?.status === "pending") {
-      // Timer is fixed at establishment; do not extend on later app visits or ingests.
-      if (!existing.overlap_at || !existing.expires_at) {
-        await supabase
-          .from("match_suggestions")
-          .update({
-            ...expiry,
-            track_name: snapshot.trackName,
-            artist_name: snapshot.artistName,
-            album_art_url: snapshot.albumArtUrl,
-          })
-          .eq("id", existing.id);
-      }
-      continue;
-    }
-
-    if (existing?.status === "declined") {
-      continue;
-    }
-
-    if (existing?.status === "expired") {
-      const overlapAt = existing.overlap_at as string | null;
-      if (!overlapAt) continue;
-      const connectExpires = expiresAtFromOverlap(new Date(overlapAt)).toISOString();
-      if (isExpired(connectExpires)) continue;
-
-      const aStatus = existing.user_a_status as string;
-      const bStatus = existing.user_b_status as string;
-      const rowStatus =
-        aStatus === "accepted" && bStatus === "accepted"
-          ? "connected"
-          : "pending";
-
-      const { data: revived, error: reviveErr } = await supabase
-        .from("match_suggestions")
-        .update({
-          status: rowStatus,
-          track_name: snapshot.trackName,
-          artist_name: snapshot.artistName,
-          album_art_url: snapshot.albumArtUrl,
-          overlap_at: overlapAt,
-          expires_at: connectExpires,
-        })
-        .eq("id", existing.id)
-        .select("id")
-        .single();
-      if (!reviveErr && revived) created.push(revived);
-      else if (reviveErr) {
-        console.error("[match] revive failed", reviveErr.code);
-      }
-      continue;
-    }
-
-    const { data: inserted, error: insertErr } = await supabase
-      .from("match_suggestions")
-      .insert({
-        user_a_id: userA,
-        user_b_id: userB,
-        track_id: trackId,
-        track_name: snapshot.trackName,
-        artist_name: snapshot.artistName,
-        album_art_url: snapshot.albumArtUrl,
-        ...expiry,
-      })
-      .select("id")
-      .single();
-
-    if (!insertErr && inserted) {
-      created.push(inserted);
-    } else if (insertErr) {
-      console.error("[match] insert failed", insertErr.code);
-    }
-  }
-
-  return {
-    matchCount: created.length,
-    peersEligible: uniquePeerIds.length,
-  };
+  return bulkFindAndCreateMatches(supabase, userId, [
+    { ...snapshot, trackId },
+  ]);
 }
 
 /** Expire stale rows, then scan this user's listening_events in the 24h window. */
@@ -391,34 +500,28 @@ export async function ensureMatchesForUser(
 
   if (error) throw error;
 
-  const latestByTrack = new Map<
-    string,
-    {
-      trackId: string;
-      trackName: string | null;
-      artistName: string | null;
-      albumArtUrl: string | null;
-      playedAt: Date;
-    }
-  >();
+  const snapshots: ListeningSnapshot[] = [];
+  const seen = new Set<string>();
 
   for (const row of myEvents ?? []) {
     const trackId = normalizeSpotifyTrackId(row.track_id as string);
-    if (!trackId || latestByTrack.has(trackId)) continue;
-    latestByTrack.set(trackId, {
+    if (!trackId) continue;
+    const playedAt = new Date(row.played_at as string);
+    const key = listeningEventDedupeKey(trackId, playedAt);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    snapshots.push({
       trackId,
       trackName: row.track_name as string | null,
       artistName: row.artist_name as string | null,
       albumArtUrl: row.album_art_url as string | null,
-      playedAt: new Date(row.played_at as string),
+      playedAt,
     });
   }
 
-  for (const snap of latestByTrack.values()) {
-    await findAndCreateMatches(supabase, userId, snap);
-  }
+  await bulkFindAndCreateMatches(supabase, userId, snapshots);
 
-  return { tracksProcessed: latestByTrack.size };
+  return { tracksProcessed: snapshots.length };
 }
 
 export async function respondToMatch(

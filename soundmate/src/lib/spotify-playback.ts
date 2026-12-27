@@ -1,5 +1,8 @@
 import { LISTENING_RETENTION_MS } from "@/lib/constants";
-import { listeningEventDedupeKey } from "@/lib/listening-event-keys";
+import {
+  listeningEventDedupeKey,
+  sameListeningPlay,
+} from "@/lib/listening-event-keys";
 import type { PlaybackSnapshot } from "@/lib/spotify";
 
 const SPOTIFY_API = "https://api.spotify.com/v1";
@@ -65,7 +68,19 @@ export type CurrentlyPlayingPayload = {
   albumArtUrl: string | null;
   isPlaying: boolean;
   progressMs: number | null;
+  fetchedAtMs: number | null;
+  estimatedPlayStart: Date | null;
 };
+
+export function estimatedPlayStartFromPlayer(
+  fetchedAtMs: number | null,
+  progressMs: number | null,
+): Date | null {
+  if (fetchedAtMs == null || progressMs == null) return null;
+  if (!Number.isFinite(fetchedAtMs) || !Number.isFinite(progressMs)) return null;
+  const start = fetchedAtMs - progressMs;
+  return Number.isFinite(start) ? new Date(start) : null;
+}
 
 async function fetchCurrentlyPlayingPayload(
   accessToken: string,
@@ -74,29 +89,31 @@ async function fetchCurrentlyPlayingPayload(
     headers: { Authorization: `Bearer ${accessToken}` },
   });
 
+  const empty: CurrentlyPlayingPayload = {
+    trackId: null,
+    trackName: null,
+    artistName: null,
+    albumArtUrl: null,
+    isPlaying: false,
+    progressMs: null,
+    fetchedAtMs: null,
+    estimatedPlayStart: null,
+  };
+
   if (res.status === 204 || res.status === 404 || !res.ok) {
-    return {
-      trackId: null,
-      trackName: null,
-      artistName: null,
-      albumArtUrl: null,
-      isPlaying: false,
-      progressMs: null,
-    };
+    return empty;
   }
 
   const data = await res.json();
   const item = data?.item;
   if (!item?.id) {
-    return {
-      trackId: null,
-      trackName: null,
-      artistName: null,
-      albumArtUrl: null,
-      isPlaying: false,
-      progressMs: null,
-    };
+    return empty;
   }
+
+  const fetchedAtMs =
+    typeof data.timestamp === "number" ? data.timestamp : Date.now();
+  const progressMs =
+    typeof data.progress_ms === "number" ? data.progress_ms : null;
 
   return {
     trackId: item.id,
@@ -104,7 +121,9 @@ async function fetchCurrentlyPlayingPayload(
     artistName: artistNames(item),
     albumArtUrl: item.album?.images?.[0]?.url ?? null,
     isPlaying: Boolean(data.is_playing),
-    progressMs: typeof data.progress_ms === "number" ? data.progress_ms : null,
+    progressMs,
+    fetchedAtMs,
+    estimatedPlayStart: estimatedPlayStartFromPlayer(fetchedAtMs, progressMs),
   };
 }
 
@@ -114,12 +133,16 @@ function snapshotFromHistoryAndPlayer(
 ): PlaybackSnapshot {
   if (current.trackId) {
     const match = recent.find((r) => r.trackId === current.trackId);
+    const playedAt =
+      current.isPlaying && current.estimatedPlayStart
+        ? current.estimatedPlayStart
+        : (match?.playedAt ?? current.estimatedPlayStart);
     return {
       trackId: current.trackId,
       trackName: current.trackName,
       artistName: current.artistName,
       albumArtUrl: current.albumArtUrl,
-      playedAt: match?.playedAt ?? null,
+      playedAt: playedAt ?? null,
       isPlaying: current.isPlaying,
     };
   }
@@ -144,7 +167,20 @@ function snapshotFromHistoryAndPlayer(
   };
 }
 
-/** History rows for ingest: Spotify played_at only (never wall-clock now). */
+function historyHasPlay(
+  history: ListeningHistoryItem[],
+  trackId: string,
+  playedAt: Date,
+): boolean {
+  return history.some(
+    (h) =>
+      listeningEventDedupeKey(h.trackId, h.playedAt) ===
+        listeningEventDedupeKey(trackId, playedAt) ||
+      sameListeningPlay(h.trackId, h.playedAt, trackId, playedAt),
+  );
+}
+
+/** History for ingest: official recently-played + live play estimate while is_playing. */
 export function mergeRecentPlaybackForIngest(
   recent: ListeningHistoryItem[],
   current: CurrentlyPlayingPayload,
@@ -163,15 +199,35 @@ export function mergeRecentPlaybackForIngest(
     history.push(item);
   }
 
-  if (current.isPlaying && current.trackId) {
-    const inWindow = history.some((h) => h.trackId === current.trackId);
-    if (!inWindow) {
-      const newest = recent.find((r) => r.trackId === current.trackId);
-      if (newest && newest.playedAt.getTime() >= cutoff) {
-        const key = listeningEventDedupeKey(newest.trackId, newest.playedAt);
+  if (
+    current.isPlaying &&
+    current.trackId &&
+    current.estimatedPlayStart &&
+    current.estimatedPlayStart.getTime() >= cutoff
+  ) {
+    const official = recent.find((r) => r.trackId === current.trackId);
+    const reconciledToOfficial =
+      official &&
+      sameListeningPlay(
+        current.trackId,
+        official.playedAt,
+        current.trackId,
+        current.estimatedPlayStart,
+      );
+
+    if (!reconciledToOfficial) {
+      const liveItem: ListeningHistoryItem = {
+        trackId: current.trackId,
+        trackName: current.trackName,
+        artistName: current.artistName,
+        albumArtUrl: current.albumArtUrl,
+        playedAt: current.estimatedPlayStart,
+      };
+      if (!historyHasPlay(history, liveItem.trackId, liveItem.playedAt)) {
+        const key = listeningEventDedupeKey(liveItem.trackId, liveItem.playedAt);
         if (!seen.has(key)) {
           seen.add(key);
-          history.push(newest);
+          history.push(liveItem);
         }
       }
     }
@@ -181,10 +237,6 @@ export function mergeRecentPlaybackForIngest(
   return history;
 }
 
-/**
- * One parallel Spotify round-trip for ingest: recently-played (history) + now playing (UI).
- * History uses only Spotify played_at timestamps (no synthetic "now" rows).
- */
 export async function fetchSpotifyPlaybackBundle(accessToken: string): Promise<{
   history: ListeningHistoryItem[];
   snapshot: PlaybackSnapshot;
@@ -202,7 +254,6 @@ export async function fetchSpotifyPlaybackBundle(accessToken: string): Promise<{
   };
 }
 
-/** @deprecated Use fetchSpotifyPlaybackBundle */
 export async function fetchCurrentlyPlaying(
   accessToken: string,
 ): Promise<PlaybackSnapshot> {
@@ -210,14 +261,12 @@ export async function fetchCurrentlyPlaying(
   return snapshot;
 }
 
-/** @deprecated Use fetchSpotifyPlaybackBundle */
 export async function fetchListeningHistoryForMatching(
   accessToken: string,
 ): Promise<{ history: ListeningHistoryItem[]; snapshot: PlaybackSnapshot }> {
   return fetchSpotifyPlaybackBundle(accessToken);
 }
 
-/** Lightweight poll: current player state only (one Spotify request). */
 export async function fetchPlaybackSnapshotLight(
   accessToken: string,
   recentFallback?: ListeningHistoryItem[],

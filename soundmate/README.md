@@ -105,7 +105,7 @@ Production env vars on Vercel use the custom domain; preview keeps the `fam-fm-g
 
 ### Production polling (required for background matching)
 
-`vercel.json` schedules `GET /api/cron/poll-playback` every 5 minutes (Vercel Cron uses GET). Set **`CRON_SECRET`** in Vercel; the route rejects unauthenticated calls, including when the secret is missing. Each cron tick polls **one rotating batch** (`CRON_USER_BATCH_SIZE`, default 100) so large user lists do not time out.
+`vercel.json` schedules `GET /api/cron/poll-playback` every 5 minutes (Vercel Cron uses GET). Set **`CRON_SECRET`** in Vercel; the route rejects unauthenticated calls, including when the secret is missing. Each cron run scans **all** matching-enabled users in batches of `CRON_USER_BATCH_SIZE` (default 100) with limited Spotify concurrency (`CRON_SPOTIFY_CONCURRENCY`, default 5).
 
 Foreground app shell: `GET /api/playback/now` every 20s (one Spotify call) and `POST /api/playback/ingest` every 90s (two parallel Spotify calls + DB). Screenshot demo UI: set `NEXT_PUBLIC_MATCHES_DEMO=1` and open `/matches/demo`.
 
