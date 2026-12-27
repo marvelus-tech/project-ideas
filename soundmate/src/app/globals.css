@@ -51,6 +51,7 @@
 
 :root {
   --bottom-nav-bar: 3.25rem;
+  --cream: #e8e4d6;
   --brand: oklch(0.72 0.19 145);
 
   /* Syncdify design language (marketing + app inheritance) */
@@ -284,6 +285,12 @@
     text-transform: uppercase;
   }
 
+  .text-sync-meta {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
   .text-sync-label-ui {
     font-size: 0.8125rem;
     font-weight: 500;
@@ -341,6 +348,19 @@
   .sync-band-hover:hover,
   .sync-band-hover:focus-within {
     color: var(--sync-signal);
+  }
+
+  .sync-cta-filled--signal {
+    background: linear-gradient(180deg, #c2ff63 0%, #a6f23f 100%);
+    color: #07140a;
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--sync-signal) 35%, transparent),
+      0 10px 30px -10px color-mix(in srgb, #96f03c 55%, transparent),
+      inset 0 1px 0 color-mix(in srgb, white 45%, transparent);
+  }
+
+  .sync-cta-filled--signal:hover {
+    background: linear-gradient(180deg, #cdff73 0%, #b0f54f 100%);
   }
 
   .sync-cta-filled {

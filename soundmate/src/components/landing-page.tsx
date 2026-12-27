@@ -23,7 +23,11 @@ import {
   SpotifyPoweredFooter,
 } from "@/components/spotify/spotify-ui";
 import { SyncdifyWordmark } from "@/components/syncdify-wordmark";
-import { exampleHeroMatch, exampleMatches } from "@/lib/example-fixtures";
+import {
+  EXAMPLE_TRACK_ART,
+  exampleHeroMatch,
+  exampleMatches,
+} from "@/lib/example-fixtures";
 
 const SPOTIFY_CONNECT = "/api/auth/spotify";
 
@@ -51,7 +55,13 @@ const steps = [
   },
 ] as const;
 
-const exampleMatchCards = [
+const exampleMatchCards: {
+  title: string;
+  detail: string;
+  art: string;
+  trackTitle: string;
+  artist: string;
+}[] = [
   {
     title: "Same song, same hour",
     detail: "Different city, same title on repeat.",
@@ -62,14 +72,14 @@ const exampleMatchCards = [
   {
     title: "Same artist spiral",
     detail: "Different playlists, same obsession.",
-    art: exampleMatches[1]!.track.art,
+    art: exampleMatches[1]!.track.art ?? EXAMPLE_TRACK_ART.papersun,
     trackTitle: exampleMatches[1]!.track.name,
     artist: exampleMatches[1]!.track.artist,
   },
   {
     title: "Same late-night genre",
     detail: "No label required. Just overlap.",
-    art: exampleMatches[0]!.track.art,
+    art: exampleMatches[0]!.track.art ?? EXAMPLE_TRACK_ART.midnight,
     trackTitle: exampleMatches[0]!.track.name,
     artist: exampleMatches[0]!.track.artist,
   },
