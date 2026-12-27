@@ -11,9 +11,12 @@ import { ProfileAvatarUpload } from "@/components/profile-avatar-upload";
 import { Switch } from "@/components/ui/switch";
 import { OwnListeningPreview } from "@/components/settings/own-listening-preview";
 import { countryFlagEmoji, listCountryOptions } from "@/lib/countries";
+import { usePreviewDemo } from "@/hooks/use-preview-demo";
 
 export default function SettingsPage() {
   const router = useRouter();
+  const { active: demoActive, ready: demoReady } = usePreviewDemo();
+  const demoMode = demoReady && demoActive;
   const [displayName, setDisplayName] = useState("");
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [accountEmail, setAccountEmail] = useState("");
@@ -28,6 +31,16 @@ export default function SettingsPage() {
   const [countryOptions] = useState(() => listCountryOptions());
 
   useEffect(() => {
+    if (!demoReady) return;
+    if (demoActive) {
+      setDisplayName("Preview listener");
+      setHasSpotify(true);
+      setShare24hFeed(true);
+      setShowCountryOnMatches(true);
+      setCountryAutomatic(true);
+      setCountryCode("AU");
+      return;
+    }
     fetch("/api/profile")
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
@@ -48,9 +61,15 @@ export default function SettingsPage() {
       .then((data) => {
         if (data) setShare24hFeed(Boolean(data.share24hFeed));
       });
-  }, []);
+  }, [demoActive, demoReady]);
 
   async function setSharing(enabled: boolean) {
+    if (demoMode) {
+      toast.message("Preview demo", {
+        description: "Sharing settings are disabled in the example preview.",
+      });
+      return;
+    }
     setShare24hFeed(enabled);
     const res = await fetch("/api/profile/listening-sharing", {
       method: "PATCH",
@@ -66,6 +85,12 @@ export default function SettingsPage() {
   }
 
   async function saveProfile() {
+    if (demoMode) {
+      toast.message("Preview demo", {
+        description: "Profile changes are not saved in the example preview.",
+      });
+      return;
+    }
     const res = await fetch("/api/profile", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -91,6 +116,7 @@ export default function SettingsPage() {
   }
 
   async function startCheckout() {
+    if (demoMode) return;
     const res = await fetch("/api/billing/checkout", { method: "POST" });
     const data = await res.json().catch(() => ({}));
     if (res.ok && data.url) window.location.href = data.url as string;
@@ -100,6 +126,12 @@ export default function SettingsPage() {
   const [deleteConfirm, setDeleteConfirm] = useState("");
 
   async function disconnect() {
+    if (demoMode) {
+      toast.message("Preview demo", {
+        description: "Disconnect is disabled in the example preview.",
+      });
+      return;
+    }
     if (!confirm("Disconnect Spotify and delete listening data?")) return;
     const res = await fetch("/api/auth/disconnect", { method: "POST" });
     if (res.ok) {
@@ -109,6 +141,12 @@ export default function SettingsPage() {
   }
 
   async function deleteAccount() {
+    if (demoMode) {
+      toast.message("Preview demo", {
+        description: "Account deletion is disabled in the example preview.",
+      });
+      return;
+    }
     if (deleteConfirm !== "DELETE") {
       toast.error('Type DELETE in the box to confirm.');
       return;
@@ -135,7 +173,7 @@ export default function SettingsPage() {
   }
 
   return (
-    <AppShellWithNav title="Settings" meta="Account">
+    <AppShellWithNav title="Settings" description="Profile, listening privacy, and Spotify connection.">
       <div className="space-y-8">
         <SettingsSection label="Profile" index="01">
           <ProfileAvatarUpload
@@ -145,13 +183,19 @@ export default function SettingsPage() {
           />
           <ProfileField label="Display name" value={displayName} onChange={setDisplayName} />
           <ProfileField
-            label="Account email (tester / billing)"
+            label="Email (optional)"
             value={accountEmail}
             onChange={setAccountEmail}
-            hint="Used for Premium tester allowlist. Must match the email on PREMIUM_ALLOWLIST in Vercel."
+            hint="For Premium receipts and tester access when billing is enabled."
+            disabled={demoMode}
           />
-          <button type="button" className="sync-cta-filled mt-2 w-full" onClick={() => void saveProfile()}>
-            Save
+          <button
+            type="button"
+            className="sync-cta-filled mt-2 w-full disabled:opacity-50"
+            onClick={() => void saveProfile()}
+            disabled={demoMode}
+          >
+            {demoMode ? "Save (preview)" : "Save"}
           </button>
         </SettingsSection>
 
@@ -313,10 +357,11 @@ export default function SettingsPage() {
           </div>
           <Button
             variant="destructive"
-            className="mt-2 h-12 w-full rounded-lg"
+            className="mt-2 h-12 w-full rounded-lg disabled:opacity-50"
             onClick={() => void deleteAccount()}
+            disabled={demoMode}
           >
-            Delete my account
+            {demoMode ? "Delete (preview)" : "Delete my account"}
           </Button>
         </SettingsSection>
       </div>
@@ -337,7 +382,7 @@ function SettingsSection({
     <section className="sync-settings-section space-y-4">
       <div className="flex items-baseline justify-between gap-4">
         <h2 className="text-sync-title">{label}</h2>
-        <span className="font-mono text-sync-label-tech text-[var(--text-muted)]">{index}</span>
+        <span className="text-sync-meta sr-only">{index}</span>
       </div>
       <div className="sync-panel space-y-4 rounded-lg p-4">{children}</div>
     </section>
@@ -349,11 +394,13 @@ function ProfileField({
   value,
   onChange,
   hint,
+  disabled,
 }: {
   label: string;
   value: string;
   onChange: (v: string) => void;
   hint?: string;
+  disabled?: boolean;
 }) {
   return (
     <div className="sync-form-row">
@@ -362,6 +409,7 @@ function ProfileField({
         type="email"
         value={value}
         onChange={(e) => onChange(e.target.value)}
+        disabled={disabled}
         className="h-11 rounded-lg border-[var(--hairline)] bg-[var(--surface-raised)]"
       />
       {hint ? <p className="text-xs leading-relaxed text-[var(--text-muted)]">{hint}</p> : null}

@@ -68,7 +68,7 @@ export function ChatThreadHeader({
 
   return (
     <>
-      <header className="app-chrome-top sticky top-0 z-20 shrink-0 px-3 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+      <header className="app-chrome-top sticky top-0 z-20 shrink-0 border-b border-[var(--hairline)] bg-[color-mix(in_oklch,var(--surface-void)_90%,transparent)] px-3 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur-md">
         <div className="flex items-center gap-2">
           <Link
             href="/chat"

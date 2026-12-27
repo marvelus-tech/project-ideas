@@ -50,13 +50,17 @@
 }
 
 :root {
-  --bottom-nav-bar: 3.25rem;
+  --bottom-nav-bar: 4.75rem;
+  --app-safe-bottom: calc(
+    var(--bottom-nav-bar) + env(safe-area-inset-bottom, 0px) + 1.5rem
+  );
+  --cream: #e8e4d6;
   --brand: oklch(0.72 0.19 145);
 
   /* Syncdify design language (marketing + app inheritance) */
-  --surface-void: oklch(0.06 0.01 145);
-  --surface-panel: oklch(0.11 0.012 260);
-  --surface-raised: oklch(0.14 0.014 260);
+  --surface-void: #050505;
+  --surface-panel: #111411;
+  --surface-raised: #181c18;
   --text-primary: oklch(0.98 0 0);
   --text-secondary: oklch(0.72 0.01 260);
   --text-muted: oklch(0.58 0.02 260);
@@ -200,9 +204,29 @@
 
 @layer utilities {
   .pb-bottom-nav {
-    padding-bottom: calc(
-      var(--bottom-nav-bar) + env(safe-area-inset-bottom, 0px) + 0.75rem
-    );
+    padding-bottom: var(--app-safe-bottom);
+  }
+
+  /* Chat: keep sent bubbles off signal green so they are not mistaken for CTAs */
+  .sync-chat-bubble {
+    max-width: 85%;
+    border-radius: 0.75rem;
+    padding: 0.5rem 0.875rem;
+    font-size: 0.9375rem;
+    line-height: 1.375;
+  }
+
+  .sync-chat-bubble--sent {
+    background: color-mix(in oklch, var(--cream) 12%, var(--surface-raised));
+    color: var(--text-primary);
+    border: 1px solid color-mix(in oklch, var(--cream) 14%, transparent);
+    box-shadow: inset 0 1px 0 color-mix(in oklch, white 6%, transparent);
+  }
+
+  .sync-chat-bubble--received {
+    background: color-mix(in oklch, var(--surface-panel) 92%, black);
+    color: var(--text-secondary);
+    border: 1px solid var(--hairline);
   }
 
   .sync-page-inset {
@@ -284,6 +308,12 @@
     text-transform: uppercase;
   }
 
+  .text-sync-meta {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
   .text-sync-label-ui {
     font-size: 0.8125rem;
     font-weight: 500;
@@ -343,13 +373,39 @@
     color: var(--sync-signal);
   }
 
+  .sync-cta-filled--signal {
+    background: linear-gradient(180deg, #c2ff63 0%, #a6f23f 100%);
+    color: #07140a;
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--sync-signal) 35%, transparent),
+      0 10px 30px -10px color-mix(in srgb, #96f03c 55%, transparent),
+      inset 0 1px 0 color-mix(in srgb, white 45%, transparent);
+  }
+
+  .sync-cta-filled--signal:hover {
+    background: linear-gradient(180deg, #cdff73 0%, #b0f54f 100%);
+  }
+
+  .dark .sync-cta-filled:not(.sync-cta-ghost) {
+    background: linear-gradient(180deg, #c2ff63 0%, #a6f23f 100%);
+    color: #07140a;
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--sync-signal) 35%, transparent),
+      0 10px 30px -10px color-mix(in srgb, #96f03c 40%, transparent),
+      inset 0 1px 0 color-mix(in srgb, white 45%, transparent);
+  }
+
+  .dark .sync-cta-filled:not(.sync-cta-ghost):hover {
+    background: linear-gradient(180deg, #cdff73 0%, #b0f54f 100%);
+  }
+
   .sync-cta-filled {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     height: 3rem;
     padding: 0 1.75rem;
-    border-radius: 0.5rem;
+    border-radius: 14px;
     background: var(--sync-core);
     color: var(--sync-ink);
     font-size: 0.8125rem;
@@ -461,8 +517,8 @@
   }
 
   .app-chrome-top {
-    border-bottom: 1px solid var(--hairline);
-    background: color-mix(in oklch, var(--surface-void) 92%, transparent);
+    border-bottom: 1px solid color-mix(in oklch, var(--cream) 8%, transparent);
+    background: transparent;
   }
 
   .sync-match-strip {

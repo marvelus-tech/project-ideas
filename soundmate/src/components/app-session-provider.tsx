@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import type { TrackView } from "@/components/now-playing-card";
+import { usePreviewDemo } from "@/hooks/use-preview-demo";
 import { usePlaybackPoll } from "@/hooks/use-playback-poll";
 import { countPendingMatches, type MatchBadgeRow } from "@/lib/pending-matches";
 
@@ -36,12 +37,13 @@ export function useAppSession() {
 }
 
 export function AppSessionProvider({ children }: { children: ReactNode }) {
+  const { active: demoActive, ready: demoReady } = usePreviewDemo();
   const [matchingEnabled, setMatchingEnabledState] = useState(false);
   const [hasSpotify, setHasSpotify] = useState(false);
   const [profileReady, setProfileReady] = useState(false);
   const [pendingMatchCount, setPendingMatchCount] = useState(0);
 
-  const pollEnabled = profileReady && matchingEnabled && hasSpotify;
+  const pollEnabled = profileReady && matchingEnabled && hasSpotify && !demoActive;
   const { track, playing, loading, refresh } = usePlaybackPoll(pollEnabled);
 
   const applyPendingCount = useCallback((rows: MatchBadgeRow[]) => {
@@ -69,6 +71,13 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
   );
 
   const loadProfile = useCallback(async () => {
+    if (demoActive) {
+      setMatchingEnabledState(true);
+      setHasSpotify(false);
+      setProfileReady(true);
+      setPendingMatchCount(2);
+      return;
+    }
     try {
       const res = await fetch("/api/profile");
       if (!res.ok) return;
@@ -80,18 +89,19 @@ export function AppSessionProvider({ children }: { children: ReactNode }) {
     } finally {
       setProfileReady(true);
     }
-  }, []);
+  }, [demoActive]);
 
   useEffect(() => {
+    if (!demoReady) return;
     loadProfile();
-  }, [loadProfile]);
+  }, [demoReady, loadProfile]);
 
   useEffect(() => {
-    if (!profileReady) return;
+    if (!profileReady || demoActive) return;
     void refreshPendingMatches();
     const interval = setInterval(refreshPendingMatches, 15_000);
     return () => clearInterval(interval);
-  }, [profileReady, matchingEnabled, refreshPendingMatches]);
+  }, [demoActive, profileReady, matchingEnabled, refreshPendingMatches]);
 
   const setMatchingEnabled = useCallback(async (enabled: boolean) => {
     setMatchingEnabledState(enabled);

@@ -155,10 +155,10 @@ export function AppMenuOverlay() {
                   id={titleId}
                   className="text-sync-body-lg max-w-[28ch] text-pretty text-[var(--text-primary)]"
                 >
-                  Your 24h mood window, matches, and chat. Tune settings or disconnect Spotify any
+                  Your listening overlap, matches, and chat. Tune settings or disconnect Spotify any
                   time.
                 </p>
-                <p className="text-sync-label-tech mt-6 text-[var(--text-muted)]">syncdify.net</p>
+                <p className="text-sync-meta mt-6">syncdify.net</p>
               </div>
 
               <nav className="flex min-h-0 flex-col p-6 sm:p-8" aria-label="App menu">

@@ -1,0 +1,1 @@
+export const PREVIEW_DEMO_COOKIE = "syncdify_preview_demo";

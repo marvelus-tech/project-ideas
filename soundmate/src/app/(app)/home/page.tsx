@@ -9,6 +9,9 @@ import { NowPlayingHero } from "@/components/now-playing-hero";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import Link from "next/link";
+import { ExampleBadge } from "@/components/overlap/example-badge";
+import { usePreviewDemo } from "@/hooks/use-preview-demo";
+import { EXAMPLE_TRACK_ART } from "@/lib/example-fixtures";
 
 export default function HomePage() {
   const {
@@ -18,14 +21,37 @@ export default function HomePage() {
     playing,
     playbackLoading,
   } = useAppSession();
+  const { active: demoActive } = usePreviewDemo();
+
+  const displayTrack =
+    demoActive && !track?.name
+      ? {
+          id: "example-glasshouse",
+          name: "Glasshouse",
+          artist: "Mira Vale",
+          art: EXAMPLE_TRACK_ART.glasshouse,
+        }
+      : track;
+  const displayPlaying = demoActive && !track?.name ? true : playing;
 
   return (
-    <AppShellWithNav title="Now playing" meta="24H window">
-      <TrackFeedbackTags trackId={track?.id} trackName={track?.name} />
+    <AppShellWithNav title="Now playing">
       <div className="space-y-8">
-        <NowPlayingHero track={track} playing={playing} />
+        {demoActive && !track?.name ? (
+          <div className="flex items-center justify-between gap-3">
+            <ExampleBadge />
+          </div>
+        ) : null}
+        <TrackFeedbackTags
+          trackId={displayTrack?.id}
+          trackName={displayTrack?.name ?? undefined}
+        />
+        <NowPlayingHero track={displayTrack} playing={displayPlaying} />
 
-        <LinerNotesSection trackId={track?.id} trackName={track?.name} />
+        <LinerNotesSection
+          trackId={demoActive && !track?.name ? undefined : track?.id}
+          trackName={displayTrack?.name ?? undefined}
+        />
 
         <Personal24hCard />
 
@@ -34,23 +60,18 @@ export default function HomePage() {
             <h2 id="matching-heading" className="text-sync-title">
               Matching
             </h2>
-            <span className="text-sync-label-tech text-[var(--text-muted)]">Async</span>
+            <span className="text-sync-meta">Async matching</span>
           </div>
-          <div className="sync-panel rounded-lg px-4 py-4">
+          <div className="sync-panel px-4 py-4">
             <div className="flex items-start justify-between gap-4">
-              <div className="flex min-w-0 flex-1 gap-4">
-                <span className="font-mono text-sync-label-tech text-[var(--text-secondary)] tabular-nums">
-                  01
-                </span>
-                <div className="min-w-0 space-y-1.5">
-                  <Label htmlFor="matching" className="text-sync-label-ui text-[var(--text-primary)]">
-                    Background sync
-                  </Label>
-                  <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-                    We sync playback while you use any tab. Pending matches appear on Matches when
-                    you return; connect within 24h from overlap.
-                  </p>
-                </div>
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <Label htmlFor="matching" className="text-sync-label-ui text-[var(--text-primary)]">
+                  Background sync
+                </Label>
+                <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
+                  We sync playback while you use any tab. Pending matches appear on Matches when you
+                  return; connect within 24h from overlap.
+                </p>
               </div>
               <Switch
                 id="matching"
@@ -62,8 +83,8 @@ export default function HomePage() {
           </div>
         </section>
 
-        {playbackLoading ? (
-          <p className="text-sync-label-tech text-[var(--text-muted)]">Syncing playback</p>
+        {playbackLoading && !demoActive ? (
+          <p className="text-sync-meta animate-pulse">Syncing playback…</p>
         ) : null}
 
         <Link href="/matches" className="sync-cta-ghost w-full justify-center text-center">

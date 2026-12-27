@@ -9,6 +9,9 @@ import { PremiumVideoUpsell } from "@/components/video/premium-video-upsell";
 import { SpotifyJamPanel, type SpotifyJamTrack } from "@/components/video/spotify-jam-panel";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { DemoVideoShell } from "@/components/demo/demo-video-shell";
+import { usePreviewDemo } from "@/hooks/use-preview-demo";
+import { DEMO_CONNECTION_ID } from "@/lib/demo-example-data";
 
 type VideoSession = {
   roomUrl: string;
@@ -21,6 +24,9 @@ export default function ConnectionVideoPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
   const connectionId = params.id;
+  const { active: demoActive, ready: demoReady } = usePreviewDemo();
+  const isDemo =
+    demoReady && demoActive && connectionId === DEMO_CONNECTION_ID;
 
   const [premium, setPremium] = useState<boolean | null>(null);
   const [checkoutAvailable, setCheckoutAvailable] = useState(false);
@@ -29,6 +35,7 @@ export default function ConnectionVideoPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (isDemo) return;
     let cancelled = false;
     async function init() {
       const statusRes = await fetch("/api/premium/status");
@@ -78,11 +85,15 @@ export default function ConnectionVideoPage() {
     return () => {
       cancelled = true;
     };
-  }, [connectionId, router]);
+  }, [connectionId, isDemo, router]);
 
   const onLeave = useCallback(() => {
     router.push(`/chat/${connectionId}`);
   }, [connectionId, router]);
+
+  if (isDemo) {
+    return <DemoVideoShell />;
+  }
 
   if (blocked && premium === false) {
     return (

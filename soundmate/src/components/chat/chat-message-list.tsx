@@ -24,10 +24,8 @@ function MessageBubble({
   return (
     <span
       className={cn(
-        "max-w-[85%] rounded-lg px-3.5 py-2 text-[15px] leading-snug",
-        mine
-          ? "bg-[var(--sync-core)] text-[var(--sync-ink)]"
-          : "border border-[var(--hairline)] bg-[var(--surface-panel)] text-[var(--text-primary)]",
+        "sync-chat-bubble",
+        mine ? "sync-chat-bubble--sent" : "sync-chat-bubble--received",
       )}
     >
       {message.body}

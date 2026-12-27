@@ -86,21 +86,23 @@ export function MatchCard({
       ) : null}
       <div
         className={cn(
-          "sync-panel overflow-hidden rounded-lg",
-          incomingConnectRequest && "rounded-none border-0 border-t-0",
+          "sync-panel overflow-hidden",
+          incomingConnectRequest && "rounded-t-none border-t-0",
         )}
       >
-      <div className="space-y-4 p-4">
+      <div className="space-y-4 p-5">
         <button
           type="button"
-          className="flex w-full gap-3 text-left"
+          className="flex w-full gap-4 text-left"
           onClick={() => setExpanded((v) => !v)}
           aria-expanded={expanded}
         >
-          <AlbumArtSquare src={match.track.art} sizeClass="size-14" />
+          <AlbumArtSquare src={match.track.art} sizeClass="size-20 sm:size-24" />
           <div className="min-w-0 flex-1">
-            <p className="truncate font-medium">{match.track.name}</p>
-            <p className="truncate text-xs text-muted-foreground">
+            <p className="truncate font-[family-name:var(--font-display)] text-lg font-semibold">
+              {match.track.name}
+            </p>
+            <p className="truncate text-sm text-[var(--text-secondary)]">
               {match.track.artist}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
