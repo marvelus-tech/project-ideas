@@ -207,6 +207,28 @@
     padding-bottom: var(--app-safe-bottom);
   }
 
+  /* Chat: keep sent bubbles off signal green so they are not mistaken for CTAs */
+  .sync-chat-bubble {
+    max-width: 85%;
+    border-radius: 0.75rem;
+    padding: 0.5rem 0.875rem;
+    font-size: 0.9375rem;
+    line-height: 1.375;
+  }
+
+  .sync-chat-bubble--sent {
+    background: color-mix(in oklch, var(--cream) 12%, var(--surface-raised));
+    color: var(--text-primary);
+    border: 1px solid color-mix(in oklch, var(--cream) 14%, transparent);
+    box-shadow: inset 0 1px 0 color-mix(in oklch, white 6%, transparent);
+  }
+
+  .sync-chat-bubble--received {
+    background: color-mix(in oklch, var(--surface-panel) 92%, black);
+    color: var(--text-secondary);
+    border: 1px solid var(--hairline);
+  }
+
   .sync-page-inset {
     padding-left: max(1.25rem, env(safe-area-inset-left, 0px));
     padding-right: max(1.25rem, env(safe-area-inset-right, 0px));
