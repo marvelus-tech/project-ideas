@@ -1,4 +1,4 @@
-import { MATCH_WINDOW_MS } from "@/lib/constants";
+import { MATCH_CONNECT_WINDOW_MS } from "@/lib/constants";
 
 /** Latest shared-listen moment for a pair on one track. */
 export function computeOverlapAt(
@@ -12,7 +12,7 @@ export function computeOverlapAt(
 }
 
 export function expiresAtFromOverlap(overlapAt: Date): Date {
-  return new Date(overlapAt.getTime() + MATCH_WINDOW_MS);
+  return new Date(overlapAt.getTime() + MATCH_CONNECT_WINDOW_MS);
 }
 
 /** Connect window for a new or backfilled suggestion (overlap = later listen). */
@@ -35,7 +35,9 @@ export function effectiveExpiresAt(
 ): string {
   if (expiresAt) return expiresAt;
   if (overlapAt) return expiresAtFromOverlap(new Date(overlapAt)).toISOString();
-  return new Date(new Date(createdAt).getTime() + MATCH_WINDOW_MS).toISOString();
+  return new Date(
+    new Date(createdAt).getTime() + MATCH_CONNECT_WINDOW_MS,
+  ).toISOString();
 }
 
 export function isExpired(expiresAt: Date | string | null | undefined, now = Date.now()): boolean {

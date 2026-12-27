@@ -1,7 +1,12 @@
-import { MAX_MATCH_SUGGESTIONS, MATCH_WINDOW_MS } from "@/lib/constants";
+import {
+  LISTENING_RETENTION_MS,
+  MAX_MATCH_SUGGESTIONS,
+  MATCH_WINDOW_MS,
+} from "@/lib/constants";
 import {
   effectiveExpiresAt,
   establishmentExpiryFields,
+  expiresAtFromOverlap,
   isExpired,
 } from "@/lib/match-expiry";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -23,7 +28,12 @@ export async function expireStaleMatchSuggestions(supabase: SupabaseClient) {
   const now = new Date().toISOString();
   await supabase
     .from("match_suggestions")
-    .update({ status: "expired" })
+    .update({
+      status: "expired",
+      track_name: null,
+      artist_name: null,
+      album_art_url: null,
+    })
     .eq("status", "pending")
     .lt("expires_at", now);
 
@@ -41,7 +51,12 @@ export async function expireStaleMatchSuggestions(supabase: SupabaseClient) {
     ) {
       await supabase
         .from("match_suggestions")
-        .update({ status: "expired" })
+        .update({
+          status: "expired",
+          track_name: null,
+          artist_name: null,
+          album_art_url: null,
+        })
         .eq("id", row.id);
     }
   }
@@ -89,39 +104,100 @@ export async function getProfileById(
   return data;
 }
 
+export type ListeningSnapshot = {
+  trackId: string;
+  trackName: string | null;
+  artistName: string | null;
+  albumArtUrl: string | null;
+  playedAt: Date;
+};
+
+export async function ingestListeningSnapshots(
+  supabase: SupabaseClient,
+  userId: string,
+  snapshots: ListeningSnapshot[],
+) {
+  await purgeExpiredListeningEvents(supabase);
+
+  const windowStart = new Date(Date.now() - LISTENING_RETENTION_MS).toISOString();
+  const normalized: ListeningSnapshot[] = [];
+  const seen = new Set<string>();
+
+  for (const snap of snapshots) {
+    const trackId = normalizeSpotifyTrackId(snap.trackId);
+    if (!trackId) continue;
+    if (snap.playedAt.getTime() < Date.now() - LISTENING_RETENTION_MS) continue;
+    const key = `${trackId}\0${snap.playedAt.toISOString()}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    normalized.push({ ...snap, trackId });
+  }
+
+  if (normalized.length === 0) {
+    return { inserted: 0, tracksProcessed: 0 };
+  }
+
+  const playedAts = normalized.map((s) => s.playedAt.toISOString());
+  const { data: existing } = await supabase
+    .from("listening_events")
+    .select("track_id, played_at")
+    .eq("user_id", userId)
+    .gte("played_at", windowStart)
+    .in("played_at", playedAts);
+
+  const existingKeys = new Set(
+    (existing ?? []).map(
+      (r) => `${r.track_id as string}\0${r.played_at as string}`,
+    ),
+  );
+
+  const toInsert = normalized
+    .filter(
+      (s) => !existingKeys.has(`${s.trackId}\0${s.playedAt.toISOString()}`),
+    )
+    .map((s) => ({
+      user_id: userId,
+      track_id: s.trackId,
+      track_name: s.trackName,
+      artist_name: s.artistName,
+      album_art_url: s.albumArtUrl,
+      played_at: s.playedAt.toISOString(),
+      expires_at: new Date(
+        s.playedAt.getTime() + LISTENING_RETENTION_MS,
+      ).toISOString(),
+    }));
+
+  let inserted = 0;
+  if (toInsert.length > 0) {
+    const { error: insertError } = await supabase
+      .from("listening_events")
+      .insert(toInsert);
+    if (insertError && insertError.code !== "23505") {
+      throw insertError;
+    }
+    inserted =
+      insertError?.code === "23505"
+        ? 0
+        : toInsert.length;
+  }
+
+  await purgeExpiredListeningEvents(supabase);
+  const { tracksProcessed } = await ensureMatchesForUser(supabase, userId);
+
+  return { inserted, tracksProcessed };
+}
+
 export async function ingestListeningEvent(
   supabase: SupabaseClient,
   userId: string,
-  snapshot: {
-    trackId: string;
-    trackName: string | null;
-    artistName: string | null;
-    albumArtUrl: string | null;
-    playedAt: Date;
-  },
+  snapshot: ListeningSnapshot,
 ) {
-  const trackId = normalizeSpotifyTrackId(snapshot.trackId);
-  if (!trackId) {
-    return { matchCount: 0, peersEligible: 0 };
-  }
-
-  const { error: insertError } = await supabase.from("listening_events").insert({
-    user_id: userId,
-    track_id: trackId,
-    track_name: snapshot.trackName,
-    artist_name: snapshot.artistName,
-    album_art_url: snapshot.albumArtUrl,
-    played_at: snapshot.playedAt.toISOString(),
-  });
-  if (insertError) throw insertError;
-
-  await purgeExpiredListeningEvents(supabase);
-
-  return findAndCreateMatches(supabase, userId, {
-    ...snapshot,
-    trackId,
-    playedAt: snapshot.playedAt,
-  });
+  const result = await ingestListeningSnapshots(supabase, userId, [snapshot]);
+  return {
+    matchCount: result.tracksProcessed,
+    peersEligible: 0,
+    inserted: result.inserted,
+  };
 }
 
 export async function findAndCreateMatches(
@@ -219,7 +295,16 @@ export async function findAndCreateMatches(
       continue;
     }
 
-    if (existing?.status === "declined" || existing?.status === "expired") {
+    if (existing?.status === "declined") {
+      continue;
+    }
+
+    if (existing?.status === "expired") {
+      const overlapAt = existing.overlap_at as string | null;
+      if (!overlapAt) continue;
+      const connectExpires = expiresAtFromOverlap(new Date(overlapAt)).toISOString();
+      if (isExpired(connectExpires)) continue;
+
       const { data: revived, error: reviveErr } = await supabase
         .from("match_suggestions")
         .update({
@@ -229,7 +314,8 @@ export async function findAndCreateMatches(
           track_name: snapshot.trackName,
           artist_name: snapshot.artistName,
           album_art_url: snapshot.albumArtUrl,
-          ...expiry,
+          overlap_at: overlapAt,
+          expires_at: connectExpires,
         })
         .eq("id", existing.id)
         .select("id")
@@ -363,7 +449,9 @@ export async function respondToMatch(
         .update({ status: "expired" })
         .eq("id", matchId);
     }
-    throw new Error("This match has expired. Connect within 24h of your shared listen.");
+    throw new Error(
+      "This match has expired. Connect within 72h of your shared listen.",
+    );
   }
 
   const statusField = isA ? "user_a_status" : "user_b_status";

@@ -85,8 +85,11 @@ export default function PrivacyPage() {
           or deleting your account deletes your listening events sooner.
         </li>
         <li>
-          <strong>Match suggestions:</strong> pending suggestions expire based on the 24-hour connect
-          window from your shared listen; stale rows are marked expired by scheduled cleanup.
+          <strong>Match suggestions:</strong> we match when two listeners shared the same track
+          within a rolling <strong>24-hour</strong> listen window. Pending suggestions stay available
+          to connect for up to <strong>72 hours</strong> from that shared moment; we keep only the
+          track id, title, artist, and art needed to show the card until it expires, then remove
+          that display metadata. Stale rows are marked expired by scheduled cleanup.
         </li>
         <li>
           <strong>Chat:</strong> messages remain while a mutual connection is active and are removed
