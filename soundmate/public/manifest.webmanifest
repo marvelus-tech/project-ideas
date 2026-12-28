@@ -1,7 +1,7 @@
 {
   "name": "Syncdify",
   "short_name": "Syncdify",
-  "description": "Find someone on your wavelength from the last 24 hours of listening. Connect when you both opt in.",
+  "description": "Meet listeners who played the same songs. We keep matching while you're away and keep matches for three days.",
   "start_url": "/home",
   "display": "standalone",
   "background_color": "#050505",

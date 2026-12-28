@@ -38,7 +38,7 @@ export function WebMcpRegisterTools() {
     mc.registerTool({
       name: "syncdify_open_connection_listening_feed",
       description:
-        "Open the right-side panel showing what a connected listener played on Spotify in the past 24 hours, if they chose to share it.",
+        "Open the connection listening feed: what a mutually connected listener played on Spotify in the past 24 hours, only if they opted in under Settings.",
       inputSchema: {
         type: "object",
         properties: {
@@ -199,6 +199,19 @@ export function WebMcpRegisterTools() {
       inputSchema: { type: "object", properties: {} },
       execute: async () => {
         const res = await fetch("/api/profile/listening/summary");
+        if (res.status === 401) return { error: "signed_out" };
+        if (!res.ok) return { error: "fetch_failed", status: res.status };
+        return res.json();
+      },
+    });
+
+    mc.registerTool({
+      name: "syncdify_list_pending_matches",
+      description:
+        "List pending match suggestions for the signed-in listener (same track within 24h; connect window up to 72h from overlap). Read-only.",
+      inputSchema: { type: "object", properties: {} },
+      execute: async () => {
+        const res = await fetch("/api/matches");
         if (res.status === 401) return { error: "signed_out" };
         if (!res.ok) return { error: "fetch_failed", status: res.status };
         return res.json();

@@ -14,6 +14,6 @@
   <ellipse cx="200" cy="140" rx="400" ry="260" fill="#52d67a" opacity="0.14"/>
   <ellipse cx="140" cy="500" rx="340" ry="200" fill="#5cc4d4" opacity="0.12"/>
   <text x="80" y="200" fill="url(#title)" font-family="system-ui, sans-serif" font-size="88" font-weight="600">syncdify</text>
-  <text x="84" y="268" fill="#adb5bd" font-family="system-ui, sans-serif" font-size="30">Match on music from the last 24 hours</text>
+  <text x="84" y="268" fill="#adb5bd" font-family="system-ui, sans-serif" font-size="28">Same track within 24h. Connect within 72h.</text>
   <rect x="80" y="520" width="128" height="4" fill="url(#mark)" rx="2"/>
 </svg>

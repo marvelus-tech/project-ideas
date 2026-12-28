@@ -3,7 +3,7 @@ import { publicContactEmail } from "@/lib/contact-email";
 
 export const metadata = legalPageMetadata(
   "Privacy",
-  "How Syncdify (MarvelUs Intel LLC) uses Spotify listening data, chat, retention, and your deletion choices.",
+  "How Syncdify uses Spotify listening data: 24-hour play retention, 72 hours to connect on matches, background sync, optional connection feed, and deletion choices.",
   "privacy",
 );
 
@@ -79,10 +79,10 @@ export default function PrivacyPage() {
       <h2 className="text-base font-semibold text-foreground">Retention</h2>
       <ul className="list-disc space-y-2 pl-5">
         <li>
-          <strong>Listening events:</strong> stored ephemerally with automatic deletion when{" "}
-          <code className="text-foreground">expires_at</code> passes (default{" "}
-          <strong>24 hours</strong> after ingestion). Turning matching off, disconnecting Spotify,
-          or deleting your account deletes your listening events sooner.
+          <strong>Listening events:</strong> we keep individual plays only as long as needed for
+          matching (typically deleted about <strong>24 hours after you played the track</strong>).
+          Turning matching off, disconnecting Spotify, or deleting your account removes your stored
+          plays sooner.
         </li>
         <li>
           <strong>Match suggestions:</strong> we match when two listeners shared the same track
@@ -92,8 +92,8 @@ export default function PrivacyPage() {
           that display metadata. Stale rows are marked expired by scheduled cleanup.
         </li>
         <li>
-          <strong>Chat:</strong> messages remain while a mutual connection is active and are removed
-          when the connection or your account is deleted (database cascade).
+          <strong>Chat:</strong> messages remain while a mutual connection is active and are deleted
+          when the connection ends or you delete your account.
         </li>
         <li>
           <strong>Spotify developer compliance:</strong> when you disconnect Spotify or delete your
@@ -105,15 +105,15 @@ export default function PrivacyPage() {
 
       <h2 className="text-base font-semibold text-foreground">Background sync</h2>
       <p>
-        While matching is on, we may read your Spotify playback when you use the app (about every 20
-        seconds in an open tab) and, when server cron is configured, about every five minutes in the
-        background for connected accounts. This captures listens for the 24-hour match window without
-        requiring you to stay on the home screen.
+        While matching is on, we read your Spotify playback when you use the app (about every 20
+        seconds for Now Playing in an open tab, about every 90 seconds to import recent plays) and
+        about every five minutes on the server for accounts with matching enabled. This fills the
+        24-hour match window without requiring you to stay on the home screen.
       </p>
 
       <h2 className="text-base font-semibold text-foreground">Your choices</h2>
       <ul className="list-disc space-y-2 pl-5">
-        <li>Toggle matching off in the app to stop new listening ingestion and delete your events.</li>
+        <li>Toggle matching off in the app to stop syncing new plays and delete your stored listening data.</li>
         <li>
           Turn off &quot;Share my last 24 hours with my connections&quot; under Settings at any time
           to stop showing your recent plays to connections.

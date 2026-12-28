@@ -3,7 +3,7 @@ import { publicContactEmail } from "@/lib/contact-email";
 
 export const metadata = legalPageMetadata(
   "Terms",
-  "Terms of use for Syncdify, operated by MarvelUs Intel LLC, including Spotify integration, chat conduct, and age requirements.",
+  "Syncdify terms: Spotify listening matches, 24-hour window, 72 hours to connect, background sync, liner notes, chat conduct, and age 18+.",
   "terms",
 );
 
@@ -34,9 +34,21 @@ export default function TermsPage() {
 
       <h2 className="text-base font-semibold text-foreground">What Syncdify does</h2>
       <p>
-        Syncdify is a social listening companion. We read Spotify metadata you authorize (recent and
-        current plays) to suggest matches with other listeners in a 24-hour window. We do not stream
-        or host music. Playback stays in Spotify.
+        Syncdify is a social listening companion. With your consent we read Spotify metadata (recent
+        and current plays) to suggest matches when you and another listener played the same track
+        within a rolling 24-hour window. Pending suggestions stay available to connect for up to 72
+        hours from that overlap. We do not stream or host music; playback stays in Spotify.
+      </p>
+      <p>
+        While matching is on, we may sync playback when you use the app and about every five minutes
+        in the background, as described in our Privacy Policy. Listening data we keep for matching
+        is removed 24 hours after each play time.
+      </p>
+      <p>
+        In the app you may see live liner notes (public facts about a track), a personal 24-hour
+        recap card, track reactions on an opted-in connection feed, and anonymous near-miss
+        nudges when overlap was within 30 minutes. Chat opens only after both users connect on a
+        shared track.
       </p>
       <p>
         Optional connection listening feed: if you explicitly opt in, your mutually connected

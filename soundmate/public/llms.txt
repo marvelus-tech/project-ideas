@@ -1,0 +1,29 @@
+# Syncdify
+
+> Syncdify (https://syncdify.net) is a social listening web app by MarvelUs Intel LLC. It connects to Spotify and helps listeners find others who played the same track within a rolling 24-hour window, without live rooms or broadcast-style live tracking.
+
+## Product summary
+
+- Matching requires the same Spotify track within 24 hours of another listener.
+- With matching enabled, Syncdify captures listening while tabs are open and about every five minutes in the background, then imports recent plays when users return.
+- Stored listening data for matching is removed 24 hours after each play time.
+- Match suggestions and the shared song card stay available to connect for up to 72 hours from the overlap, organized on Matches as last 24 hours, previous 24 hours, and earlier (up to 72 hours total).
+- Chat and the optional connection listening feed (past 24 hours of plays) require mutual opt-in connection on a shared track.
+- Liner notes on Now Playing show public track facts from MusicBrainz and Wikipedia.
+- A personal 24-hour recap card appears on Home.
+- Reactions are available on shared connection feeds.
+- Near-miss alerts appear on Matches when two listeners played the same song within about 30 minutes but no match suggestion exists yet for that pair and track.
+
+## Official pages
+
+- Home: https://syncdify.net/
+- Privacy: https://syncdify.net/privacy
+- Terms: https://syncdify.net/terms
+
+## Contact
+
+Privacy and support: see the Privacy Policy contact line at https://syncdify.net/privacy
+
+## For automated agents
+
+Syncdify previews tracks with an embedded Spotify player on match cards; it does not host or stream your full library in-app. Spotify OAuth scopes: user-read-currently-playing, user-read-recently-played.
