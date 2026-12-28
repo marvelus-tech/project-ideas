@@ -1,7 +1,7 @@
 {
   "name": "Syncdify",
   "short_name": "Syncdify",
-  "description": "Spotify listening matches with background sync. Same track within 24 hours; connect within 72 hours. Liner notes and opt-in chat.",
+  "description": "Meet listeners who played the same songs. We keep matching while you're away and keep matches for three days.",
   "start_url": "/home",
   "display": "standalone",
   "background_color": "#050505",

@@ -138,8 +138,8 @@ export function FullscreenMenuOverlay() {
                   id={titleId}
                   className="text-sync-body-lg max-w-[28ch] text-pretty text-[var(--text-primary)]"
                 >
-                  Meet listeners worldwide through Spotify. We keep matching while you are away, and
-                  each suggestion stays for up to three days.
+                  Connect Spotify and keep listening. We find people on the same songs while you are
+                  away, and keep matches for three days.
                 </p>
                 <p className="text-sync-label-tech mt-6 text-[var(--text-muted)]">Explore</p>
               </div>

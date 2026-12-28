@@ -36,12 +36,12 @@ const steps = [
     body: "Link Spotify and play music the way you already do. We use your recent plays to find other listeners on the exact same songs.",
   },
   {
-    title: "We keep working in the background",
-    body: "You do not need to watch the app. Syncdify syncs playback while you browse and on a regular server schedule so matches are not missed.",
+    title: "We keep matching while you\u2019re away",
+    body: "Close Syncdify and carry on listening. We\u2019ll check Spotify about every five minutes to find new matches.",
   },
   {
     title: "Say hello on Matches",
-    body: "Open Matches to see who shared a song with you. Each suggestion stays for up to three days. Tap connect when you both want to chat.",
+    body: "See who played the same songs as you. Each match stays for up to three days, and you can chat once you both choose to connect.",
   },
 ] as const;
 
@@ -59,8 +59,8 @@ const productFeatures = [
     body: "After you connect with someone, you can choose to show each other the songs you played in the past day.",
   },
   {
-    title: "Reactions and close-timing nudges",
-    body: "React to a connection\u2019s shared tracks. If you almost lined up on the same song but are not matched yet, we may highlight the timing.",
+    title: "Reactions and near misses",
+    body: "React to songs your connections play. If you and another listener played the same song around the same time without getting matched, we\u2019ll let you know.",
   },
 ] as const;
 
@@ -83,7 +83,7 @@ const matchFeels = [
 ] as const;
 
 const trust = [
-  "We show country, not your exact location. Matches are based on sharing a track, not a profile essay.",
+  "You can show or hide your country on match cards in Settings. We never show your exact location. Matches are based on sharing a track, not a profile essay.",
   "Plays we store for matching are deleted about 24 hours after you listened. Match cards keep only the shared song for up to three days.",
   "You decide who to connect with, whether to share your recent plays, and when to disconnect.",
   "Music always opens in Spotify. We do not play or host songs inside Syncdify.",
@@ -99,7 +99,7 @@ const audiences = [
 const faqs = [
   {
     q: "Do I need to keep Syncdify open?",
-    a: "No. With matching on, we check Spotify while you use the site and on a background schedule. When you come back, Matches shows anyone who played the same song within the last 24 hours.",
+    a: "No. With matching on, we check Spotify while you use the site and on a background schedule. Matching happens when two people played the same song within 24 hours of each other. When you come back, Matches shows your matches from the past three days.",
   },
   {
     q: "Why do people stay on Matches for three days?",
@@ -291,8 +291,8 @@ export function LandingPage() {
               Meet people around the world through the music you already play.
             </h1>
             <p className="mx-auto mt-5 max-w-[44ch] text-pretty text-sync-body-lg text-[var(--text-secondary)] lg:mx-0">
-              Connect Spotify. Syncdify keeps finding listeners on your songs while you&apos;re away,
-              and gives you up to three days to say hello when the same track lines up.
+              Connect Spotify and keep listening. We&apos;ll find people who played the same songs as
+              you, even when you&apos;re away, and keep your matches for three days.
             </p>
             <div className="mt-8 flex flex-col items-center gap-3 lg:items-start">
               <ConnectCta broadcast />
@@ -323,8 +323,8 @@ export function LandingPage() {
                 <p className="text-sync-label-tech text-[var(--text-muted)]">Active cities</p>
                 <CityTicker reduced={!!reduceMotion} />
                 <p className="text-sm text-[var(--text-secondary)]">
-                  Listeners tuning in worldwide. When you share a song within 24 hours, they appear
-                  on Matches.
+                  When someone plays the same song within 24 hours of you, you&apos;ll see them in
+                  Matches.
                 </p>
               </div>
             </div>
@@ -357,8 +357,7 @@ export function LandingPage() {
         <section id="features" className="sync-section-gap scroll-mt-20" aria-labelledby="features-heading">
           <SectionHeader title="What you get" kicker="Inside the app" id="features-heading" />
           <p className="mt-4 max-w-[44ch] text-[var(--text-secondary)]">
-            Thoughtful extras once you connect: context for the song, a recap of your day, and chat
-            that starts from something you both chose to play.
+            Learn more about the music you love, and start conversations with people who love it too.
           </p>
           <ul className="mt-6 grid list-none gap-px border border-[var(--hairline)] bg-[var(--hairline)] sm:grid-cols-2">
             {productFeatures.map((item, i) => (
