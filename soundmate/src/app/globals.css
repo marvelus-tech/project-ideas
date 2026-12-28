@@ -976,6 +976,137 @@
     z-index: 1;
   }
 
+  /* Marketing landing — refined rhythm (scoped to .sync-landing) */
+  .sync-landing {
+    --section-gap: 5.5rem;
+  }
+
+  @media (min-width: 1024px) {
+    .sync-landing .sync-section-gap {
+      margin-top: 7.5rem;
+    }
+  }
+
+  .sync-landing-header {
+    height: 3.25rem;
+    border-bottom: 1px solid var(--hairline);
+    background: color-mix(in oklch, var(--surface-void) 86%, transparent);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+
+  .sync-landing-hero-title {
+    font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
+    font-size: clamp(1.75rem, 3.6vw, 2.625rem);
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    line-height: 1.22;
+  }
+
+  .sync-landing-hero-lead {
+    font-size: 0.9375rem;
+    font-weight: 400;
+    line-height: 1.65;
+    color: var(--text-secondary);
+  }
+
+  @media (min-width: 640px) {
+    .sync-landing-hero-lead {
+      font-size: 1.0625rem;
+    }
+  }
+
+  .sync-landing-section-title {
+    font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
+    font-size: clamp(1.375rem, 2vw, 1.625rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.28;
+  }
+
+  .sync-landing .sync-cta-filled,
+  .sync-landing .sync-cta-ghost {
+    height: auto;
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    border-radius: 0.375rem;
+  }
+
+  @media (min-width: 640px) {
+    .sync-landing .sync-cta-filled,
+    .sync-landing .sync-cta-ghost {
+      min-height: 2.25rem;
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+  }
+
+  .sync-landing .sync-cta-filled--broadcast {
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--sync-signal) 38%, transparent),
+      0 1px 2px oklch(0 0 0 / 40%);
+  }
+
+  .sync-landing .sync-cta-filled--broadcast:hover {
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--sync-signal) 52%, transparent),
+      0 4px 14px color-mix(in srgb, var(--sync-signal) 22%, transparent);
+  }
+
+  .sync-landing-signal-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    min-height: 16rem;
+    padding: 1.25rem;
+    border: 1px solid var(--hairline);
+    border-radius: 0.75rem;
+    background: color-mix(in oklch, var(--surface-panel) 72%, transparent);
+  }
+
+  .sync-landing-signal-panel__glow {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+      ellipse 80% 60% at 30% 20%,
+      color-mix(in srgb, var(--sync-signal) 12%, transparent),
+      transparent 70%
+    );
+  }
+
+  .sync-landing-benefit-title {
+    font-size: 1.0625rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 1.35;
+  }
+
+  .sync-landing-body {
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+
+  .sync-marketing-menu .sync-cta-ghost {
+    height: auto;
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    border-radius: 0.375rem;
+  }
+
+  @media (min-width: 640px) {
+    .sync-marketing-menu .sync-cta-ghost {
+      min-height: 2.25rem;
+    }
+  }
+
 }
 
 @media (prefers-reduced-motion: reduce) {

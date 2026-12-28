@@ -128,7 +128,7 @@ export function FullscreenMenuOverlay() {
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
-            className="relative z-[1] flex w-full max-w-[56rem] flex-col overflow-hidden rounded-[1.25rem] border border-[var(--hairline)] bg-[var(--surface-panel)] shadow-[0_24px_80px_oklch(0_0_0/45%)] max-h-[min(92dvh,44rem)]"
+            className="sync-marketing-menu relative z-[1] flex w-full max-w-[56rem] flex-col overflow-hidden rounded-[1.25rem] border border-[var(--hairline)] bg-[var(--surface-panel)] shadow-[0_24px_80px_oklch(0_0_0/45%)] max-h-[min(92dvh,44rem)]"
             onClick={(e) => e.stopPropagation()}
             {...stageMotion}
           >
@@ -136,10 +136,10 @@ export function FullscreenMenuOverlay() {
               <div className="mesh-atmosphere relative border-b border-[var(--hairline)] p-8 md:border-b-0 md:border-r md:p-10">
                 <p
                   id={titleId}
-                  className="text-sync-body-lg max-w-[28ch] text-pretty text-[var(--text-primary)]"
+                  className="max-w-[26ch] text-pretty text-[0.9375rem] font-normal leading-relaxed text-[var(--text-secondary)]"
                 >
-                  Connect Spotify and keep listening. We find people on the same songs while you are
-                  away, and keep matches for three days.
+                  Connect Spotify and keep listening. Same songs, new matches in the background—up to three
+                  days on your list.
                 </p>
                 <p className="text-sync-label-tech mt-6 text-[var(--text-muted)]">Explore</p>
               </div>
@@ -151,26 +151,26 @@ export function FullscreenMenuOverlay() {
                       {item.href.startsWith("#") ? (
                         <a
                           href={item.href}
-                          className="sync-link-underline group flex items-center gap-6 py-5 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--sync-core)]"
+                          className="sync-link-underline group flex items-center gap-5 py-4 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--sync-core)]"
                           onClick={close}
                         >
                           <span className="font-mono text-sync-label-tech w-8 text-[var(--text-secondary)]">
                             {item.index}
                           </span>
-                          <span className="text-sync-title text-[var(--text-primary)] group-hover:text-[var(--sync-signal)]">
+                          <span className="text-[0.9375rem] font-medium tracking-tight text-[var(--text-primary)] group-hover:text-[var(--sync-signal)]">
                             {item.label}
                           </span>
                         </a>
                       ) : (
                         <Link
                           href={item.href}
-                          className="sync-link-underline group flex items-center gap-6 py-5 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--sync-core)]"
+                          className="sync-link-underline group flex items-center gap-5 py-4 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--sync-core)]"
                           onClick={close}
                         >
                           <span className="font-mono text-sync-label-tech w-8 text-[var(--text-secondary)]">
                             {item.index}
                           </span>
-                          <span className="text-sync-title text-[var(--text-primary)] group-hover:text-[var(--sync-signal)]">
+                          <span className="text-[0.9375rem] font-medium tracking-tight text-[var(--text-primary)] group-hover:text-[var(--sync-signal)]">
                             {item.label}
                           </span>
                         </Link>

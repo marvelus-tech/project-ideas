@@ -9,7 +9,7 @@
 - Stored listening data for matching is removed 24 hours after each play time.
 - Match suggestions and the shared song card stay available to connect for up to 72 hours from the overlap, organized on Matches as last 24 hours, previous 24 hours, and earlier (up to 72 hours total).
 - Chat and the optional connection listening feed (past 24 hours of plays) require mutual opt-in connection on a shared track.
-- Live liner notes show public track facts (MusicBrainz / Wikipedia). A personal 24-hour recap card, reactions on shared connection feeds, and near-miss alerts when two listeners played the same song around the same time without an existing match suggestion.
+- Live liner notes show public track facts (MusicBrainz / Wikipedia). A personal 24-hour recap card, reactions on shared connection feeds, and near-miss alerts when two listeners played the same song around the same time without an existing match suggestion on Matches.
 
 ## Official pages
 
