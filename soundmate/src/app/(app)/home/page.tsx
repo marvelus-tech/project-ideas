@@ -34,7 +34,7 @@ export default function HomePage() {
             <h2 id="matching-heading" className="text-sync-title">
               Matching
             </h2>
-            <span className="text-sync-label-tech text-[var(--text-muted)]">Async</span>
+            <span className="text-sync-label-tech text-[var(--text-muted)]">Background</span>
           </div>
           <div className="sync-panel rounded-lg px-4 py-4">
             <div className="flex items-start justify-between gap-4">

@@ -22,7 +22,7 @@ const cities = ["Tokyo", "Berlin", "Melbourne", "São Paulo", "Lagos"];
 const steps = [
   {
     title: "Listen",
-    body: "We capture what you play on Spotify in a rolling 24-hour window. Raw play rows delete after 24 hours. No performance, just real listening.",
+    body: "We capture what you play on Spotify in a rolling 24-hour window. Stored plays drop off 24 hours after each play time. No performance, just real listening.",
   },
   {
     title: "Match in the background",
@@ -30,7 +30,7 @@ const steps = [
   },
   {
     title: "Open Matches",
-    body: "Same track within 24 hours creates a suggestion. You have up to 72 hours from that moment to connect, grouped into three day-sized buckets.",
+    body: "Same track within 24 hours creates a suggestion. You have up to 72 hours from that moment to connect, sorted by how recent the overlap was.",
   },
 ] as const;
 
@@ -55,25 +55,25 @@ const productFeatures = [
 
 const matchFeels = [
   {
-    title: "Same song, same hour",
-    detail: "Different city, same title on repeat.",
+    title: "Same track, same day",
+    detail: "Different time zones, same song within 24 hours.",
     featured: true,
   },
   {
-    title: "Same artist spiral",
-    detail: "Different playlists, same obsession.",
+    title: "Hours apart",
+    detail: "You played it earlier; they caught up later. Matching is the exact track, not the minute.",
     featured: false,
   },
   {
-    title: "Same late-night genre",
-    detail: "No label required. Just overlap.",
+    title: "Almost together",
+    detail: "Same track within 30 minutes surfaces a near-miss nudge on Matches.",
     featured: false,
   },
 ] as const;
 
 const trust = [
   "No exact location shown. Only worldwide overlap on shared tracks.",
-  "Raw listening history deletes after 24 hours. Match cards keep only the shared song metadata for up to 72 hours.",
+  "Listening data we store for matching is removed 24 hours after each play. Match cards keep only the shared song details for up to 72 hours.",
   "You control matching, connection feed sharing, reconnect, or decline.",
   "Delete your data anytime in Settings. Powered by Spotify; we never play music in-app.",
 ] as const;
@@ -92,7 +92,7 @@ const faqs = [
   },
   {
     q: "How does the 24-hour match window relate to 72 hours?",
-    a: "We match when you and another listener played the same track within a rolling 24-hour window. That suggestion stays on your shelf for up to 72 hours from the overlap, sorted into last 24 hours, previous 24 hours, and earlier (up to 72 hours).",
+    a: "We match when you and another listener played the same track within a rolling 24-hour window. That suggestion stays on Matches for up to 72 hours from the overlap, grouped as last 24 hours, the previous 24 hours, and earlier (up to 72 hours total).",
   },
   {
     q: "What does Syncdify read from Spotify?",
@@ -280,8 +280,8 @@ export function LandingPage() {
               Someone across the world is on your wavelength.
             </h1>
             <p className="mx-auto mt-5 max-w-[42ch] text-pretty text-sync-body-lg text-[var(--text-secondary)] lg:mx-0">
-              Connect Spotify. We match on the same track within 24 hours, keep suggestions for 72,
-              and sync listening in the background while you are away.
+              Connect Spotify. We match on the same track within 24 hours, keep suggestions for 72
+              hours, and sync listening in the background while you are away.
             </p>
             <div className="mt-8 flex flex-col items-center gap-3 lg:items-start">
               <ConnectCta broadcast />
@@ -322,7 +322,7 @@ export function LandingPage() {
         <section id="features" className="sync-section-gap scroll-mt-20" aria-labelledby="features-heading">
           <SectionHeader title="What you get" kicker="Inside the app" id="features-heading" />
           <p className="mt-4 max-w-[42ch] text-[var(--text-secondary)]">
-            Shipped features for listeners who want overlap without a live room or a public feed.
+            Overlap without a live room or a public feed: liner notes, recap, chat, and more.
           </p>
           <ul className="mt-6 grid list-none gap-px border border-[var(--hairline)] bg-[var(--hairline)] sm:grid-cols-2">
             {productFeatures.map((item, i) => (
@@ -440,7 +440,9 @@ export function LandingPage() {
               className="sync-band-hover sync-link-underline flex flex-wrap items-center justify-between gap-3 px-[max(1.25rem,env(safe-area-inset-left,0px))] py-6 text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--sync-core)] sm:px-0"
             >
               <span className="text-display-md lowercase">connect spotify</span>
-              <span className="text-sync-label-tech text-[var(--text-muted)]">72h to connect →</span>
+              <span className="text-sync-label-tech text-[var(--text-muted)]">
+                72 hours to connect →
+              </span>
             </Link>
           </div>
           <motion.div

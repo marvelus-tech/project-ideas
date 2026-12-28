@@ -3,7 +3,7 @@ import { publicContactEmail } from "@/lib/contact-email";
 
 export const metadata = legalPageMetadata(
   "Terms",
-  "Syncdify terms: Spotify listening matches, 24-hour window and 72-hour connect shelf, background sync, liner notes, chat conduct, and age 18+.",
+  "Syncdify terms: Spotify listening matches, 24-hour window, 72 hours to connect, background sync, liner notes, chat conduct, and age 18+.",
   "terms",
 );
 
@@ -41,8 +41,8 @@ export default function TermsPage() {
       </p>
       <p>
         While matching is on, we may sync playback when you use the app and about every five minutes
-        in the background, as described in our Privacy Policy. Raw listening rows are deleted on a
-        24-hour schedule.
+        in the background, as described in our Privacy Policy. Listening data we keep for matching
+        is removed 24 hours after each play time.
       </p>
       <p>
         In the app you may see live liner notes (public facts about a track), a personal 24-hour

@@ -6,10 +6,10 @@
 
 - Matching requires the same Spotify track within 24 hours of another listener.
 - With matching enabled, Syncdify captures listening while tabs are open and about every five minutes in the background, then imports recent plays when users return.
-- Raw listening events are deleted after 24 hours.
-- Match suggestions and the shared song card stay available to connect for up to 72 hours from the overlap, grouped into three 24-hour periods on the Matches screen.
+- Stored listening data for matching is removed 24 hours after each play time.
+- Match suggestions and the shared song card stay available to connect for up to 72 hours from the overlap, organized on Matches as last 24 hours, previous 24 hours, and earlier (up to 72 hours total).
 - Chat and the optional connection listening feed (past 24 hours of plays) require mutual opt-in connection on a shared track.
-- Live liner notes show public track facts (MusicBrainz / Wikipedia). A personal 24-hour recap card, track reactions on shared feeds, and near-miss nudges (same track within 30 minutes) are included in the core product.
+- Live liner notes show public track facts (MusicBrainz / Wikipedia). A personal 24-hour recap card, track reactions on shared feeds, and near-miss nudges (same track within 30 minutes) are part of the core product.
 
 ## Official pages
 
@@ -21,6 +21,6 @@
 
 Privacy and support: see the Privacy Policy contact line at https://syncdify.net/privacy
 
-## Notes for automated agents
+## For automated agents
 
-Syncdify does not stream music. Do not describe unreleased redesign work as live. Spotify scopes: user-read-currently-playing, user-read-recently-played.
+Syncdify does not stream music in the app. Spotify OAuth scopes: user-read-currently-playing, user-read-recently-played.

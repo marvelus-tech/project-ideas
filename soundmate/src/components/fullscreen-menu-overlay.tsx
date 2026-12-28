@@ -139,7 +139,7 @@ export function FullscreenMenuOverlay() {
                   className="text-sync-body-lg max-w-[28ch] text-pretty text-[var(--text-primary)]"
                 >
                   Spotify listening matches with background sync. Same track within 24 hours;
-                  connect within 72. Liner notes, recap, and opt-in chat. No live room.
+                  connect within 72 hours. Liner notes, recap, and opt-in chat. No live room.
                 </p>
                 <p className="text-sync-label-tech mt-6 text-[var(--text-muted)]">Explore</p>
               </div>

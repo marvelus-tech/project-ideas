@@ -3,7 +3,7 @@ import { publicContactEmail } from "@/lib/contact-email";
 
 export const metadata = legalPageMetadata(
   "Privacy",
-  "How Syncdify uses Spotify listening data: 24-hour raw retention, 72-hour match shelf, background sync, optional connection feed, and deletion choices.",
+  "How Syncdify uses Spotify listening data: 24-hour play retention, 72 hours to connect on matches, background sync, optional connection feed, and deletion choices.",
   "privacy",
 );
 
@@ -79,9 +79,9 @@ export default function PrivacyPage() {
       <h2 className="text-base font-semibold text-foreground">Retention</h2>
       <ul className="list-disc space-y-2 pl-5">
         <li>
-          <strong>Listening events:</strong> stored ephemerally with automatic deletion when{" "}
-          <code className="text-foreground">expires_at</code> passes (default{" "}
-          <strong>24 hours</strong> after ingestion). Turning matching off, disconnecting Spotify,
+          <strong>Listening events:</strong> stored ephemerally; each row is deleted when{" "}
+          <code className="text-foreground">expires_at</code> passes (typically{" "}
+          <strong>24 hours after the play time</strong>). Turning matching off, disconnecting Spotify,
           or deleting your account deletes your listening events sooner.
         </li>
         <li>
@@ -105,10 +105,10 @@ export default function PrivacyPage() {
 
       <h2 className="text-base font-semibold text-foreground">Background sync</h2>
       <p>
-        While matching is on, we may read your Spotify playback when you use the app (about every 20
-        seconds in an open tab) and, when server cron is configured, about every five minutes in the
-        background for connected accounts. This captures listens for the 24-hour match window without
-        requiring you to stay on the home screen.
+        While matching is on, we read your Spotify playback when you use the app (about every 20
+        seconds for Now Playing in an open tab, about every 90 seconds to import recent plays) and
+        about every five minutes on the server for accounts with matching enabled. This fills the
+        24-hour match window without requiring you to stay on the home screen.
       </p>
 
       <h2 className="text-base font-semibold text-foreground">Your choices</h2>
