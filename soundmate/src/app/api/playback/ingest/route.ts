@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { requireUser } from "@/lib/api-auth";
-import { ingestListeningEvent } from "@/lib/matching";
+import { ingestListeningSnapshots } from "@/lib/matching";
 import { applyIpCountryIfNeeded } from "@/lib/profile-country";
-import { fetchPlaybackSnapshot } from "@/lib/spotify";
+import { fetchSpotifyPlaybackBundle } from "@/lib/spotify-playback";
 import { ensureAccessToken } from "@/lib/spotify-tokens";
 
 export async function POST(request: NextRequest) {
@@ -32,33 +32,43 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const snapshot = await fetchPlaybackSnapshot(accessToken);
-  if (!snapshot.trackId || !snapshot.playedAt) {
+  const { history, snapshot } = await fetchSpotifyPlaybackBundle(accessToken);
+
+  if (history.length === 0) {
     return NextResponse.json({
       ok: true,
-      playing: false,
+      playing: snapshot.isPlaying,
+      track: snapshot.trackId
+        ? {
+            id: snapshot.trackId,
+            name: snapshot.trackName,
+            artist: snapshot.artistName,
+            art: snapshot.albumArtUrl,
+          }
+        : null,
       matchesCreated: 0,
+      imported: 0,
     });
   }
 
-  const result = await ingestListeningEvent(supabase, profile.id, {
-    trackId: snapshot.trackId,
-    trackName: snapshot.trackName,
-    artistName: snapshot.artistName,
-    albumArtUrl: snapshot.albumArtUrl,
-    playedAt: snapshot.playedAt,
-  });
+  const ingestResult = await ingestListeningSnapshots(
+    supabase,
+    profile.id,
+    history,
+  );
 
   return NextResponse.json({
     ok: true,
     playing: snapshot.isPlaying,
-    track: {
-      id: snapshot.trackId,
-      name: snapshot.trackName,
-      artist: snapshot.artistName,
-      art: snapshot.albumArtUrl,
-    },
-    matchesCreated: result.matchCount,
-    peersEligible: result.peersEligible ?? 0,
+    track: snapshot.trackId
+      ? {
+          id: snapshot.trackId,
+          name: snapshot.trackName,
+          artist: snapshot.artistName,
+          art: snapshot.albumArtUrl,
+        }
+      : null,
+    matchesCreated: ingestResult.tracksProcessed,
+    imported: ingestResult.inserted,
   });
 }

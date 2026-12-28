@@ -14,6 +14,25 @@ function matchWindowMs(): number {
 export const MATCH_WINDOW_MS = matchWindowMs();
 export const MATCH_WINDOW_HOURS = MATCH_WINDOW_MS / (60 * 60 * 1000);
 
+/** How long pending match rows (and connect UI) stay visible after overlap. */
+function matchConnectWindowMs(): number {
+  if (process.env.MATCH_CONNECT_WINDOW_HOURS) {
+    return Number(process.env.MATCH_CONNECT_WINDOW_HOURS) * 60 * 60 * 1000;
+  }
+  return 72 * 60 * 60 * 1000;
+}
+
+export const MATCH_CONNECT_WINDOW_MS = matchConnectWindowMs();
+export const MATCH_CONNECT_WINDOW_HOURS =
+  MATCH_CONNECT_WINDOW_MS / (60 * 60 * 1000);
+
+/** Raw Spotify play rows in listening_events (compliance). */
+export const LISTENING_RETENTION_MS = MATCH_WINDOW_MS;
+
+export const CRON_USER_BATCH_SIZE = Number(
+  process.env.CRON_USER_BATCH_SIZE ?? 100,
+);
+
 export const SPOTIFY_SCOPES = [
   "user-read-currently-playing",
   "user-read-recently-played",

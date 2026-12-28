@@ -37,6 +37,8 @@ export type MatchCardData = {
     country?: PeerCountryUi | null;
   };
   expiresAt?: string | null;
+  overlapAt?: string | null;
+  matchPeriod?: "recent" | "previous" | "older";
 };
 
 export function MatchCard({

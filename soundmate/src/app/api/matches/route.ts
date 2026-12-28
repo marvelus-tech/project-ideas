@@ -5,6 +5,10 @@ import {
   refreshUserMatches,
 } from "@/lib/matching";
 import { effectiveExpiresAt, isExpired } from "@/lib/match-expiry";
+import {
+  matchPeriodForOverlap,
+  overlapStillVisible,
+} from "@/lib/match-periods";
 import { mapPeerForClient } from "@/lib/peer-profile";
 
 export async function GET() {
@@ -28,8 +32,9 @@ export async function GET() {
     )
     .or(`user_a_id.eq.${profile.id},user_b_id.eq.${profile.id}`)
     .in("status", ["pending", "connected"])
+    .order("overlap_at", { ascending: false, nullsFirst: false })
     .order("created_at", { ascending: false })
-    .limit(20);
+    .limit(200);
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
@@ -72,7 +77,11 @@ export async function GET() {
       row.overlap_at as string | null,
       row.created_at as string,
     );
-    return !isExpired(exp);
+    if (isExpired(exp)) return false;
+    return overlapStillVisible(
+      row.overlap_at as string | null,
+      row.created_at as string,
+    );
   });
 
   const matches = rows.map((row) => {
@@ -102,6 +111,13 @@ export async function GET() {
         row.created_at as string,
       ),
       overlapAt: row.overlap_at as string | null,
+      matchPeriod:
+        row.status === "pending"
+          ? matchPeriodForOverlap(
+              row.overlap_at as string | null,
+              row.created_at as string,
+            )
+          : undefined,
     };
   });
 

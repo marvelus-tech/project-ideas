@@ -69,7 +69,7 @@ const audiences = [
 const faqs = [
   {
     q: "Do I need to stay online to match?",
-    a: "No. With matching on, we capture listens while you use the app and, when server cron is enabled, about every five minutes in the background. Suggestions appear when you open Matches later.",
+    a: "No. With matching on, we import your last 24 hours of Spotify plays while you use the app and, when server cron is enabled, about every five minutes in the background. Match suggestions stay visible for up to 72 hours so you can connect when you return.",
   },
   {
     q: "What does Syncdify read from Spotify?",

@@ -98,14 +98,16 @@ Production env vars on Vercel use the custom domain; preview keeps the `fam-fm-g
 
 ## Matching behavior
 
-- With **Matching** enabled, the authenticated app shell calls `POST /api/playback/ingest` about every 20 seconds on any route (throttled). `GET /api/profile` and `GET /api/matches` both run `refreshUserMatches` so pending suggestions can appear when you return; neither user needs **Home** open at the same time.
-- The server stores ephemeral `listening_events` (default **24-hour** `expires_at`) and creates `match_suggestions` when another listener shares the same `track_id` within the match window (default **24 hours** via `MATCH_WINDOW_HOURS=24`). Suggestions favor the most recent plays first; cap via `MAX_MATCH_SUGGESTIONS` (default 5). Cron and ingest purge expired rows and expire stale suggestions.
+- With **Matching** enabled, the authenticated app shell calls `POST /api/playback/ingest` about every 20 seconds on any route (throttled). Ingest imports up to **50** recently-played rows from Spotify for the last **24 hours** (original timestamps, deduped). `GET /api/matches` also runs `refreshUserMatches` from stored events.
+- The server stores ephemeral `listening_events` (default **24-hour** `expires_at` from each play time) and creates `match_suggestions` when another listener shares the same `track_id` within the match window (default **24 hours** via `MATCH_WINDOW_HOURS=24`). Pending cards stay connectable for **72 hours** (`MATCH_CONNECT_WINDOW_HOURS=72`) from the shared listen overlap. Cap suggestions via `MAX_MATCH_SUGGESTIONS` (default 5). Cron and ingest purge expired rows and expire stale suggestions.
 - Both users **accept** to create a `connection` and chat thread.
-- Events expire after 7 days; disconnecting or turning matching off deletes your listening rows.
+- Disconnecting or turning matching off deletes your listening rows.
 
-### Production polling (optional)
+### Production polling (required for background matching)
 
-`vercel.json` includes a cron entry for `POST /api/cron/poll-playback` every 5 minutes. Set `CRON_SECRET` in Vercel when using it.
+`vercel.json` schedules `GET /api/cron/poll-playback` every 5 minutes (Vercel Cron uses GET). Set **`CRON_SECRET`** in Vercel; the route rejects unauthenticated calls, including when the secret is missing. Each cron run scans **all** matching-enabled users in batches of `CRON_USER_BATCH_SIZE` (default 100) with limited Spotify concurrency (`CRON_SPOTIFY_CONCURRENCY`, default 5).
+
+Foreground app shell: `GET /api/playback/now` every 20s (one Spotify call) and `POST /api/playback/ingest` every 90s (two parallel Spotify calls + DB). Screenshot demo UI: set `NEXT_PUBLIC_MATCHES_DEMO=1` and open `/matches/demo`.
 
 ## API overview
 
@@ -113,7 +115,8 @@ Production env vars on Vercel use the custom domain; preview keeps the `fam-fm-g
 | --- | --- |
 | `GET /api/auth/spotify` | Start OAuth |
 | `GET /api/auth/spotify/callback` | OAuth callback, session cookie |
-| `POST /api/playback/ingest` | Snapshot now playing + run matcher |
+| `POST /api/playback/ingest` | Import last-24h Spotify history + run matcher |
+| `GET /api/cron/poll-playback` | Vercel Cron: background ingest (Bearer `CRON_SECRET`) |
 | `GET /api/matches` | List suggestions |
 | `POST /api/matches/:id` | `{ "action": "accept" \| "decline" }` |
 | `GET/POST /api/connections/:id/messages` | Chat |

@@ -1,4 +1,5 @@
 import { SPOTIFY_SCOPES } from "@/lib/constants";
+import { fetchCurrentlyPlaying } from "@/lib/spotify-playback";
 
 const SPOTIFY_AUTH = "https://accounts.spotify.com/authorize";
 const SPOTIFY_TOKEN = "https://accounts.spotify.com/api/token";
@@ -111,77 +112,5 @@ export async function fetchSpotifyProfile(accessToken: string) {
 export async function fetchPlaybackSnapshot(
   accessToken: string,
 ): Promise<PlaybackSnapshot> {
-  const res = await fetch(`${SPOTIFY_API}/me/player/currently-playing`, {
-    headers: { Authorization: `Bearer ${accessToken}` },
-  });
-
-  if (res.status === 204 || res.status === 404) {
-    const recent = await fetchRecentlyPlayed(accessToken);
-    return recent;
-  }
-
-  if (!res.ok) {
-    return {
-      trackId: null,
-      trackName: null,
-      artistName: null,
-      albumArtUrl: null,
-      playedAt: null,
-      isPlaying: false,
-    };
-  }
-
-  const data = await res.json();
-  const item = data?.item;
-  if (!item?.id) {
-    return fetchRecentlyPlayed(accessToken);
-  }
-
-  const artists = (item.artists ?? []).map((a: { name: string }) => a.name).join(", ");
-  return {
-    trackId: item.id,
-    trackName: item.name ?? null,
-    artistName: artists || null,
-    albumArtUrl: item.album?.images?.[0]?.url ?? null,
-    playedAt: new Date(),
-    isPlaying: Boolean(data.is_playing),
-  };
-}
-
-async function fetchRecentlyPlayed(accessToken: string): Promise<PlaybackSnapshot> {
-  const res = await fetch(`${SPOTIFY_API}/me/player/recently-played?limit=1`, {
-    headers: { Authorization: `Bearer ${accessToken}` },
-  });
-  if (!res.ok) {
-    return {
-      trackId: null,
-      trackName: null,
-      artistName: null,
-      albumArtUrl: null,
-      playedAt: null,
-      isPlaying: false,
-    };
-  }
-  const data = await res.json();
-  const track = data?.items?.[0]?.track;
-  const playedAt = data?.items?.[0]?.played_at;
-  if (!track?.id) {
-    return {
-      trackId: null,
-      trackName: null,
-      artistName: null,
-      albumArtUrl: null,
-      playedAt: null,
-      isPlaying: false,
-    };
-  }
-  const artists = (track.artists ?? []).map((a: { name: string }) => a.name).join(", ");
-  return {
-    trackId: track.id,
-    trackName: track.name ?? null,
-    artistName: artists || null,
-    albumArtUrl: track.album?.images?.[0]?.url ?? null,
-    playedAt: playedAt ? new Date(playedAt) : null,
-    isPlaying: false,
-  };
+  return fetchCurrentlyPlaying(accessToken);
 }

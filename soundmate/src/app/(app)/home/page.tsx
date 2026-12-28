@@ -48,7 +48,7 @@ export default function HomePage() {
                   </Label>
                   <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
                     We sync playback while you use any tab. Pending matches appear on Matches when
-                    you return; connect within 24h from overlap.
+                    you return; connect within 72h from overlap.
                   </p>
                 </div>
               </div>
