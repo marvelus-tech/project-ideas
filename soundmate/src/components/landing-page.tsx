@@ -207,7 +207,7 @@ export function LandingPage() {
               Link Spotify and keep listening. We&apos;ll find others on your songs—even when
               you&apos;re away.
             </p>
-            <div className="mt-8 flex flex-col items-center gap-3 lg:items-start">
+            <div className="sync-landing-cta-stack mt-8 items-center lg:items-start">
               <ConnectCta />
               <SpotifyConnectAgreement className="max-w-sm text-center text-[0.6875rem] leading-relaxed lg:text-left" />
             </div>
@@ -312,7 +312,7 @@ export function LandingPage() {
           <motion.div className="mx-auto max-w-md" {...reveal(!!reduceMotion)}>
             <SectionTitle id="closing-heading">Start with a song</SectionTitle>
             <p className="sync-landing-body mt-3 text-pretty">Link Spotify when you&apos;re ready.</p>
-            <div className="mt-6 flex flex-col items-center gap-3">
+            <div className="sync-landing-cta-stack mt-6">
               <ConnectCta />
               <SpotifyConnectAgreement className="max-w-sm text-center text-[0.6875rem]" />
             </div>

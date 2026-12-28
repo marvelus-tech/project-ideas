@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Menu, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useMarketingMenu } from "@/components/marketing-menu-context";
@@ -212,20 +213,16 @@ export function MenuTriggerButton({ className }: { className?: string }) {
     <button
       ref={triggerRef}
       type="button"
-      className={cn(
-        "text-sync-label-ui text-[var(--text-secondary)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--sync-core)]",
-        className,
-      )}
+      className={cn("sync-menu-trigger", className)}
       aria-expanded={open}
       aria-controls="marketing-menu-dialog"
+      aria-label={open ? "Close menu" : "Open menu"}
       onClick={toggle}
     >
       {open ? (
-        <>
-          Close Menu <span aria-hidden>✕</span>
-        </>
+        <X className="size-[1.125rem] stroke-[1.75]" aria-hidden />
       ) : (
-        "Menu"
+        <Menu className="size-[1.125rem] stroke-[1.75]" aria-hidden />
       )}
     </button>
   );
