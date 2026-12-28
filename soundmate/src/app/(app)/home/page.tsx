@@ -20,7 +20,7 @@ export default function HomePage() {
   } = useAppSession();
 
   return (
-    <AppShellWithNav title="Now playing" meta="24H window">
+    <AppShellWithNav title="Now playing" meta="Background sync">
       <TrackFeedbackTags trackId={track?.id} trackName={track?.name} />
       <div className="space-y-8">
         <NowPlayingHero track={track} playing={playing} />
@@ -47,8 +47,8 @@ export default function HomePage() {
                     Background sync
                   </Label>
                   <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-                    We sync playback while you use any tab. Pending matches appear on Matches when
-                    you return; connect within 72h from overlap.
+                    We sync in open tabs and about every five minutes in the background while
+                    matching is on. Suggestions wait on Matches for up to 72 hours from overlap.
                   </p>
                 </div>
               </div>

@@ -1,18 +1,21 @@
 import type { Metadata } from "next";
 import { LandingPage } from "@/components/landing-page";
+import {
+  SITE_META_DESCRIPTION,
+  SITE_META_TITLE,
+  SITE_OG_ALT,
+  SITE_URL,
+} from "@/lib/site-copy";
 
-const META_TITLE = "Syncdify | Match on music from the last 24 hours";
-const META_DESCRIPTION =
-  "Connect Spotify and find people worldwide who shared your listening mood in the last 24 hours. Async matches, no live rooms.";
-const OG_IMAGE = "https://syncdify.net/og.svg";
+const OG_IMAGE = `${SITE_URL}/og.svg`;
 
 export const metadata: Metadata = {
-  title: META_TITLE,
-  description: META_DESCRIPTION,
+  title: SITE_META_TITLE,
+  description: SITE_META_DESCRIPTION,
   openGraph: {
-    title: META_TITLE,
-    description: META_DESCRIPTION,
-    url: "https://syncdify.net/",
+    title: SITE_META_TITLE,
+    description: SITE_META_DESCRIPTION,
+    url: `${SITE_URL}/`,
     siteName: "Syncdify",
     type: "website",
     images: [
@@ -20,21 +23,44 @@ export const metadata: Metadata = {
         url: OG_IMAGE,
         width: 1200,
         height: 630,
-        alt: "Syncdify: match on music from the last 24 hours",
+        alt: SITE_OG_ALT,
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: META_TITLE,
-    description: META_DESCRIPTION,
+    title: SITE_META_TITLE,
+    description: SITE_META_DESCRIPTION,
     images: [OG_IMAGE],
   },
   alternates: {
-    canonical: "https://syncdify.net/",
+    canonical: `${SITE_URL}/`,
+  },
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "Syncdify",
+  url: SITE_URL,
+  description: SITE_META_DESCRIPTION,
+  applicationCategory: "SocialNetworkingApplication",
+  operatingSystem: "Web",
+  offers: {
+    "@type": "Offer",
+    price: "0",
+    priceCurrency: "USD",
   },
 };
 
 export default function Page() {
-  return <LandingPage />;
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <LandingPage />
+    </>
+  );
 }

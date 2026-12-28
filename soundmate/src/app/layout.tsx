@@ -3,6 +3,7 @@ import { DM_Sans, Familjen_Grotesk } from "next/font/google";
 import { FeedbackRoot } from "@/components/feedback/feedback-root";
 import { Toaster } from "@/components/ui/sonner";
 import { VisualizerRootShell } from "@/components/visualizer/visualizer-root-shell";
+import { SITE_META_DESCRIPTION, SITE_META_TITLE } from "@/lib/site-copy";
 import "./globals.css";
 
 const familjenGrotesk = Familjen_Grotesk({
@@ -18,11 +19,10 @@ const dmSans = DM_Sans({
 
 export const metadata: Metadata = {
   title: {
-    default: "Syncdify | Match on music from the last 24 hours",
+    default: SITE_META_TITLE,
     template: "%s | Syncdify",
   },
-  description:
-    "Connect Spotify and find people worldwide who shared your listening mood in the last 24 hours. Async matches, no live rooms.",
+  description: SITE_META_DESCRIPTION,
   applicationName: "Syncdify",
   manifest: "/manifest.webmanifest",
   appleWebApp: {

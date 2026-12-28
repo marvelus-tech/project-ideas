@@ -22,15 +22,34 @@ const cities = ["Tokyo", "Berlin", "Melbourne", "São Paulo", "Lagos"];
 const steps = [
   {
     title: "Listen",
-    body: "We read your recent Spotify plays in a 24-hour window. No performance, just what you actually played.",
+    body: "We capture what you play on Spotify in a rolling 24-hour window. Raw play rows delete after 24 hours. No performance, just real listening.",
   },
   {
     title: "Match in the background",
-    body: "Close the app. Keep living. Matches wait for you when you open Syncdify again.",
+    body: "Close the app and keep living. With matching on, we sync about every five minutes in the background (and in open tabs) so overlap still counts.",
   },
   {
     title: "Open Matches",
-    body: "When you return, see who shared your mood. Start from the same tracks, then choose to connect.",
+    body: "Same track within 24 hours creates a suggestion. You have up to 72 hours from that moment to connect, grouped into three day-sized buckets.",
+  },
+] as const;
+
+const productFeatures = [
+  {
+    title: "Live liner notes",
+    body: "Context on what you are playing from public sources (MusicBrainz and Wikipedia). Conversation fuel, not a feed.",
+  },
+  {
+    title: "Personal 24h recap",
+    body: "On Home, a private card summarizes replays, era span, and pulse from your last day of listening.",
+  },
+  {
+    title: "Connection listening feed",
+    body: "After you both connect, optionally share your past 24 hours of plays with each other. Off until you opt in under Settings.",
+  },
+  {
+    title: "Reactions and near misses",
+    body: "React to tracks on a shared feed. Near-miss nudges surface when someone hit the same song within 30 minutes.",
   },
 ] as const;
 
@@ -53,10 +72,10 @@ const matchFeels = [
 ] as const;
 
 const trust = [
-  "No exact location shown. Only worldwide mood overlap.",
-  "You control when you reconnect or decline.",
-  "Delete your data anytime in Settings.",
-  "Powered by Spotify. We never play music in-app.",
+  "No exact location shown. Only worldwide overlap on shared tracks.",
+  "Raw listening history deletes after 24 hours. Match cards keep only the shared song metadata for up to 72 hours.",
+  "You control matching, connection feed sharing, reconnect, or decline.",
+  "Delete your data anytime in Settings. Powered by Spotify; we never play music in-app.",
 ] as const;
 
 const audiences = [
@@ -69,15 +88,27 @@ const audiences = [
 const faqs = [
   {
     q: "Do I need to stay online to match?",
-    a: "No. With matching on, we import your last 24 hours of Spotify plays while you use the app and, when server cron is enabled, about every five minutes in the background. Match suggestions stay visible for up to 72 hours so you can connect when you return.",
+    a: "No. With matching on, we read Spotify while you have a tab open and about every five minutes in the background. When you return, we import recent plays and show suggestions on Matches.",
+  },
+  {
+    q: "How does the 24-hour match window relate to 72 hours?",
+    a: "We match when you and another listener played the same track within a rolling 24-hour window. That suggestion stays on your shelf for up to 72 hours from the overlap, sorted into last 24 hours, previous 24 hours, and earlier (up to 72 hours).",
   },
   {
     q: "What does Syncdify read from Spotify?",
-    a: "Recent play data: track IDs, names, artists, album art URLs, and timestamps for matching in the last 24 hours. We request currently-playing and recently-played scopes only.",
+    a: "Track IDs, names, artists, album art URLs, play timestamps, and whether a track was playing when polled. We use user-read-currently-playing and user-read-recently-played scopes only.",
+  },
+  {
+    q: "Can connections see everything I play?",
+    a: "Only if you turn on Share my last 24 hours with my connections in Settings. Mutual connections see the past 24 hours of captured plays, not your full Spotify history.",
+  },
+  {
+    q: "What are liner notes and near misses?",
+    a: "Liner notes are short public facts about the track on Now Playing. Near misses are anonymous nudges when someone else played the same track within 30 minutes; you both still choose to connect.",
   },
   {
     q: "Is Syncdify free?",
-    a: "Core matching and chat are free. Optional Premium adds video listening features for testers on an allowlist today.",
+    a: "Core matching, chat, liner notes, and the connection feed are free. Optional Premium adds video listening features for testers on an allowlist today.",
   },
 ] as const;
 
@@ -248,8 +279,9 @@ export function LandingPage() {
             <h1 className="text-display-lg mt-0 text-balance min-w-0">
               Someone across the world is on your wavelength.
             </h1>
-            <p className="mx-auto mt-5 max-w-[38ch] text-pretty text-sync-body-lg text-[var(--text-secondary)] lg:mx-0">
-              Right now, it&apos;s backed by what you both played in the last 24 hours, not a bio.
+            <p className="mx-auto mt-5 max-w-[42ch] text-pretty text-sync-body-lg text-[var(--text-secondary)] lg:mx-0">
+              Connect Spotify. We match on the same track within 24 hours, keep suggestions for 72,
+              and sync listening in the background while you are away.
             </p>
             <div className="mt-8 flex flex-col items-center gap-3 lg:items-start">
               <ConnectCta broadcast />
@@ -285,6 +317,27 @@ export function LandingPage() {
               </div>
             </div>
           </motion.div>
+        </section>
+
+        <section id="features" className="sync-section-gap scroll-mt-20" aria-labelledby="features-heading">
+          <SectionHeader title="What you get" kicker="Inside the app" id="features-heading" />
+          <p className="mt-4 max-w-[42ch] text-[var(--text-secondary)]">
+            Shipped features for listeners who want overlap without a live room or a public feed.
+          </p>
+          <ul className="mt-6 grid list-none gap-px border border-[var(--hairline)] bg-[var(--hairline)] sm:grid-cols-2">
+            {productFeatures.map((item, i) => (
+              <motion.li
+                key={item.title}
+                className="bg-[var(--surface-void)] p-5 sm:p-6"
+                {...reveal(!!reduceMotion, i * 0.04)}
+              >
+                <h3 className="text-sync-title">{item.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+                  {item.body}
+                </p>
+              </motion.li>
+            ))}
+          </ul>
         </section>
 
         <section id="how" className="sync-section-gap scroll-mt-20">
@@ -387,7 +440,7 @@ export function LandingPage() {
               className="sync-band-hover sync-link-underline flex flex-wrap items-center justify-between gap-3 px-[max(1.25rem,env(safe-area-inset-left,0px))] py-6 text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--sync-core)] sm:px-0"
             >
               <span className="text-display-md lowercase">connect spotify</span>
-              <span className="text-sync-label-tech text-[var(--text-muted)]">24h window →</span>
+              <span className="text-sync-label-tech text-[var(--text-muted)]">72h to connect →</span>
             </Link>
           </div>
           <motion.div
@@ -430,6 +483,14 @@ export function LandingPage() {
               <div>
                 <p className="text-sync-label-tech mb-4 text-[var(--text-muted)]">Explore</p>
                 <ul className="space-y-0 text-sync-label-ui">
+                  <li>
+                    <a
+                      href="#features"
+                      className="sync-link-underline block py-2 text-[var(--text-secondary)] hover:text-[var(--text-primary)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[var(--sync-core)]"
+                    >
+                      What you get
+                    </a>
+                  </li>
                   <li>
                     <a
                       href="#how"

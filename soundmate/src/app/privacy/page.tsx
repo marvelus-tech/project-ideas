@@ -3,7 +3,7 @@ import { publicContactEmail } from "@/lib/contact-email";
 
 export const metadata = legalPageMetadata(
   "Privacy",
-  "How Syncdify (MarvelUs Intel LLC) uses Spotify listening data, chat, retention, and your deletion choices.",
+  "How Syncdify uses Spotify listening data: 24-hour raw retention, 72-hour match shelf, background sync, optional connection feed, and deletion choices.",
   "privacy",
 );
 

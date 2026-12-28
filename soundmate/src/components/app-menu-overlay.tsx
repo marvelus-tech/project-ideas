@@ -155,8 +155,8 @@ export function AppMenuOverlay() {
                   id={titleId}
                   className="text-sync-body-lg max-w-[28ch] text-pretty text-[var(--text-primary)]"
                 >
-                  Your 24h mood window, matches, and chat. Tune settings or disconnect Spotify any
-                  time.
+                  Now playing, matches for up to 72 hours, liner notes, and chat. Tune settings or
+                  disconnect Spotify any time.
                 </p>
                 <p className="text-sync-label-tech mt-6 text-[var(--text-muted)]">syncdify.net</p>
               </div>

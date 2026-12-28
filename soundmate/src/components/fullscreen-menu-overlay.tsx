@@ -9,10 +9,11 @@ import { useCallback, useEffect, useId, useRef } from "react";
 const SPOTIFY_CONNECT = "/api/auth/spotify";
 
 const menuLinks = [
-  { index: "01", label: "How it works", href: "#how" },
-  { index: "02", label: "FAQ", href: "#faq-heading" },
-  { index: "03", label: "Privacy", href: "/privacy", external: false },
-  { index: "04", label: "Terms", href: "/terms", external: false },
+  { index: "01", label: "What you get", href: "#features" },
+  { index: "02", label: "How it works", href: "#how" },
+  { index: "03", label: "FAQ", href: "#faq-heading" },
+  { index: "04", label: "Privacy", href: "/privacy", external: false },
+  { index: "05", label: "Terms", href: "/terms", external: false },
 ] as const;
 
 const FOCUSABLE =
@@ -137,8 +138,8 @@ export function FullscreenMenuOverlay() {
                   id={titleId}
                   className="text-sync-body-lg max-w-[28ch] text-pretty text-[var(--text-primary)]"
                 >
-                  Async mood matching from your last 24 hours of Spotify plays. No live room. Just
-                  overlap when you come back.
+                  Spotify listening matches with background sync. Same track within 24 hours;
+                  connect within 72. Liner notes, recap, and opt-in chat. No live room.
                 </p>
                 <p className="text-sync-label-tech mt-6 text-[var(--text-muted)]">Explore</p>
               </div>

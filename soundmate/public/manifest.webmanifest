@@ -1,7 +1,7 @@
 {
   "name": "Syncdify",
   "short_name": "Syncdify",
-  "description": "Find someone on your wavelength from the last 24 hours of listening. Connect when you both opt in.",
+  "description": "Spotify listening matches with background sync. Same track within 24 hours; connect within 72. Liner notes and opt-in chat.",
   "start_url": "/home",
   "display": "standalone",
   "background_color": "#050505",
