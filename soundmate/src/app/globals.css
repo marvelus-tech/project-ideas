@@ -995,12 +995,17 @@
     backdrop-filter: blur(14px);
   }
 
+  .sync-landing .sync-wordmark--hero.sync-landing-hero-wordmark {
+    width: clamp(150px, 42vw, 260px);
+  }
+
   .sync-landing-hero-title {
     font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
     font-size: clamp(1.75rem, 3.6vw, 2.625rem);
-    font-weight: 500;
+    font-weight: 400;
     letter-spacing: -0.03em;
     line-height: 1.22;
+    color: var(--text-primary);
   }
 
   .sync-landing-hero-lead {
@@ -1019,9 +1024,16 @@
   .sync-landing-section-title {
     font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
     font-size: clamp(1.375rem, 2vw, 1.625rem);
-    font-weight: 500;
+    font-weight: 400;
     letter-spacing: -0.02em;
     line-height: 1.28;
+    color: var(--text-primary);
+  }
+
+  .sync-landing-header .sync-landing-nav-cta {
+    min-height: 2.25rem;
+    padding: 0.375rem 0.75rem;
+    font-size: 0.8125rem;
   }
 
   .sync-landing .sync-cta-filled,
@@ -1055,34 +1067,102 @@
       0 4px 14px color-mix(in srgb, var(--sync-signal) 22%, transparent);
   }
 
-  .sync-landing-signal-panel {
-    display: flex;
-    flex-direction: column;
-    gap: 1.25rem;
-    min-height: 16rem;
-    padding: 1.25rem;
+  .sync-landing-illustration {
+    margin: 0;
+    padding: 1.25rem 1.25rem 1.125rem;
     border: 1px solid var(--hairline);
     border-radius: 0.75rem;
-    background: color-mix(in oklch, var(--surface-panel) 72%, transparent);
+    background: color-mix(in oklch, var(--surface-panel) 65%, transparent);
   }
 
-  .sync-landing-signal-panel__glow {
-    pointer-events: none;
+  .sync-landing-illustration__label {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .sync-landing-illustration__scene {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+    padding: 1rem 0.5rem;
+  }
+
+  .sync-landing-illustration__scene::before {
+    content: "";
     position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: radial-gradient(
-      ellipse 80% 60% at 30% 20%,
-      color-mix(in srgb, var(--sync-signal) 12%, transparent),
-      transparent 70%
+    left: 18%;
+    right: 18%;
+    top: 38%;
+    height: 1px;
+    border-top: 1px dashed color-mix(in srgb, var(--text-muted) 45%, transparent);
+    pointer-events: none;
+  }
+
+  .sync-landing-illustration__listener {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    text-align: center;
+  }
+
+  .sync-landing-illustration__avatar {
+    display: block;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 9999px;
+    border: 1px solid var(--hairline);
+    background: linear-gradient(
+      145deg,
+      color-mix(in oklch, var(--surface-panel), white 6%),
+      color-mix(in oklch, var(--surface-void), white 4%)
     );
   }
 
-  .sync-landing-benefit-title {
-    font-size: 1.0625rem;
-    font-weight: 500;
-    letter-spacing: -0.01em;
-    line-height: 1.35;
+  .sync-landing-illustration__place {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .sync-landing-illustration__track {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    min-width: 6.5rem;
+    padding: 0.65rem 0.75rem;
+    border-radius: 0.5rem;
+    border: 1px solid color-mix(in srgb, var(--sync-signal) 22%, var(--hairline));
+    background: color-mix(in oklch, var(--surface-void) 40%, transparent);
+  }
+
+  .sync-landing-illustration__art {
+    display: block;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 0.35rem;
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--sync-signal) 35%, var(--surface-panel)),
+      color-mix(in oklch, var(--surface-panel), white 8%)
+    );
+  }
+
+  .sync-landing-illustration__track-title {
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: var(--text-primary);
+  }
+
+  .sync-landing-illustration__track-meta {
+    font-size: 0.6875rem;
+    color: var(--text-muted);
   }
 
   .sync-landing-body {

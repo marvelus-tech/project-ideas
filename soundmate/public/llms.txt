@@ -1,6 +1,6 @@
 # Syncdify
 
-> Syncdify (https://syncdify.net) is a social listening web app by MarvelUs Intel LLC. It connects to Spotify and helps listeners find others who played the same track within a rolling 24-hour window, without live rooms or in-app playback.
+> Syncdify (https://syncdify.net) is a social listening web app by MarvelUs Intel LLC. It connects to Spotify and helps listeners find others who played the same track within a rolling 24-hour window, without live rooms or broadcast-style live tracking.
 
 ## Product summary
 
@@ -9,7 +9,10 @@
 - Stored listening data for matching is removed 24 hours after each play time.
 - Match suggestions and the shared song card stay available to connect for up to 72 hours from the overlap, organized on Matches as last 24 hours, previous 24 hours, and earlier (up to 72 hours total).
 - Chat and the optional connection listening feed (past 24 hours of plays) require mutual opt-in connection on a shared track.
-- Live liner notes show public track facts (MusicBrainz / Wikipedia). A personal 24-hour recap card, reactions on shared connection feeds, and near-miss alerts when two listeners played the same song around the same time without an existing match suggestion on Matches.
+- Liner notes on Now Playing show public track facts from MusicBrainz and Wikipedia.
+- A personal 24-hour recap card appears on Home.
+- Reactions are available on shared connection feeds.
+- Near-miss alerts appear on Matches when two listeners played the same song within about 30 minutes but no match suggestion exists yet for that pair and track.
 
 ## Official pages
 
@@ -23,4 +26,4 @@ Privacy and support: see the Privacy Policy contact line at https://syncdify.net
 
 ## For automated agents
 
-Syncdify does not stream music in the app. Spotify OAuth scopes: user-read-currently-playing, user-read-recently-played.
+Syncdify previews tracks with an embedded Spotify player on match cards; it does not host or stream your full library in-app. Spotify OAuth scopes: user-read-currently-playing, user-read-recently-played.

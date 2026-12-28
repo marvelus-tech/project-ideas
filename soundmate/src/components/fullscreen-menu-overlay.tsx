@@ -138,8 +138,7 @@ export function FullscreenMenuOverlay() {
                   id={titleId}
                   className="max-w-[26ch] text-pretty text-[0.9375rem] font-normal leading-relaxed text-[var(--text-secondary)]"
                 >
-                  Connect Spotify and keep listening. Same songs, new matches in the background—up to three
-                  days on your list.
+                  Connect Spotify and listen as usual. New matches in the background, kept for three days.
                 </p>
                 <p className="text-sync-label-tech mt-6 text-[var(--text-muted)]">Explore</p>
               </div>
