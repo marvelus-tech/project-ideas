@@ -15,58 +15,71 @@ import {
   SpotifyPoweredFooter,
 } from "@/components/spotify/spotify-ui";
 import { SyncdifyWordmark } from "@/components/syncdify-wordmark";
+import { LandingHeroMatchVisual } from "@/components/landing-hero-match-visual";
+import {
+  LandingFeatureVisual,
+  type LandingFeatureVisualKind,
+} from "@/components/landing-feature-visual";
 
 const SPOTIFY_CONNECT = "/api/auth/spotify";
 
 const steps = [
   {
     title: "Connect and listen",
-    body: "Link Spotify and play as usual. We match on the exact same tracks.",
+    body: "Link Spotify and play like you already do.",
   },
   {
-    title: "Matching in the background",
-    body: "Close the app. We check Spotify about every five minutes for new overlaps.",
+    title: "We keep matching in the background",
+    body: "Close the tab. We still check every few minutes for new overlaps.",
   },
   {
-    title: "Meet on Matches",
-    body: "See who shared a song. Connect and chat when you\u2019re both ready—up to three days.",
+    title: "Open Matches",
+    body: "See who shared a song. Say hi when it feels right.",
   },
 ] as const;
 
-const productFeatures = [
+const productFeatures: {
+  title: string;
+  body: string;
+  visual: LandingFeatureVisualKind;
+}[] = [
   {
     title: "Liner notes",
-    body: "Quick facts on Now Playing to open a conversation.",
+    body: "Little facts on Now Playing when you want a conversation starter.",
+    visual: "liner",
   },
   {
     title: "Your last 24 hours",
-    body: "A private recap of today\u2019s listening on Home.",
+    body: "A private recap of today on Home—just for you.",
+    visual: "recap",
   },
   {
     title: "Listening feed",
-    body: "Optionally share recent plays with a connection.",
+    body: "Share recent plays with someone you\u2019re connected to, if you want to.",
+    visual: "feed",
   },
   {
     title: "Reactions and near misses",
-    body: "React on a connection\u2019s feed. If you played the same song within about 30 minutes but do not have a match card yet, we surface it on Matches.",
+    body: "React on a friend\u2019s feed. Almost synced on the same track? We\u2019ll point you to it on Matches.",
+    visual: "reactions",
   },
-] as const;
+];
 
 const trust = [
-  "Show or hide your country on match cards in Settings. Never your exact location.",
+  "Choose whether your country shows on match cards. We don\u2019t use your precise location.",
   "We delete your listening history 24 hours after each play. Match cards only keep the shared song for three days.",
-  "You control matching, sharing, and disconnecting.",
-  "Preview tracks from Spotify in-app; full playback stays in Spotify.",
+  "Matching, sharing, and disconnecting are always yours to control.",
+  "Preview songs inside Syncdify; open Spotify when you want the full track.",
 ] as const;
 
 const faqs = [
   {
     q: "Do I need to keep Syncdify open?",
-    a: "No. We match when two people played the same song within 24 hours. When you return, you'll find your matches from the past three days.",
+    a: "No. When you come back, you\u2019ll find your matches from the past three days.",
   },
   {
     q: "Why three days on Matches?",
-    a: "So time zones and busy days do not erase a connection. Each match stays up to 72 hours from when you overlapped.",
+    a: "Busy schedules and time zones shouldn\u2019t erase a good overlap. Each match gets up to 72 hours from when you shared the song.",
   },
   {
     q: "What does Syncdify read from Spotify?",
@@ -74,7 +87,7 @@ const faqs = [
   },
   {
     q: "Can people see my whole library?",
-    a: "No. Only match cards for shared songs, unless you opt in to share your last day with a connection.",
+    a: "No. Just shared-song match cards, unless you opt in to share your last day with a connection.",
   },
   {
     q: "Is Syncdify free?",
@@ -95,61 +108,33 @@ const reveal = (reduceMotion: boolean, delay = 0) =>
 function ConnectCta({
   className,
   label = "Connect Spotify",
-  broadcast,
 }: {
   className?: string;
   label?: string;
-  broadcast?: boolean;
 }) {
   return (
     <Link
       href={SPOTIFY_CONNECT}
-      className={cn(
-        "sync-cta-filled",
-        broadcast && "sync-cta-filled--broadcast",
-        className,
-      )}
+      className={cn("sync-cta-filled sync-cta-filled--broadcast sync-landing-cta", className)}
     >
       {label}
     </Link>
   );
 }
 
-function LandingSplitSection({
-  sectionId,
-  titleId,
-  title,
-  intro,
+function SectionTitle({
+  id,
   children,
-  reduceMotion,
   className,
 }: {
-  sectionId?: string;
-  titleId: string;
-  title: string;
-  intro?: string;
+  id: string;
   children: ReactNode;
-  reduceMotion: boolean;
   className?: string;
 }) {
   return (
-    <section
-      id={sectionId}
-      className={cn("sync-section-gap scroll-mt-24", className)}
-      aria-labelledby={titleId}
-    >
-      <div className="grid gap-8 lg:grid-cols-12 lg:gap-14">
-        <motion.div className="lg:col-span-4" {...reveal(reduceMotion)}>
-          <h2 id={titleId} className="sync-landing-section-title text-balance">
-            {title}
-          </h2>
-          {intro ? (
-            <p className="sync-landing-body mt-3 max-w-sm text-pretty">{intro}</p>
-          ) : null}
-        </motion.div>
-        <div className="min-w-0 lg:col-span-8">{children}</div>
-      </div>
-    </section>
+    <h2 id={id} className={cn("sync-landing-section-title text-balance", className)}>
+      {children}
+    </h2>
   );
 }
 
@@ -164,50 +149,6 @@ function FaqItem({ q, a }: { q: string; a: string }) {
       </summary>
       <p className="sync-faq-body sync-landing-body text-pretty">{a}</p>
     </details>
-  );
-}
-
-function HeroMatchIllustration({ reduceMotion }: { reduceMotion: boolean }) {
-  return (
-    <motion.figure
-      className="sync-landing-illustration"
-      {...(reduceMotion
-        ? {}
-        : {
-            initial: { opacity: 0, y: 8 },
-            animate: { opacity: 1, y: 0 },
-            transition: { duration: 0.45, delay: 0.08 },
-          })}
-    >
-      <figcaption className="sr-only">
-        Illustration: two listeners in different places matched on the same song within 24 hours. Not
-        live data.
-      </figcaption>
-      <p className="sync-landing-illustration__label">Illustration</p>
-
-      <div className="sync-landing-illustration__scene" aria-hidden>
-        <div className="sync-landing-illustration__listener">
-          <span className="sync-landing-illustration__avatar" />
-          <span className="sync-landing-illustration__place">Tokyo</span>
-        </div>
-
-        <div className="sync-landing-illustration__track">
-          <span className="sync-landing-illustration__art" />
-          <span className="sync-landing-illustration__track-title">Same song</span>
-          <span className="sync-landing-illustration__track-meta">Within 24 hours</span>
-        </div>
-
-        <div className="sync-landing-illustration__listener sync-landing-illustration__listener--right">
-          <span className="sync-landing-illustration__avatar" />
-          <span className="sync-landing-illustration__place">Berlin</span>
-        </div>
-      </div>
-
-      <p className="sync-landing-body mt-4 text-[0.8125rem] text-pretty">
-        Two people, different places—matched when they play the same track. Sample scene, not live
-        activity.
-      </p>
-    </motion.figure>
   );
 }
 
@@ -230,7 +171,7 @@ export function LandingPage() {
             <SyncdifyWordmark variant="nav" />
           </Link>
           <nav
-            className="flex items-center gap-4 sm:gap-5 text-[0.8125rem] font-normal text-[var(--text-secondary)]"
+            className="flex items-center gap-3 sm:gap-5 text-[0.8125rem] font-normal text-[var(--text-secondary)]"
             aria-label="Primary"
           >
             <Link
@@ -247,7 +188,7 @@ export function LandingPage() {
       <main id="main" className="mx-auto max-w-6xl sync-page-inset pb-28 pt-12 sm:pt-16 lg:pt-20">
         <section className="sync-hero-broadcast grid gap-12 lg:grid-cols-12 lg:items-center lg:gap-16">
           <motion.div
-            className="sync-hero-broadcast__inner text-center lg:col-span-7 lg:text-left"
+            className="sync-hero-broadcast__inner text-center lg:col-span-6 lg:text-left"
             {...(reduceMotion
               ? {}
               : {
@@ -260,60 +201,69 @@ export function LandingPage() {
               <SyncdifyWordmark variant="hero" className="sync-landing-hero-wordmark" />
             </div>
             <h1 className="sync-landing-hero-title mt-8 text-balance min-w-0">
-              Meet listeners worldwide through the music you already play.
+              Meet people through the music you play.
             </h1>
-            <p className="sync-landing-hero-lead mx-auto mt-5 max-w-md text-pretty lg:mx-0">
-              Connect Spotify and listen as usual. We&apos;ll find people who play the same songs,
-              even while you&apos;re away. Matches stay on your list for three days.
+            <p className="sync-landing-hero-lead mx-auto mt-5 max-w-[22rem] text-pretty sm:max-w-md lg:mx-0">
+              Link Spotify and keep listening. We&apos;ll find others on your songs—even when
+              you&apos;re away.
             </p>
-            <div className="mt-8 flex flex-col items-center gap-4 lg:items-start">
-              <ConnectCta broadcast />
+            <div className="mt-8 flex flex-col items-center gap-3 lg:items-start">
+              <ConnectCta />
               <SpotifyConnectAgreement className="max-w-sm text-center text-[0.6875rem] leading-relaxed lg:text-left" />
             </div>
           </motion.div>
 
-          <div className="sync-hero-broadcast__inner lg:col-span-5">
-            <HeroMatchIllustration reduceMotion={!!reduceMotion} />
+          <div className="sync-hero-broadcast__inner lg:col-span-6">
+            <LandingHeroMatchVisual />
           </div>
         </section>
 
-        <LandingSplitSection
-          sectionId="features"
-          titleId="features-heading"
-          title="What you get"
-          intro="Facts, recaps, and chat starters around the tracks you share."
-          reduceMotion={!!reduceMotion}
+        <section
+          id="features"
+          className="sync-section-gap scroll-mt-24"
+          aria-labelledby="features-heading"
         >
-          <ul className="list-none border-t border-[var(--hairline)]">
+          <motion.div className="max-w-xl" {...reveal(!!reduceMotion)}>
+            <SectionTitle id="features-heading">What you get</SectionTitle>
+            <p className="sync-landing-body mt-3 text-pretty">
+              A little more context around the tracks you share.
+            </p>
+          </motion.div>
+          <ul className="mt-12 grid list-none gap-10 sm:grid-cols-2 sm:gap-x-12 sm:gap-y-12">
             {productFeatures.map((item, i) => (
               <motion.li
                 key={item.title}
-                className="border-b border-[var(--hairline)] py-6"
-                {...reveal(!!reduceMotion, i * 0.03)}
+                className="flex gap-5"
+                {...reveal(!!reduceMotion, i * 0.04)}
               >
-                <h3 className="text-[0.9375rem] font-normal tracking-tight text-[var(--text-primary)]">
-                  {item.title}
-                </h3>
-                <p className="sync-landing-body mt-2 max-w-lg">{item.body}</p>
+                <LandingFeatureVisual kind={item.visual} />
+                <div className="min-w-0 pt-0.5">
+                  <h3 className="text-[0.9375rem] font-normal tracking-tight text-[var(--text-primary)]">
+                    {item.title}
+                  </h3>
+                  <p className="sync-landing-body mt-2">{item.body}</p>
+                </div>
               </motion.li>
             ))}
           </ul>
-        </LandingSplitSection>
+        </section>
 
-        <LandingSplitSection
-          sectionId="how"
-          titleId="how-heading"
-          title="How it works"
-          intro="Three steps. Your music, your pace."
-          reduceMotion={!!reduceMotion}
+        <section
+          id="how"
+          className="sync-section-gap scroll-mt-24"
+          aria-labelledby="how-heading"
         >
-          <ol className="list-none border-t border-[var(--hairline)] lg:grid lg:grid-cols-3 lg:gap-8 lg:border-t-0 lg:pt-0">
+          <motion.div {...reveal(!!reduceMotion)}>
+            <SectionTitle id="how-heading">How it works</SectionTitle>
+            <p className="sync-landing-body mt-3 max-w-md text-pretty">Three steps. Your pace.</p>
+          </motion.div>
+          <ol className="mt-10 grid list-none gap-0 border-y border-[var(--hairline)] lg:grid-cols-3 lg:gap-10 lg:border-y-0 lg:py-0">
             {steps.map((step, i) => (
               <motion.li
                 key={step.title}
                 className={cn(
                   "border-b border-[var(--hairline)] py-8",
-                  "lg:border-b-0 lg:py-0 lg:pl-8 lg:first:pl-0 lg:border-l lg:first:border-l-0 lg:border-[var(--hairline)]",
+                  "lg:border-b-0 lg:py-0 lg:pl-10 lg:first:pl-0 lg:border-l lg:first:border-l-0",
                 )}
                 {...reveal(!!reduceMotion, i * 0.05)}
               >
@@ -323,50 +273,50 @@ export function LandingPage() {
                 <h3 className="mt-3 text-[0.9375rem] font-normal tracking-tight text-[var(--text-primary)]">
                   {step.title}
                 </h3>
-                <p className="sync-landing-body mt-2 text-pretty">{step.body}</p>
+                <p className="sync-landing-body mt-2 max-w-xs text-pretty">{step.body}</p>
               </motion.li>
             ))}
           </ol>
-        </LandingSplitSection>
+        </section>
 
-        <LandingSplitSection
-          titleId="trust-heading"
-          title="Trust"
-          reduceMotion={!!reduceMotion}
-        >
-          <ul className="list-none space-y-5 border-t border-[var(--hairline)] pt-6 lg:pt-0 lg:border-t-0">
-            {trust.map((line, i) => (
-              <motion.li key={line} className="sync-landing-body max-w-lg text-pretty" {...reveal(!!reduceMotion, i * 0.03)}>
-                {line}
-              </motion.li>
-            ))}
-          </ul>
-        </LandingSplitSection>
+        <section className="sync-section-gap" aria-labelledby="trust-heading">
+          <motion.div
+            className="sync-landing-trust-panel mx-auto max-w-2xl rounded-xl border border-[var(--hairline)] px-6 py-8 sm:px-10 sm:py-10"
+            {...reveal(!!reduceMotion)}
+          >
+            <SectionTitle id="trust-heading" className="text-center sm:text-left">
+              Trust
+            </SectionTitle>
+            <ul className="mt-6 list-none space-y-4">
+              {trust.map((line) => (
+                <li key={line} className="sync-landing-body text-pretty sm:text-left">
+                  {line}
+                </li>
+              ))}
+            </ul>
+          </motion.div>
+        </section>
 
-        <LandingSplitSection titleId="faq-heading" title="FAQ" reduceMotion={!!reduceMotion}>
-          <div className="border-t border-[var(--hairline)]">
-            {faqs.map((item) => (
-              <FaqItem key={item.q} q={item.q} a={item.a} />
-            ))}
-          </div>
-        </LandingSplitSection>
+        <section className="sync-section-gap" aria-labelledby="faq-heading">
+          <motion.div className="mx-auto max-w-3xl" {...reveal(!!reduceMotion)}>
+            <SectionTitle id="faq-heading">FAQ</SectionTitle>
+            <div className="mt-8 border-t border-[var(--hairline)]">
+              {faqs.map((item) => (
+                <FaqItem key={item.q} q={item.q} a={item.a} />
+              ))}
+            </div>
+          </motion.div>
+        </section>
 
-        <section className="sync-section-gap border-t border-[var(--hairline)] pt-16">
-          <div className="grid gap-8 lg:grid-cols-12 lg:items-start lg:gap-14">
-            <motion.div className="text-center lg:col-span-4 lg:text-left" {...reveal(!!reduceMotion)}>
-              <h2 className="sync-landing-section-title">Start with a song</h2>
-            </motion.div>
-            <motion.div
-              className="flex flex-col items-center gap-3 lg:col-span-8 lg:items-start"
-              {...reveal(!!reduceMotion, 0.04)}
-            >
-              <p className="sync-landing-body max-w-sm text-center text-pretty lg:text-left">
-                Connect Spotify and turn on matching.
-              </p>
-              <ConnectCta broadcast />
-              <SpotifyConnectAgreement className="max-w-sm text-center text-[0.6875rem] lg:text-left" />
-            </motion.div>
-          </div>
+        <section className="sync-section-gap border-t border-[var(--hairline)] pt-16 text-center">
+          <motion.div className="mx-auto max-w-md" {...reveal(!!reduceMotion)}>
+            <SectionTitle id="closing-heading">Start with a song</SectionTitle>
+            <p className="sync-landing-body mt-3 text-pretty">Link Spotify when you&apos;re ready.</p>
+            <div className="mt-6 flex flex-col items-center gap-3">
+              <ConnectCta />
+              <SpotifyConnectAgreement className="max-w-sm text-center text-[0.6875rem]" />
+            </div>
+          </motion.div>
         </section>
       </main>
 
