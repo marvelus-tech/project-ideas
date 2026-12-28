@@ -198,7 +198,7 @@ function HeroSignalPanel({ reduceMotion }: { reduceMotion: boolean }) {
     <div className="relative overflow-hidden sync-landing-signal-panel">
       <div className="sync-landing-signal-panel__glow" aria-hidden />
       <motion.div
-        className="relative z-[1] flex flex-1 flex-col justify-between gap-6"
+        className="relative z-[1] flex min-h-0 flex-1 flex-col gap-8 sm:gap-6 sm:justify-between"
         {...(reduceMotion
           ? {}
           : {
@@ -215,7 +215,10 @@ function HeroSignalPanel({ reduceMotion }: { reduceMotion: boolean }) {
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3">
+        <div
+          className="hidden shrink-0 gap-x-4 gap-y-2 sm:grid sm:grid-cols-3"
+          aria-hidden
+        >
           {cities.map((city) => (
             <span
               key={city}
@@ -226,7 +229,7 @@ function HeroSignalPanel({ reduceMotion }: { reduceMotion: boolean }) {
           ))}
         </div>
 
-        <div className="border-t border-[var(--hairline)] pt-4">
+        <div className="shrink-0 border-t border-[var(--hairline)] pt-4">
           <p className="text-sync-label-tech mb-2 text-[var(--text-muted)]">Now spinning</p>
           <CityTicker reduced={reduceMotion} />
           <p className="sync-landing-body mt-3 max-w-[28ch] text-[0.8125rem]">
