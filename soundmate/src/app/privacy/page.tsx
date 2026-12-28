@@ -79,10 +79,10 @@ export default function PrivacyPage() {
       <h2 className="text-base font-semibold text-foreground">Retention</h2>
       <ul className="list-disc space-y-2 pl-5">
         <li>
-          <strong>Listening events:</strong> stored ephemerally; each row is deleted when{" "}
-          <code className="text-foreground">expires_at</code> passes (typically{" "}
-          <strong>24 hours after the play time</strong>). Turning matching off, disconnecting Spotify,
-          or deleting your account deletes your listening events sooner.
+          <strong>Listening events:</strong> we keep individual plays only as long as needed for
+          matching (typically deleted about <strong>24 hours after you played the track</strong>).
+          Turning matching off, disconnecting Spotify, or deleting your account removes your stored
+          plays sooner.
         </li>
         <li>
           <strong>Match suggestions:</strong> we match when two listeners shared the same track
@@ -92,8 +92,8 @@ export default function PrivacyPage() {
           that display metadata. Stale rows are marked expired by scheduled cleanup.
         </li>
         <li>
-          <strong>Chat:</strong> messages remain while a mutual connection is active and are removed
-          when the connection or your account is deleted (database cascade).
+          <strong>Chat:</strong> messages remain while a mutual connection is active and are deleted
+          when the connection ends or you delete your account.
         </li>
         <li>
           <strong>Spotify developer compliance:</strong> when you disconnect Spotify or delete your
@@ -113,7 +113,7 @@ export default function PrivacyPage() {
 
       <h2 className="text-base font-semibold text-foreground">Your choices</h2>
       <ul className="list-disc space-y-2 pl-5">
-        <li>Toggle matching off in the app to stop new listening ingestion and delete your events.</li>
+        <li>Toggle matching off in the app to stop syncing new plays and delete your stored listening data.</li>
         <li>
           Turn off &quot;Share my last 24 hours with my connections&quot; under Settings at any time
           to stop showing your recent plays to connections.

@@ -19,63 +19,74 @@ const SPOTIFY_CONNECT = "/api/auth/spotify";
 
 const cities = ["Tokyo", "Berlin", "Melbourne", "São Paulo", "Lagos"];
 
+const keyBenefits = [
+  {
+    title: "Keeps matching while you\u2019re away",
+    body: "Leave the app open in a tab or close it entirely. With matching on, Syncdify keeps checking Spotify so new listeners on your songs can still show up.",
+  },
+  {
+    title: "Matches wait up to three days",
+    body: "When you and someone else played the same track within 24 hours, that person stays on Matches for 72 hours. Connect when the moment feels right.",
+  },
+] as const;
+
 const steps = [
   {
-    title: "Listen",
-    body: "We capture what you play on Spotify in a rolling 24-hour window. Stored plays drop off 24 hours after each play time. No performance, just real listening.",
+    title: "Connect and listen",
+    body: "Link Spotify and play music the way you already do. We use your recent plays to find other listeners on the exact same songs.",
   },
   {
-    title: "Match in the background",
-    body: "Close the app and keep living. With matching on, we sync about every five minutes in the background (and in open tabs) so overlap still counts.",
+    title: "We keep working in the background",
+    body: "You do not need to watch the app. Syncdify syncs playback while you browse and on a regular server schedule so matches are not missed.",
   },
   {
-    title: "Open Matches",
-    body: "Same track within 24 hours creates a suggestion. You have up to 72 hours from that moment to connect, sorted by how recent the overlap was.",
+    title: "Say hello on Matches",
+    body: "Open Matches to see who shared a song with you. Each suggestion stays for up to three days. Tap connect when you both want to chat.",
   },
 ] as const;
 
 const productFeatures = [
   {
-    title: "Live liner notes",
-    body: "Context on what you are playing from public sources (MusicBrainz and Wikipedia). Conversation fuel, not a feed.",
+    title: "Liner notes on Now Playing",
+    body: "Short facts about the track you are hearing, pulled from public sources. Easy context for a first message.",
   },
   {
-    title: "Personal 24h recap",
-    body: "On Home, a private card summarizes replays, era span, and pulse from your last day of listening.",
+    title: "Your last 24 hours",
+    body: "A private recap on Home of what you played today, including what you kept coming back to.",
   },
   {
-    title: "Connection listening feed",
-    body: "After you both connect, optionally share your past 24 hours of plays with each other. Off until you opt in under Settings.",
+    title: "Optional listening feed",
+    body: "After you connect with someone, you can choose to show each other the songs you played in the past day.",
   },
   {
-    title: "Reactions and near misses",
-    body: "React to tracks on a shared feed. Near-miss nudges surface when someone hit the same song within 30 minutes.",
+    title: "Reactions and close-timing nudges",
+    body: "React to a connection\u2019s shared tracks. If you almost lined up on the same song but are not matched yet, we may highlight the timing.",
   },
 ] as const;
 
 const matchFeels = [
   {
-    title: "Same track, same day",
-    detail: "Different time zones, same song within 24 hours.",
+    title: "Same song, different cities",
+    detail: "You in Melbourne, them in Berlin\u2014same track within 24 hours is all it takes.",
     featured: true,
   },
   {
-    title: "Hours apart",
-    detail: "You played it earlier; they caught up later. Matching is the exact track, not the minute.",
+    title: "Morning and night",
+    detail: "You played it at lunch; they discovered it after midnight. The match is the song, not the clock.",
     featured: false,
   },
   {
-    title: "Almost together",
-    detail: "Same track within 30 minutes surfaces a near-miss nudge on Matches.",
+    title: "Room to reply",
+    detail: "Each suggestion stays for up to three days, so you can connect after work, after the flight, or after the set.",
     featured: false,
   },
 ] as const;
 
 const trust = [
-  "No exact location shown. Only worldwide overlap on shared tracks.",
-  "Listening data we store for matching is removed 24 hours after each play. Match cards keep only the shared song details for up to 72 hours.",
-  "You control matching, connection feed sharing, reconnect, or decline.",
-  "Delete your data anytime in Settings. Powered by Spotify; we never play music in-app.",
+  "We show country, not your exact location. Matches are based on sharing a track, not a profile essay.",
+  "Plays we store for matching are deleted about 24 hours after you listened. Match cards keep only the shared song for up to three days.",
+  "You decide who to connect with, whether to share your recent plays, and when to disconnect.",
+  "Music always opens in Spotify. We do not play or host songs inside Syncdify.",
 ] as const;
 
 const audiences = [
@@ -87,28 +98,28 @@ const audiences = [
 
 const faqs = [
   {
-    q: "Do I need to stay online to match?",
-    a: "No. With matching on, we read Spotify while you have a tab open and about every five minutes in the background. When you return, we import recent plays and show suggestions on Matches.",
+    q: "Do I need to keep Syncdify open?",
+    a: "No. With matching on, we check Spotify while you use the site and on a background schedule. When you come back, Matches shows anyone who played the same song within the last 24 hours.",
   },
   {
-    q: "How does the 24-hour match window relate to 72 hours?",
-    a: "We match when you and another listener played the same track within a rolling 24-hour window. That suggestion stays on Matches for up to 72 hours from the overlap, grouped as last 24 hours, the previous 24 hours, and earlier (up to 72 hours total).",
+    q: "Why do people stay on Matches for three days?",
+    a: "We match when you played the same track within 24 hours of each other. That suggestion then stays visible for up to 72 hours so time zones and busy days do not make you miss a connection.",
   },
   {
-    q: "What does Syncdify read from Spotify?",
-    a: "Track IDs, names, artists, album art URLs, play timestamps, and whether a track was playing when polled. We use user-read-currently-playing and user-read-recently-played scopes only.",
+    q: "What does Syncdify see on Spotify?",
+    a: "Recent and currently playing tracks: title, artist, artwork, and when you played them. We only ask for the permissions needed to match; we never post on your behalf.",
   },
   {
-    q: "Can connections see everything I play?",
-    a: "Only if you turn on Share my last 24 hours with my connections in Settings. Mutual connections see the past 24 hours of captured plays, not your full Spotify history.",
+    q: "Can people see my whole library?",
+    a: "No. Connections only see your recent day of plays if you turn on sharing in Settings. Everyone else only sees match cards for songs you both played.",
   },
   {
-    q: "What are liner notes and near misses?",
-    a: "Liner notes are short public facts about the track on Now Playing. Near misses are anonymous nudges when someone else played the same track within 30 minutes; you both still choose to connect.",
+    q: "What are liner notes and near-miss nudges?",
+    a: "Liner notes are bite-sized facts about the song on Now Playing. Near-miss nudges appear when another listener played the same song within 30 minutes but is not on your match list yet\u2014you still choose whether to connect.",
   },
   {
     q: "Is Syncdify free?",
-    a: "Core matching, chat, liner notes, and the connection feed are free. Optional Premium adds video listening features for testers on an allowlist today.",
+    a: "Matching, chat, liner notes, and the optional listening feed are free. Premium video listening is in limited testing for invited accounts.",
   },
 ] as const;
 
@@ -277,11 +288,11 @@ export function LandingPage() {
               </Link>
             </div>
             <h1 className="text-display-lg mt-0 text-balance min-w-0">
-              Someone across the world is on your wavelength.
+              Meet people around the world through the music you already play.
             </h1>
-            <p className="mx-auto mt-5 max-w-[42ch] text-pretty text-sync-body-lg text-[var(--text-secondary)] lg:mx-0">
-              Connect Spotify. We match on the same track within 24 hours, keep suggestions for 72
-              hours, and sync listening in the background while you are away.
+            <p className="mx-auto mt-5 max-w-[44ch] text-pretty text-sync-body-lg text-[var(--text-secondary)] lg:mx-0">
+              Connect Spotify. Syncdify keeps finding listeners on your songs while you&apos;re away,
+              and gives you up to three days to say hello when the same track lines up.
             </p>
             <div className="mt-8 flex flex-col items-center gap-3 lg:items-start">
               <ConnectCta broadcast />
@@ -312,17 +323,42 @@ export function LandingPage() {
                 <p className="text-sync-label-tech text-[var(--text-muted)]">Active cities</p>
                 <CityTicker reduced={!!reduceMotion} />
                 <p className="text-sm text-[var(--text-secondary)]">
-                  Butterchurn atmosphere behind this frame. Real overlap shows up in Matches.
+                  Listeners tuning in worldwide. When you share a song within 24 hours, they appear
+                  on Matches.
                 </p>
               </div>
             </div>
           </motion.div>
         </section>
 
+        <section className="sync-section-gap" aria-labelledby="key-benefits-heading">
+          <h2 id="key-benefits-heading" className="sr-only">
+            Why Syncdify works for busy listeners
+          </h2>
+          <ul className="grid list-none gap-px border border-[var(--hairline)] bg-[var(--hairline)] lg:grid-cols-2">
+            {keyBenefits.map((item, i) => (
+              <motion.li
+                key={item.title}
+                className="bg-[var(--surface-void)] p-6 sm:p-8"
+                {...reveal(!!reduceMotion, i * 0.05)}
+              >
+                <span className="font-mono text-sync-label-tech text-[var(--text-secondary)]">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <h3 className="text-display-md mt-3 text-balance">{item.title}</h3>
+                <p className="mt-3 max-w-[40ch] text-sm leading-relaxed text-[var(--text-secondary)]">
+                  {item.body}
+                </p>
+              </motion.li>
+            ))}
+          </ul>
+        </section>
+
         <section id="features" className="sync-section-gap scroll-mt-20" aria-labelledby="features-heading">
           <SectionHeader title="What you get" kicker="Inside the app" id="features-heading" />
-          <p className="mt-4 max-w-[42ch] text-[var(--text-secondary)]">
-            Overlap without a live room or a public feed: liner notes, recap, chat, and more.
+          <p className="mt-4 max-w-[44ch] text-[var(--text-secondary)]">
+            Thoughtful extras once you connect: context for the song, a recap of your day, and chat
+            that starts from something you both chose to play.
           </p>
           <ul className="mt-6 grid list-none gap-px border border-[var(--hairline)] bg-[var(--hairline)] sm:grid-cols-2">
             {productFeatures.map((item, i) => (
@@ -342,8 +378,8 @@ export function LandingPage() {
 
         <section id="how" className="sync-section-gap scroll-mt-20">
           <SectionHeader title="How it works" kicker="03 steps" />
-          <p className="mt-4 max-w-[38ch] text-[var(--text-secondary)]">
-            Three steps. No live room. No performance pressure.
+          <p className="mt-4 max-w-[40ch] text-[var(--text-secondary)]">
+            Three steps. Real listening, real people, no pressure to perform.
           </p>
           <ol className="mt-6 list-none">
             {steps.map((step, i) => (
@@ -363,7 +399,7 @@ export function LandingPage() {
           <SectionHeader title="What a match feels like" kicker="Overlap" id="match-feels-heading" />
           <div className="sync-match-strip mt-8">
             <article className="sync-match-featured py-8 pl-5 sm:py-10 sm:pl-8">
-              <p className="text-sync-label-tech text-[var(--text-muted)]">Strongest signal</p>
+              <p className="text-sync-label-tech text-[var(--text-muted)]">For example</p>
               <p className="text-display-md mt-3 text-balance">{featured.title}</p>
               <p className="mt-4 max-w-[38ch] text-pretty text-sm leading-relaxed text-[var(--text-secondary)]">
                 {featured.detail}
@@ -430,9 +466,9 @@ export function LandingPage() {
         </section>
 
         <section className="sync-section-gap border-t border-[var(--hairline)] pt-12 text-center lg:text-left">
-          <h2 className="text-display-md">Ready to find your overlap?</h2>
+          <h2 className="text-display-md">Ready to meet someone through a song?</h2>
           <p className="mx-auto mt-3 max-w-md text-[var(--text-secondary)] lg:mx-0">
-            The aux cord across time zones. Connect Spotify to start.
+            Connect Spotify and turn on matching. Your next listener might already be out there.
           </p>
           <div className="mt-10 -mx-[max(1.25rem,env(safe-area-inset-left,0px))] sm:mx-0">
             <Link

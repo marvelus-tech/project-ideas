@@ -2,10 +2,11 @@
 
 export const SITE_URL = "https://syncdify.net";
 
-export const SITE_META_TITLE = "Syncdify | Find someone on your wavelength";
+export const SITE_META_TITLE =
+  "Syncdify | Meet people worldwide through Spotify listening";
 
 export const SITE_META_DESCRIPTION =
-  "Connect Spotify to find listeners on the same track within 24 hours. Background sync, up to 72 hours to connect, liner notes, opt-in chat and connection feed. No live rooms.";
+  "Connect Spotify to meet listeners who played the same song. Syncdify keeps matching while you are away, and each suggestion stays for up to three days.";
 
 export const SITE_OG_ALT =
-  "Syncdify: Spotify listening matches with background sync and a 72-hour connect window";
+  "Syncdify: meet listeners worldwide when you played the same song on Spotify";

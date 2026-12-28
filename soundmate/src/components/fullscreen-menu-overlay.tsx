@@ -138,8 +138,8 @@ export function FullscreenMenuOverlay() {
                   id={titleId}
                   className="text-sync-body-lg max-w-[28ch] text-pretty text-[var(--text-primary)]"
                 >
-                  Spotify listening matches with background sync. Same track within 24 hours;
-                  connect within 72 hours. Liner notes, recap, and opt-in chat. No live room.
+                  Meet listeners worldwide through Spotify. We keep matching while you are away, and
+                  each suggestion stays for up to three days.
                 </p>
                 <p className="text-sync-label-tech mt-6 text-[var(--text-muted)]">Explore</p>
               </div>
