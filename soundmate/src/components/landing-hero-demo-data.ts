@@ -1,10 +1,10 @@
-/** Marketing-only demo sequences (fictional people, chart artwork on disk). */
+/** Marketing-only demo sequences (fictional people, Dec 2026 global chart context). */
 
 export type LandingHeroListener = {
   name: string;
   city: string;
   avatarSrc: string;
-  avatarSeed: string;
+  id: string;
 };
 
 export type LandingHeroScene = {
@@ -12,117 +12,88 @@ export type LandingHeroScene = {
   trackTitle: string;
   artist: string;
   coverSrc: string;
-  coverAttribution: string;
-  spotifyTrackUrl?: string;
+  /** Ambient glow behind artwork (sampled / tuned to cover palette). */
+  glowGradient: string;
+  spotifyTrackUrl: string;
   playing: LandingHeroListener;
   matches: LandingHeroListener[];
 };
 
-export const LANDING_HERO_ATTRIBUTION = {
-  avatars:
-    "Listener photos are fictional characters; portraits generated with DiceBear Personas ( dicebear.com ), not real people.",
-  disclaimer:
-    "Example match flow only. Artists and labels are not affiliated with Syncdify.",
-} as const;
+export const LANDING_HERO_FOOTER_CREDITS =
+  "Homepage example uses album art from Spotify embed previews (© respective rights holders) and fictional listener portraits (generated; not real people). Artists and labels are not affiliated with Syncdify.";
 
+const people = {
+  maya: {
+    name: "Maya",
+    city: "Portland",
+    avatarSrc: "/landing/avatars/maya-portland.jpg",
+    id: "maya-portland",
+  },
+  marcus: {
+    name: "Marcus",
+    city: "London",
+    avatarSrc: "/landing/avatars/marcus-london.jpg",
+    id: "marcus-london",
+  },
+  priya: {
+    name: "Priya",
+    city: "Mumbai",
+    avatarSrc: "/landing/avatars/priya-mumbai.jpg",
+    id: "priya-mumbai",
+  },
+  kenji: {
+    name: "Kenji",
+    city: "Tokyo",
+    avatarSrc: "/landing/avatars/kenji-tokyo.jpg",
+    id: "kenji-tokyo",
+  },
+  sofia: {
+    name: "Sofia",
+    city: "Barcelona",
+    avatarSrc: "/landing/avatars/sofia-barcelona.jpg",
+    id: "sofia-barcelona",
+  },
+  luca: {
+    name: "Luca",
+    city: "Berlin",
+    avatarSrc: "/landing/avatars/luca-berlin.jpg",
+    id: "luca-berlin",
+  },
+} as const satisfies Record<string, LandingHeroListener>;
+
+/** Global weekly chart, week ending 24 Dec 2026 (Spotify / kworb.net). */
 export const landingHeroScenes: LandingHeroScene[] = [
+  {
+    id: "last-christmas",
+    trackTitle: "Last Christmas",
+    artist: "Wham!",
+    coverSrc: "/landing/covers/last-christmas.jpg",
+    glowGradient:
+      "radial-gradient(ellipse 80% 70% at 50% 38%, oklch(0.72 0.14 75 / 55%), oklch(0.55 0.12 25 / 25%), transparent 72%)",
+    spotifyTrackUrl: "https://open.spotify.com/track/2FRnf9qhLbvw8fu4IBXx78",
+    playing: people.marcus,
+    matches: [people.maya, people.priya, people.luca],
+  },
+  {
+    id: "stop-the-wedding",
+    trackTitle: "Stop The Wedding!",
+    artist: "Ashe",
+    coverSrc: "/landing/covers/stop-the-wedding.jpg",
+    glowGradient:
+      "radial-gradient(ellipse 85% 72% at 50% 36%, oklch(0.68 0.12 15 / 50%), oklch(0.48 0.08 320 / 22%), transparent 74%)",
+    spotifyTrackUrl: "https://open.spotify.com/track/3zOYmiNOuyDL0ClxJcEJ0T",
+    playing: people.sofia,
+    matches: [people.kenji, people.marcus, people.maya],
+  },
   {
     id: "ordinary",
     trackTitle: "Ordinary",
     artist: "Alex Warren",
     coverSrc: "/landing/covers/ordinary.jpg",
-    coverAttribution:
-      "Album art from Spotify embed preview ( track 4t6qMeHgbxWod2SLokiSQp ); © Alex Warren / label.",
+    glowGradient:
+      "radial-gradient(ellipse 82% 68% at 50% 40%, oklch(0.62 0.14 250 / 48%), oklch(0.45 0.1 25 / 20%), transparent 70%)",
     spotifyTrackUrl: "https://open.spotify.com/track/4t6qMeHgbxWod2SLokiSQp",
-    playing: {
-      name: "Jordan",
-      city: "Austin",
-      avatarSrc: "/landing/avatars/jordan-austin.png",
-      avatarSeed: "jordan-austin",
-    },
-    matches: [
-      {
-        name: "Priya",
-        city: "Mumbai",
-        avatarSrc: "/landing/avatars/priya-mumbai.png",
-        avatarSeed: "priya-mumbai",
-      },
-      {
-        name: "Elena",
-        city: "Madrid",
-        avatarSrc: "/landing/avatars/elena-madrid.png",
-        avatarSeed: "elena-madrid",
-      },
-      {
-        name: "Sam",
-        city: "Chicago",
-        avatarSrc: "/landing/avatars/sam-chicago.png",
-        avatarSeed: "sam-chicago",
-      },
-    ],
-  },
-  {
-    id: "fate-of-ophelia",
-    trackTitle: "The Fate of Ophelia",
-    artist: "Taylor Swift",
-    coverSrc: "/landing/covers/fate-of-ophelia.jpg",
-    coverAttribution:
-      "Album art via MusicBrainz Cover Art Archive ( release referenced in Taylor Swift catalog ); © rights holders.",
-    spotifyTrackUrl: "https://open.spotify.com/track/2FA15N6gF8UD5Ax89JoTBi",
-    playing: {
-      name: "Nina",
-      city: "Stockholm",
-      avatarSrc: "/landing/avatars/nina-stockholm.png",
-      avatarSeed: "nina-stockholm",
-    },
-    matches: [
-      {
-        name: "Lucas",
-        city: "Lisbon",
-        avatarSrc: "/landing/avatars/lucas-lisbon.png",
-        avatarSeed: "lucas-lisbon",
-      },
-      {
-        name: "Sam",
-        city: "Chicago",
-        avatarSrc: "/landing/avatars/sam-chicago.png",
-        avatarSeed: "sam-chicago",
-      },
-    ],
-  },
-  {
-    id: "golden",
-    trackTitle: "Golden",
-    artist: "HUNTR/X",
-    coverSrc: "/landing/covers/golden.jpg",
-    coverAttribution:
-      "Album art from Spotify embed preview ( track 1CPZ5BxNNd0n0nF4Orb9JS ); © Visva/Republic/Netflix.",
-    spotifyTrackUrl: "https://open.spotify.com/track/1CPZ5BxNNd0n0nF4Orb9JS",
-    playing: {
-      name: "Elena",
-      city: "Madrid",
-      avatarSrc: "/landing/avatars/elena-madrid.png",
-      avatarSeed: "elena-madrid",
-    },
-    matches: [
-      {
-        name: "Jordan",
-        city: "Austin",
-        avatarSrc: "/landing/avatars/jordan-austin.png",
-        avatarSeed: "jordan-austin",
-      },
-      {
-        name: "Priya",
-        city: "Mumbai",
-        avatarSrc: "/landing/avatars/priya-mumbai.png",
-        avatarSeed: "priya-mumbai",
-      },
-      {
-        name: "Nina",
-        city: "Stockholm",
-        avatarSrc: "/landing/avatars/nina-stockholm.png",
-        avatarSeed: "nina-stockholm",
-      },
-    ],
+    playing: people.maya,
+    matches: [people.sofia, people.priya, people.luca],
   },
 ];

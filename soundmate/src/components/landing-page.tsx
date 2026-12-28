@@ -16,6 +16,7 @@ import {
 } from "@/components/spotify/spotify-ui";
 import { SyncdifyWordmark } from "@/components/syncdify-wordmark";
 import { LandingHeroMatchVisual } from "@/components/landing-hero-match-visual";
+import { LANDING_HERO_FOOTER_CREDITS } from "@/components/landing-hero-demo-data";
 import {
   LandingFeatureVisual,
   type LandingFeatureVisualKind,
@@ -341,6 +342,9 @@ export function LandingPage() {
                 © {new Date().getFullYear()} MarvelUs Intel LLC
               </p>
               <SpotifyPoweredFooter className="mt-3" />
+              <p className="sync-landing-footer-credits mt-4 max-w-sm">
+                {LANDING_HERO_FOOTER_CREDITS}
+              </p>
             </div>
             <div className="grid gap-8 sm:grid-cols-2">
               <div>

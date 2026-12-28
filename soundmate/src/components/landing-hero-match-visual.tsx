@@ -5,7 +5,6 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useSearchParams } from "next/navigation";
 import {
-  LANDING_HERO_ATTRIBUTION,
   landingHeroScenes,
   type LandingHeroListener,
   type LandingHeroScene,
@@ -13,13 +12,13 @@ import {
 
 type DemoPhase = "listen" | "track" | "match";
 
-const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
+const EASE: [number, number, number, number] = [0.25, 1, 0.35, 1];
 
 const TIMING = {
-  listenMs: 2200,
-  trackMs: 2400,
-  matchMs: 2000,
-  bridgeMs: 700,
+  listenMs: 2400,
+  trackMs: 2600,
+  matchMs: 2200,
+  bridgeMs: 600,
 } as const;
 
 function parseMarketingFrame(params: URLSearchParams | null): {
@@ -51,9 +50,24 @@ function parseMarketingFrame(params: URLSearchParams | null): {
 
 export function LandingHeroMatchVisual() {
   return (
-    <Suspense fallback={<LandingHeroMatchVisualInner frozenSnapshot={null} />}>
+    <Suspense fallback={<LandingHeroMatchVisualFallback />}>
       <LandingHeroMatchVisualWithParams />
     </Suspense>
+  );
+}
+
+function LandingHeroMatchVisualFallback() {
+  const scene = landingHeroScenes[0];
+  return (
+    <figure className="sync-landing-match-preview" aria-hidden>
+      <motion.div className="sync-landing-match-preview__canvas">
+        <div
+          className="sync-landing-match-preview__glow"
+          style={{ background: scene.glowGradient }}
+        />
+        <div className="sync-landing-match-preview__art-shell sync-landing-match-preview__art-shell--placeholder" />
+      </motion.div>
+    </figure>
   );
 }
 
@@ -78,7 +92,7 @@ function LandingHeroMatchVisualInner({
   const [matchIndex, setMatchIndex] = useState(frozenSnapshot?.matchIndex ?? 0);
 
   const scene = landingHeroScenes[sceneIndex] ?? landingHeroScenes[0];
-  const activeMatch = scene.matches[matchIndex % scene.matches.length];
+  const activeMatch = scene.matches[matchIndex % scene.matches.length] ?? scene.matches[0];
 
   useEffect(() => {
     if (!frozenSnapshot?.frozen) return;
@@ -117,8 +131,7 @@ function LandingHeroMatchVisualInner({
               schedule(TIMING.matchMs, cycleMatch);
             } else {
               schedule(TIMING.bridgeMs, () => {
-                const next = (index + 1) % landingHeroScenes.length;
-                runScene(next);
+                runScene((index + 1) % landingHeroScenes.length);
               });
             }
           };
@@ -136,6 +149,7 @@ function LandingHeroMatchVisualInner({
   }, [frozen, reduceMotion]);
 
   const prefersStatic = !!reduceMotion && !frozen;
+  const artScale = phase === "listen" ? 0.68 : phase === "match" ? 0.88 : 1;
 
   return (
     <motion.figure
@@ -143,263 +157,179 @@ function LandingHeroMatchVisualInner({
       {...(reduceMotion
         ? {}
         : {
-            initial: { opacity: 0, y: 10 },
+            initial: { opacity: 0, y: 12 },
             animate: { opacity: 1, y: 0 },
-            transition: { duration: 0.5, delay: 0.06, ease: EASE_OUT },
+            transition: { duration: 0.55, delay: 0.05, ease: EASE },
           })}
     >
       <figcaption className="sr-only">
-        Animated example: fictional listeners on popular tracks discover same-song matches in
-        Syncdify.
+        Example: fictional listeners discover same-song matches on popular tracks.
       </figcaption>
-      <span className="sync-landing-match-preview__tag">Live example</span>
+      <span className="sync-landing-match-preview__tag">Example</span>
 
-      <div className="sync-landing-match-preview__card">
-        <div className="sync-landing-match-preview__stage" aria-live="polite">
-          {prefersStatic ? (
-            <TrackStage scene={scene} emphasize />
-          ) : (
-            <AnimatePresence mode="wait" initial={false}>
-              {phase === "listen" ? (
-                <ListeningStage key={`listen-${scene.id}`} listener={scene.playing} />
-              ) : phase === "match" ? (
-                <MatchStage
-                  key={`match-${scene.id}-${matchIndex}`}
-                  scene={scene}
-                  match={activeMatch}
-                  player={scene.playing}
-                />
-              ) : (
-                <TrackStage key={`track-${scene.id}`} scene={scene} emphasize />
-              )}
-            </AnimatePresence>
-          )}
-        </div>
-
-        {prefersStatic ? (
-          <ul className="sync-landing-match-preview__listeners">
-            {scene.matches.slice(0, 2).map((match) => (
-              <ListenerRow key={match.avatarSeed} listener={match} />
-            ))}
-          </ul>
-        ) : null}
+      <div className="sync-landing-match-preview__card" data-scene={scene.id}>
+        <HeroCanvas
+          scene={scene}
+          phase={prefersStatic ? "match" : phase}
+          artScale={prefersStatic ? 0.88 : artScale}
+          playing={scene.playing}
+          match={activeMatch}
+          reduceMotion={!!reduceMotion}
+          staticPair={prefersStatic}
+        />
       </div>
-
-      <p className="sync-landing-match-preview__fine">
-        {LANDING_HERO_ATTRIBUTION.disclaimer} {scene.coverAttribution}{" "}
-        {LANDING_HERO_ATTRIBUTION.avatars}
-      </p>
     </motion.figure>
   );
 }
 
-function transition(reduce: boolean) {
-  return reduce
-    ? { duration: 0 }
-    : { duration: 0.55, ease: EASE_OUT };
-}
-
-function ListeningStage({ listener }: { listener: LandingHeroListener }) {
-  const reduceMotion = useReducedMotion();
-
-  return (
-    <motion.div
-      className="sync-landing-match-preview__phase sync-landing-match-preview__phase--listen"
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -6 }}
-      transition={transition(!!reduceMotion)}
-    >
-      <p className="sync-landing-match-preview__phase-label">Someone is listening</p>
-      <div className="sync-landing-match-preview__listen-row">
-        <Avatar listener={listener} size="lg" pulse />
-        <div className="min-w-0">
-          <p className="truncate text-[0.9375rem] font-medium text-[var(--text-primary)]">
-            {listener.name}
-          </p>
-          <p className="text-xs text-[var(--text-muted)]">{listener.city}</p>
-          <p className="sync-landing-match-preview__now-playing mt-2">
-            <span className="sync-landing-match-preview__eq" aria-hidden>
-              <span />
-              <span />
-              <span />
-            </span>
-            Now playing on Spotify
-          </p>
-        </div>
-      </div>
-    </motion.div>
-  );
-}
-
-function TrackStage({ scene, emphasize }: { scene: LandingHeroScene; emphasize: boolean }) {
-  const reduceMotion = useReducedMotion();
-
-  return (
-    <motion.div
-      className="sync-landing-match-preview__phase"
-      initial={{ opacity: 0, scale: 0.98 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.99 }}
-      transition={transition(!!reduceMotion)}
-    >
-      <p className="sync-landing-match-preview__phase-label">
-        {emphasize ? "Same song, last 24 hours" : "Shared listen"}
-      </p>
-      <div className="sync-landing-match-preview__track sync-landing-match-preview__track--hero">
-        <CoverArt src={scene.coverSrc} title={`${scene.trackTitle} cover`} large />
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-[1rem] font-medium tracking-tight text-[var(--text-primary)]">
-            {scene.trackTitle}
-          </p>
-          <p className="truncate text-sm text-[var(--text-muted)]">{scene.artist}</p>
-          <p className="mt-2 text-xs text-[var(--text-secondary)]">
-            We found people on this track
-          </p>
-        </div>
-      </div>
-    </motion.div>
-  );
-}
-
-function MatchStage({
+function HeroCanvas({
   scene,
+  phase,
+  artScale,
+  playing,
   match,
-  player,
+  reduceMotion,
+  staticPair,
 }: {
   scene: LandingHeroScene;
+  phase: DemoPhase;
+  artScale: number;
+  playing: LandingHeroListener;
   match: LandingHeroListener;
-  player: LandingHeroListener;
+  reduceMotion: boolean;
+  staticPair?: boolean;
 }) {
-  const reduceMotion = useReducedMotion();
+  const motionTransition = reduceMotion ? { duration: 0 } : { duration: 0.65, ease: EASE };
 
   return (
-    <motion.div
-      className="sync-landing-match-preview__phase sync-landing-match-preview__phase--match"
-      initial={{ opacity: 0, x: 14 }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: -12 }}
-      transition={transition(!!reduceMotion)}
-    >
-      <p className="sync-landing-match-preview__phase-label">Match</p>
-      <div className="sync-landing-match-preview__track sync-landing-match-preview__track--compact">
-        <CoverArt src={scene.coverSrc} title={`${scene.trackTitle} cover`} />
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-[0.875rem] font-medium text-[var(--text-primary)]">
-            {scene.trackTitle}
-          </p>
-          <p className="truncate text-xs text-[var(--text-muted)]">{scene.artist}</p>
-        </div>
-      </div>
+    <div className="sync-landing-match-preview__canvas" aria-live="polite">
+      <motion.div
+        className="sync-landing-match-preview__glow"
+        style={{ background: scene.glowGradient }}
+        animate={{ opacity: phase === "track" ? 1 : 0.72 }}
+        transition={{ duration: 0.8, ease: EASE }}
+        aria-hidden
+      />
 
       <motion.div
-        className="sync-landing-match-preview__match-pair"
-        layout={!reduceMotion}
-        transition={transition(!!reduceMotion)}
+        className="sync-landing-match-preview__art-shell"
+        animate={{ scale: artScale }}
+        transition={motionTransition}
       >
-        <MatchPerson listener={player} caption="You listened" />
-        <span className="sync-landing-match-preview__match-link" aria-hidden>
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
-            <path
-              d="M7 10h6M11 7l3 3-3 3"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </span>
-        <MatchPerson listener={match} caption="Same song" highlight />
+        <Image
+          src={scene.coverSrc}
+          alt=""
+          width={200}
+          height={200}
+          priority
+          className="sync-landing-match-preview__art-hero"
+          sizes="(min-width: 1024px) 200px, 160px"
+        />
       </motion.div>
-    </motion.div>
-  );
-}
 
-function MatchPerson({
-  listener,
-  caption,
-  highlight,
-}: {
-  listener: LandingHeroListener;
-  caption: string;
-  highlight?: boolean;
-}) {
-  return (
-    <div
-      className={
-        highlight
-          ? "sync-landing-match-preview__match-person sync-landing-match-preview__match-person--hi"
-          : "sync-landing-match-preview__match-person"
-      }
-    >
-      <Avatar listener={listener} size="md" />
-      <p className="mt-2 truncate text-[0.8125rem] text-[var(--text-primary)]">{listener.name}</p>
-      <p className="text-xs text-[var(--text-muted)]">{listener.city}</p>
-      <p className="mt-1 text-[0.6875rem] uppercase tracking-wide text-[var(--text-muted)]">
-        {caption}
-      </p>
+      <motion.div
+        className="sync-landing-match-preview__meta"
+        initial={false}
+        animate={{ opacity: 1, y: 0 }}
+        transition={motionTransition}
+      >
+        <p className="sync-landing-match-preview__track-title">{scene.trackTitle}</p>
+        <p className="sync-landing-match-preview__track-artist">{scene.artist}</p>
+      </motion.div>
+
+      <div className="sync-landing-match-preview__below">
+        <AnimatePresence mode="wait" initial={false}>
+          {staticPair ? (
+            <motion.div
+              key="static-match"
+              className="sync-landing-match-preview__duo"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+            >
+              <PersonColumn person={playing} caption="You listened" />
+              <span className="sync-landing-match-preview__duo-mark" aria-hidden />
+              <PersonColumn person={match} caption="Same song" emphasis />
+            </motion.div>
+          ) : phase === "listen" ? (
+            <motion.div
+              key={`listen-${scene.id}`}
+              className="sync-landing-match-preview__solo"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={motionTransition}
+            >
+              <PersonColumn person={playing} caption="Listening on Spotify" pulse />
+            </motion.div>
+          ) : phase === "track" ? (
+            <motion.p
+              key={`track-${scene.id}`}
+              className="sync-landing-match-preview__caption"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={motionTransition}
+            >
+              Same song · last 24 hours
+            </motion.p>
+          ) : (
+            <motion.div
+              key={`match-${scene.id}-${match.id}`}
+              className="sync-landing-match-preview__duo"
+              initial={{ opacity: 0, x: 18 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -14 }}
+              transition={motionTransition}
+            >
+              <PersonColumn person={playing} caption="You listened" />
+              <span className="sync-landing-match-preview__duo-mark" aria-hidden />
+              <PersonColumn person={match} caption="Same song" emphasis />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
     </div>
   );
 }
 
-function ListenerRow({ listener }: { listener: LandingHeroListener }) {
-  return (
-    <li className="sync-landing-match-preview__listener">
-      <Avatar listener={listener} size="sm" />
-      <span className="min-w-0">
-        <span className="block truncate text-[0.8125rem] text-[var(--text-primary)]">
-          {listener.name}
-        </span>
-        <span className="block text-xs text-[var(--text-muted)]">{listener.city}</span>
-      </span>
-    </li>
-  );
-}
-
-function Avatar({
-  listener,
-  size,
+function PersonColumn({
+  person,
+  caption,
+  emphasis,
   pulse,
 }: {
-  listener: LandingHeroListener;
-  size: "sm" | "md" | "lg";
+  person: LandingHeroListener;
+  caption: string;
+  emphasis?: boolean;
   pulse?: boolean;
 }) {
-  const dim = size === "lg" ? 56 : size === "md" ? 44 : 36;
   return (
-    <span
+    <div
       className={
-        pulse
-          ? "sync-landing-match-preview__avatar-wrap sync-landing-match-preview__avatar-wrap--pulse"
-          : "sync-landing-match-preview__avatar-wrap"
+        emphasis
+          ? "sync-landing-match-preview__person sync-landing-match-preview__person--emphasis"
+          : "sync-landing-match-preview__person"
       }
-      style={{ width: dim, height: dim }}
     >
-      <Image
-        src={listener.avatarSrc}
-        alt=""
-        fill
-        className="sync-landing-match-preview__avatar-img"
-        sizes={`${dim}px`}
-      />
-    </span>
-  );
-}
-
-function CoverArt({ src, title, large }: { src: string; title: string; large?: boolean }) {
-  const dim = large ? 80 : 60;
-  return (
-    <Image
-      src={src}
-      alt={title}
-      width={dim}
-      height={dim}
-      className={
-        large
-          ? "sync-landing-match-preview__art sync-landing-match-preview__art--lg"
-          : "sync-landing-match-preview__art"
-      }
-      sizes={`${dim}px`}
-    />
+      <span
+        className={
+          pulse
+            ? "sync-landing-match-preview__avatar sync-landing-match-preview__avatar--pulse"
+            : "sync-landing-match-preview__avatar"
+        }
+      >
+        <Image
+          src={person.avatarSrc}
+          alt=""
+          fill
+          className="sync-landing-match-preview__avatar-img"
+          sizes="52px"
+        />
+      </span>
+      <p className="sync-landing-match-preview__person-name">{person.name}</p>
+      <p className="sync-landing-match-preview__person-city">{person.city}</p>
+      <p className="sync-landing-match-preview__person-caption">{caption}</p>
+    </div>
   );
 }

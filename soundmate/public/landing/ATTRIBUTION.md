@@ -1,17 +1,17 @@
 # Marketing landing demo assets
 
-Syncdify uses these files only on the public landing page hero animation. They do not depict real Syncdify users.
+Fictional listeners only; not real Syncdify users.
+
+## Portraits (`avatars/*.jpg`)
+
+Cropped from a single generated 3×2 grid of fictional people (six cells), optimized to 512×512 JPEG. Not photos of real individuals.
 
 ## Album covers (`covers/`)
 
-| File | Track (chart context, Dec 2025) | Source |
-|------|----------------------------------|--------|
-| `ordinary.jpg` | Alex Warren – Ordinary | Thumbnail from [Spotify oEmbed](https://open.spotify.com/oembed?url=https://open.spotify.com/track/4t6qMeHgbxWod2SLokiSQp); stored locally for performance. |
-| `fate-of-ophelia.jpg` | Taylor Swift – The Fate of Ophelia | [MusicBrainz Cover Art Archive](https://coverartarchive.org/) (500×500 release image). |
-| `golden.jpg` | HUNTR/X – Golden | Thumbnail from [Spotify oEmbed](https://open.spotify.com/oembed?url=https://open.spotify.com/track/1CPZ5BxNNd0n0nF4Orb9JS). |
+| File | Track (global chart, week ending 24 Dec 2026) | Source |
+|------|-----------------------------------------------|--------|
+| `last-christmas.jpg` | Wham! – Last Christmas (#1) | Spotify oEmbed preview |
+| `stop-the-wedding.jpg` | Ashe – Stop The Wedding! (#19 non-holiday) | Spotify oEmbed preview |
+| `ordinary.jpg` | Alex Warren – Ordinary (still on global weekly chart) | Spotify oEmbed preview |
 
-Artwork © respective rights holders. Syncdify is not endorsed by artists or labels.
-
-## Listener portraits (`avatars/`)
-
-Fictional characters. PNGs generated with [DiceBear Personas](https://www.dicebear.com/) (`api.dicebear.com/9.x/personas/png?seed=…`), seeds matching city-themed names in demo data.
+Artwork © respective rights holders. No endorsement by artists or labels.
